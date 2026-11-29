@@ -4,8 +4,9 @@
  *
  * @introduced v13.0.1
  * @updated v14.71.4 (Personal setting: Use World Setting / On / Off, can turn it on when the GM left it off)
+ * @updated v14.121.1 (the personal "On" works while the world setting is off)
  */
-import { getSetting, debug } from "../../context.js";
+import { debug } from "../../context.js";
 
 export class CursorHints {
     constructor() {
@@ -107,8 +108,12 @@ let cursorHints = null;
 let onKeyDownBound = null;
 let onKeyUpBound = null;
 
+/**
+ * Start the hints. The caller decides whether they are on for this user (`isFeatureOnForUser`): a player's personal
+ * "On" turns them on even while the GM left the world setting off, so the world setting isn't checked here.
+ */
 export function enableCursorHints() {
-    if (!cursorHints && getSetting("enableCursorHints")) {
+    if (!cursorHints) {
         cursorHints = new CursorHints();
         _addKeyListeners();
     }
@@ -136,7 +141,7 @@ function _removeKeyListeners() {
 }
 
 function _handleKeyDown(event) {
-    if (!cursorHints || !getSetting("enableCursorHints")) return;
+    if (!cursorHints) return;
     // Don't trigger if user is typing in a text box
     if (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA" || event.target.isContentEditable) return;
 
@@ -146,7 +151,7 @@ function _handleKeyDown(event) {
 }
 
 function _handleKeyUp(event) {
-    if (!cursorHints || !getSetting("enableCursorHints")) return;
+    if (!cursorHints) return;
     
     if (_matchesAction(DND5E_ACTIONS.SKIP, event)) cursorHints.setModifierState("hintSkip", false);
     if (_matchesAction(DND5E_ACTIONS.ADVANTAGE, event)) cursorHints.setModifierState("hintAdvantage", false);

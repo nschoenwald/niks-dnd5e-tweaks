@@ -18,6 +18,7 @@
  * @updated v14.121.0 (the checkbox stays in the dialog after the first attack, off the attacker's turn and for attacks
  *   that don't qualify: unticked, with the reason as its hint, so a missed first choice can be corrected; combats on
  *   other scenes count)
+ * @updated v14.121.1 (per-turn attack counts forgotten when the combat ends)
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { getMidiWorkflow } from "../../utils/module-compat.js";
@@ -608,6 +609,10 @@ async function _onRollAttack(rolls, { subject } = {}) {
  * @param {Combat} combat
  */
 async function _onDeleteCombat(combat) {
+    // Attack counts of this combat's turns (kept on every client)
+    for (const [uuid, key] of _lastAttackTurn) {
+        if (key.startsWith(`${combat.id}:`)) _lastAttackTurn.delete(uuid);
+    }
     try {
         if (!game.users.activeGM?.isSelf || !getSetting("disableActiveEffectExpiry")) return;
         for (const combatant of combat.combatants ?? []) {

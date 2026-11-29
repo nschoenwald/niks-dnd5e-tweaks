@@ -4,6 +4,7 @@
  *              instead of whatever the user still had targeted (e.g. an enemy from the previous attack).
  *
  * @introduced v14.73.0
+ * @updated v14.121.1 (notice localized)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
@@ -67,8 +68,11 @@ function _onPostUseActivity(activity, usageConfig) {
     if (!replaced) return;
     _replacedTargets.delete(usageConfig);
     if (!getSetting("selfTargetCorrectionNotify")) return;
-    ui.notifications.info(`${activity.item?.name ?? activity.name} only affects its user: `
-        + `targeting ${activity.actor?.name ?? "yourself"} instead of ${_formatNames(replaced)}.`);
+    ui.notifications.info(game.i18n.format("ND5T.SelfTargetCorrection.Notice", {
+        item: activity.item?.name ?? activity.name,
+        actor: activity.actor?.name ?? game.i18n.localize("ND5T.SelfTargetCorrection.Yourself"),
+        targets: _formatNames(replaced)
+    }));
 }
 
 /**
@@ -145,5 +149,5 @@ function _describe(token) {
 function _formatNames(names) {
     const unique = [...new Set(names)];
     if (unique.length <= 3) return game.i18n.getListFormatter().format(unique);
-    return `${unique.slice(0, 2).join(", ")} and ${unique.length - 2} more`;
+    return game.i18n.format("ND5T.SelfTargetCorrection.AndMore", { names: unique.slice(0, 2).join(", "), count: unique.length - 2 });
 }

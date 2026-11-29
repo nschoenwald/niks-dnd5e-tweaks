@@ -11,6 +11,7 @@
  * @updated v14.118.1 (socket requests are checked against the sender)
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.120.2 (attack lookup through the shared attack-lookup helper; no guessing an attack for unlinked damage)
+ * @updated v14.121.1 (Apply and Undo work only once per click; half damage rounded like dnd5e; flag sync reads V14 deletions; notices localized)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -53,10 +54,8 @@ export function initPlayerDamagePrompt() {
         _bindApplyDamageButton(message, html);
     });
 
-    // When a message's flags are updated (e.g. damageApplied is set by the
-    // GM after a player clicks Apply), Foundry does NOT re-fire the
-    // renderChatMessageHTML hook.  We must listen for updateChatMessage and
-    // manually update the button DOM on all clients.
+    // Keep the rendered buttons in step when damageApplied is set or removed (e.g. by the GM after a player
+    // clicks Apply), until Foundry's queued re-render of the message replaces them.
     Hooks.on("updateChatMessage", _onUpdateDamageApplied);
 
     debug("Player Damage Prompt | Initialized hooks");
@@ -1829,37 +1828,27 @@ function _getModifierCellHtml(modifier) {
 // ── Button handling ──────────────────────────────────────────────────
 
 /**
- * Handle updateChatMessage to sync the "Damage Applied" button state
- * across all clients when the damageApplied flag is set.  Foundry does
- * not re-fire renderChatMessageHTML on flag changes, so we must manually
- * update the DOM.
+ * Handle updateChatMessage to sync the "Damage Applied" button state on every client. Foundry V14 re-renders the
+ * message after an update as well (a queued render, which replaces this element shortly after), so this keeps the
+ * element that is on screen meanwhile and any copy outside the chat log in step.
+ *
+ * Reads the message's current flag rather than the update data: in V14, `unsetFlag` puts a `ForcedDeletion` operator
+ * into the update data, not a `-=damageApplied` key or `null`.
  * @param {ChatMessage} message    The updated message document.
  * @param {object}      updateData The differential update data.
  */
 function _onUpdateDamageApplied(message, updateData) {
-    const updateFlags = updateData?.flags?.[MODULE_ID];
-    if (!updateFlags) return;
+    if (!foundry.utils.hasProperty(updateData ?? {}, `flags.${MODULE_ID}.damageApplied`)) return;
+    const prompt = _getChatMessageElement(message.id)?.querySelector(".nd5t-damage-prompt");
+    if (!prompt) return;
 
-    // Check if the flag was unset (undo)
-    if (updateFlags.hasOwnProperty("-=damageApplied") || updateFlags.damageApplied === null) {
-        debug("Player Damage Prompt | updateChatMessage: damageApplied flag unset for message", message.id);
-        const li = _getChatMessageElement(message.id);
-        if (li) {
-            const prompt = li.querySelector(".nd5t-damage-prompt");
-            if (prompt) _setPromptStateUnapplied(prompt);
-        }
-        return;
-    }
-
-    // Check if the flag was set (applied)
-    const flagValue = updateFlags.damageApplied;
+    const flagValue = message.getFlag(MODULE_ID, "damageApplied");
     if (flagValue) {
         debug("Player Damage Prompt | updateChatMessage: damageApplied flag set for message", message.id);
-        const li = _getChatMessageElement(message.id);
-        if (li) {
-            const prompt = li.querySelector(".nd5t-damage-prompt");
-            if (prompt) _setPromptStateApplied(message, prompt, flagValue);
-        }
+        _setPromptStateApplied(message, prompt, flagValue);
+    } else {
+        debug("Player Damage Prompt | updateChatMessage: damageApplied flag unset for message", message.id);
+        _setPromptStateUnapplied(prompt);
     }
 }
 
@@ -1909,6 +1898,10 @@ function _setPromptStateApplied(message, prompt, flagData) {
                     ev.preventDefault();
                     ev.stopPropagation();
 
+                    // Restore the HP only once, however often the button is clicked
+                    if (undoBtn.disabled) return;
+                    undoBtn.disabled = true;
+
                     const actor = await fromUuid(flagData.actorUuid);
                     if (actor) {
                         const newHp = Math.max(0, Math.min(actor.system.attributes.hp.max, actor.system.attributes.hp.value + flagData.hp));
@@ -1950,6 +1943,7 @@ function _setPromptStateUnapplied(prompt) {
     
     const undoBtn = prompt.querySelector('.nd5t-undo-btn');
     if (undoBtn) undoBtn.remove();
+    delete prompt.dataset.busy;
 }
 
 /**
@@ -1992,6 +1986,16 @@ function _bindApplyDamageButton(message, element) {
             event.preventDefault();
             event.stopPropagation();
 
+            // One application per card: a double-click (or a second button) must not apply the damage again
+            if (prompt.dataset.busy || button.disabled) return;
+            prompt.dataset.busy = "true";
+            const setButtonsDisabled = disabled => buttons.forEach(b => { b.disabled = disabled; });
+            const release = () => {
+                delete prompt.dataset.busy;
+                setButtonsDisabled(false);
+            };
+            setButtonsDisabled(true);
+
             const actorUuid = button.dataset.actorUuid;
             const damages = JSON.parse(button.dataset.damages);
             const multiplier = parseFloat(button.dataset.multiplier || "1");
@@ -2002,18 +2006,17 @@ function _bindApplyDamageButton(message, element) {
                 "| Multiplier:", multiplier,
                 "| Damages:", damages);
 
-            // Reconstruct property Sets for applyDamage
+            // Reconstruct property Sets for applyDamage. The multiplier goes to applyDamage, which sums the parts
+            // before rounding (rounding each part down lost damage on cards with several damage types).
             for (const d of damages) {
                 if (d.properties) d.properties = new Set(d.properties);
-                if (multiplier !== 1) {
-                    d.value = Math.max(0, Math.floor(d.value * multiplier));
-                }
             }
 
             const actor = fromUuidSync(actorUuid);
             if (!actor) {
                 debug("Player Damage Prompt | ✗ Could not resolve actor UUID:", actorUuid);
-                ui.notifications.warn("Could not find the actor to apply damage to.");
+                ui.notifications.warn("ND5T.DamagePrompt.ActorNotFound", { localize: true });
+                release();
                 return;
             }
 
@@ -2033,6 +2036,7 @@ function _bindApplyDamageButton(message, element) {
                 const damageMessage = game.messages.get(message.getFlag(MODULE_ID, "damageMessageId"));
                 await actor.applyDamage(damages, {
                     ..._getDamageApplicationOptions(damageMessage),
+                    multiplier,
                     originatingMessage: originatingMessage,
                     origin: originatingMessage
                 });
@@ -2058,7 +2062,8 @@ function _bindApplyDamageButton(message, element) {
             } catch (err) {
                 console.error("Nik's DnD5e Tweaks | Failed to apply damage:", err);
                 debug("Player Damage Prompt | ✗ applyDamage failed:", err.message);
-                ui.notifications.error("Failed to apply damage. See the console for details.");
+                ui.notifications.error("ND5T.DamagePrompt.ApplyFailed", { localize: true });
+                release();
             }
         });
     });

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.121.1] - 2026-11-29
+### Fixed
+- **Player Damage Prompt**: Clicking Apply twice quickly no longer applies the damage twice, and clicking Undo twice no longer gives the hit points back twice.
+- **Player Damage Prompt**: The Half button now rounds like D&D 5e's own damage tray: the damage types are added up first and the total is halved once. Before, each damage type was halved and rounded down separately, so a hit with several damage types could lose a point or two.
+- **Combat Experience Tracker**: Clicking Distribute XP twice quickly no longer awards the XP twice.
+- **Cursor Keyboard Hints**: Choosing **On** in your personal setting now shows the hints even when the GM left the feature off.
+- **Self Effect Application Prompt**: When several effects were applied from one card, undoing one of them no longer shows it as applied again after the card refreshes.
+- **Weapon Mastery Automation**: Using a Legendary Resistance against a failed Topple save now reliably removes Prone, even when the failed save reached the GM a moment later.
+- **Detailed Roll Breakdown Overlay**: The breakdown updates when another module rerolls the damage of a card.
+- Messages that were only in English (Prone stand-up warnings, Self-Targeted Activities Target Self, Template Placement Controls, missing Compendium Browser, damage prompt and initiative errors) are now translated.
+
 ## [14.121.0] - 2026-11-28
 ### Changed
 - **Conditional Damage Bonuses**: A bonus whose conditions aren't met is no longer hidden. It's offered unticked with an info icon, and hovering it says why: not your turn, already used this turn, no uses left, not raging or Reckless, no natural 20, not enough movement for Charger, or a target that doesn't qualify. Tick it anyway to fix a misclick, or when Foundry can't see the condition. Bonuses your character doesn't have, or that don't fit the attack at all (a weapon bonus on a spell), stay hidden.

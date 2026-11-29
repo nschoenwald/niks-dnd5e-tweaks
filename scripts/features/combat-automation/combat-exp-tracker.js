@@ -4,6 +4,7 @@
  *
  * @introduced v14.10.0
  * @updated v14.118.1 (Tracks the combat when any GM starts it, not only the active GM)
+ * @updated v14.121.1 (Distribute XP works only once, also on a double-click)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 
@@ -350,6 +351,10 @@ function _bindDistributeButton(message, element) {
 
         // Only GMs should be able to distribute XP
         if (!game.user.isGM) return;
+
+        // Once: disabled before the first update, so a double-click can't award the XP twice
+        if (button.disabled) return;
+        button.disabled = true;
 
         const xpPerPC = parseInt(button.dataset.xpPerPc, 10);
         const pcUuids = JSON.parse(button.dataset.pcUuids);

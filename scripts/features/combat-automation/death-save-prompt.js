@@ -5,6 +5,7 @@
  * @introduced v13.0.1
  * @updated v14.57.0 (Active GM check uses the V14 API)
  * @updated v14.118.1 (Only one connected owner gets the dialog)
+ * @updated v14.121.1 (notice localized)
  */
 import { debug, isFeatureActive } from "../../context.js";
 
@@ -60,7 +61,7 @@ function _bindDeathSaveButton(message, element) {
             if (actor) {
                 await actor.rollDeathSave({}, { event });
             } else {
-                ui.notifications.warn("Could not find actor for death save roll.");
+                ui.notifications.warn("ND5T.DeathSavePrompt.ActorNotFound", { localize: true });
                 button.disabled = false;
             }
         });

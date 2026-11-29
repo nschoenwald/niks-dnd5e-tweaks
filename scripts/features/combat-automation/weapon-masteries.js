@@ -42,6 +42,7 @@
  *   the chat search for an attack roll stops after the last 100 messages)
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.120.2 (attack lookup through the shared attack-lookup helper)
+ * @updated v14.121.1 (Legendary Resistance against Topple waits for Prone instead of a fixed delay; Topple triggers forgotten when a combat ends)
  */
 import { MODULE_ID, getSetting, debug, log, isFeatureActive } from "../../context.js";
 import { isMidiActive, isMidiMessage, isWm5eActive, getMidiWorkflow } from "../../utils/module-compat.js";
@@ -915,14 +916,21 @@ async function _onUpdateToppleSave(message, changes) {
         const actor = target?.actor ?? target;
         if (!(actor instanceof Actor)) return;
 
-        // The failed save may still be applying Prone (player rolls go through the socket)
-        await new Promise(resolve => setTimeout(resolve, 250));
+        // Mark the prompt first: a failed-save result still on its way through the socket is then ignored
+        // (resolveToppleSave skips prompts that have a result)
+        const prompt = toppleSave.promptId ? game.messages.get(toppleSave.promptId) : null;
+        const wasResolved = Boolean(prompt?.getFlag(MODULE_ID, "topple.result"));
+        await prompt?.setFlag(MODULE_ID, "topple.result", "resisted");
+
+        // The failed save may still be applying Prone: wait for it a little (up to 2 s) rather than a fixed delay.
+        // A prompt without a result had nothing applied yet, and now nothing will be.
+        if (!prompt || wasResolved) {
+            for (let i = 0; !_isProne(actor) && (i < 20); i++) await new Promise(resolve => setTimeout(resolve, 100));
+        }
         if (_isProne(actor)) {
             await actor.toggleStatusEffect("prone", { active: false });
             debug(`Weapon Mastery | ${actor.name} used a Legendary Resistance against Topple; Prone removed`);
         }
-        const prompt = toppleSave.promptId ? game.messages.get(toppleSave.promptId) : null;
-        await prompt?.setFlag(MODULE_ID, "topple.result", "resisted");
     } catch (err) {
         console.error("Weapon Mastery | Error removing Prone after Legendary Resistance:", err);
     }
@@ -1087,6 +1095,8 @@ export function initWeaponMasteries() {
     Hooks.on("dnd5e.preRollAttack", _onPreRollAttackVex);
     Hooks.on("dnd5e.rollAttack", _onRollAttack);
     Hooks.on("deleteCombat", _onDeleteCombat);
+    // Attacks already checked for Topple: only needed while their cards are fresh, so forget them with the combat
+    Hooks.on("deleteCombat", () => _toppleTriggered.clear());
     if (isMidiActive()) Hooks.on("midi-qol.DamageRollComplete", _onMidiDamageRollComplete);
     Hooks.on("dnd5e.applyDamage", _onApplyDamage);
     Hooks.on("dnd5e.preRollSavingThrow", _onPreRollSavingThrow);

@@ -4,6 +4,7 @@
  *
  * @introduced v13.0.1
  * @updated v14.57.0 (Removed a duplicate render hook)
+ * @updated v14.121.1 (notice localized)
  */
 import { getSetting, debug } from "../../context.js";
 
@@ -34,7 +35,7 @@ export function initForceCompendiumBrowser() {
                 if (BrowserClass) {
                     new BrowserClass().render({ force: true });
                 } else {
-                    ui.notifications.warn("Unable to find the DnD5e Compendium Browser.");
+                    ui.notifications.warn("ND5T.CompendiumBrowserMissing", { localize: true });
                 }
             }, { capture: true }); 
         }

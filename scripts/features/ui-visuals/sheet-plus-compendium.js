@@ -5,6 +5,7 @@
  * @introduced v14.14.1
  * @updated v14.57.0 (Listens to actor sheet renders only instead of every window render)
  * @updated v14.71.4 (Personal setting: Use World Setting / On / Off, can turn it on when the GM left it off)
+ * @updated v14.121.1 (notice localized)
  */
 import { debug } from "../../context.js";
 import { isFeatureOnForUser } from "../../utils/personal-override.js";
@@ -376,7 +377,7 @@ function _openCompendiumBrowserForItems() {
         || game.dnd5e?.applications?.CompendiumBrowser;
 
     if (!CompendiumBrowser) {
-        ui.notifications.warn("Unable to find the DnD5e Compendium Browser.");
+        ui.notifications.warn("ND5T.CompendiumBrowserMissing", { localize: true });
         return;
     }
 
@@ -390,7 +391,7 @@ function _openCompendiumBrowserForFeatures() {
         || game.dnd5e?.applications?.CompendiumBrowser;
 
     if (!CompendiumBrowser) {
-        ui.notifications.warn("Unable to find the DnD5e Compendium Browser.");
+        ui.notifications.warn("ND5T.CompendiumBrowserMissing", { localize: true });
         return;
     }
 
@@ -404,7 +405,7 @@ function _openCompendiumBrowserForSpells(actor, level) {
         || game.dnd5e?.applications?.CompendiumBrowser;
 
     if (!CompendiumBrowser) {
-        ui.notifications.warn("Unable to find the DnD5e Compendium Browser.");
+        ui.notifications.warn("ND5T.CompendiumBrowserMissing", { localize: true });
         return;
     }
 

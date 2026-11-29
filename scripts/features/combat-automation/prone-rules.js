@@ -14,6 +14,7 @@
  * @updated v14.75.0 (Token distance moved to utils/token-distance.js, shared with Sneak Attack)
  * @updated v14.80.0 (Steps aside for midi-qol's Condition Rules; attacker / target lookup moved to utils/attack-context.js, shared with Condition Advantage & Disadvantage)
  * @updated v14.111.0 (a companion sharing its summoner's turn counts as acting on its own turn)
+ * @updated v14.121.1 (stand-up notices localized)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -341,13 +342,13 @@ function _onPreDeleteActiveEffect(effect) {
 
         const units = token.parent?.grid?.units ?? "";
         const reason = speed > 0
-            ? `${actor.name} needs ${cost} ${units} of movement to stand up but has only ${Math.max(left, 0)} ${units} left this turn.`
-            : `${actor.name} has a Speed of 0 and can't stand up.`;
+            ? game.i18n.format("ND5T.ProneRules.NeedsMovement", { name: actor.name, cost, units, left: Math.max(left, 0) })
+            : game.i18n.format("ND5T.ProneRules.SpeedZero", { name: actor.name });
         if (game.user.isGM) {
-            ui.notifications.warn(`Prone: ${reason} Removed anyway because you are the GM.`);
+            ui.notifications.warn(game.i18n.format("ND5T.ProneRules.GMOverride", { reason }));
             return;
         }
-        ui.notifications.warn(`Prone: ${reason}`);
+        ui.notifications.warn(reason);
         return false;
     } catch (err) {
         console.error(`${MODULE_ID} | Prone Rules: preDeleteActiveEffect failed`, err);

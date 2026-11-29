@@ -6,6 +6,7 @@
  * @updated v14.71.2 (Scroll stepping: first event of a scroll always rotates once; rule cones at most one wedge per event)
  * @updated v14.71.4 (Personal setting: Use World Setting / On / Off, can turn it on when the GM left it off)
  * @updated v14.116.0 (Self emanations attached to a hidden token no longer stay hidden after it is revealed, Foundry 14.371)
+ * @updated v14.121.1 (notice localized)
  */
 import { debug, log, isFeatureActive } from "../../context.js";
 import { isFeatureOnForUser } from "../../utils/personal-override.js";
@@ -119,7 +120,7 @@ function _wrapRegionLayerPlaceRegion() {
         const origPreConfirm = options.preConfirm;
         options.preConfirm = (args) => {
             if (isEmanation && !args?.document?.attachment?.token) {
-                ui.notifications.info("Note: Emanation placed on empty ground without an attached token. (To attach to a creature, click directly on their token.)");
+                ui.notifications.info("ND5T.TemplateHUD.EmanationUnattached", { localize: true });
             }
             return origPreConfirm?.(args);
         };

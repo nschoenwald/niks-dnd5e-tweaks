@@ -372,5 +372,19 @@
   "ND5T.SpellcastingBuilder.Text.AtWill": "Beliebig oft",
   "ND5T.SpellcastingBuilder.Text.PerDayEach": "Je {n}/Tag",
   "ND5T.SpellcastingBuilder.Text.PerDay": "{n}/Tag",
-  "ND5T.SpellcastingBuilder.Text.Upcast": "Version des {level}. Grades"
+  "ND5T.SpellcastingBuilder.Text.Upcast": "Version des {level}. Grades",
+
+  "ND5T.CoreMissing": "Nik's DnD5e Tweaks benötigt Nik's Foundry Tweaks: Installiere und aktiviere es, um das Einstellungs-Dashboard und die dorthin verschobenen Oberflächen-Tweaks zu erhalten.",
+  "ND5T.CompendiumBrowserMissing": "Der Kompendium-Browser von D&D 5e wurde nicht gefunden.",
+  "ND5T.DamagePrompt.ActorNotFound": "Die Kreatur, auf die der Schaden angewendet werden soll, wurde nicht gefunden.",
+  "ND5T.DamagePrompt.ApplyFailed": "Der Schaden konnte nicht angewendet werden. Details stehen in der Konsole.",
+  "ND5T.DeathSavePrompt.ActorNotFound": "Die Kreatur für den Todesrettungswurf wurde nicht gefunden.",
+  "ND5T.AutoRollInitiative.CombatantNotFound": "Dieser Kampfteilnehmer wurde im aktiven Kampf nicht gefunden.",
+  "ND5T.ProneRules.NeedsMovement": "Liegend: {name} braucht {cost} {units} Bewegung zum Aufstehen, hat in diesem Zug aber nur noch {left} {units}.",
+  "ND5T.ProneRules.SpeedZero": "Liegend: {name} hat eine Bewegungsrate von 0 und kann nicht aufstehen.",
+  "ND5T.ProneRules.GMOverride": "{reason} Trotzdem entfernt, da du SL bist.",
+  "ND5T.SelfTargetCorrection.Notice": "{item} wirkt nur auf den Anwender: Ziel ist {actor} statt {targets}.",
+  "ND5T.SelfTargetCorrection.Yourself": "du selbst",
+  "ND5T.TemplateHUD.EmanationUnattached": "Ausstrahlung auf freiem Boden ohne zugehöriges Token platziert. Um sie an eine Kreatur zu binden, klicke direkt auf deren Token.",
+  "ND5T.SelfTargetCorrection.AndMore": "{names} und {count} weitere"
 }

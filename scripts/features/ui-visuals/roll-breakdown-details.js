@@ -11,6 +11,7 @@
  * @updated v14.72.1 (Short labels for midi-qol's long flavor tags in the breakdown and midi-qol's formula; ammunition bonus labelled AMMO)
  * @updated v14.72.2 (Attack bonus labelled ATK)
  * @updated v14.118.1 (A damage roll with nothing to break down isn't rendered again on every hover)
+ * @updated v14.121.1 (breakdown rebuilt when a message's rolls change)
  */
 import { log, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -2502,6 +2503,11 @@ export function initRollBreakdownDetails() {
         for (const popover of popovers) {
             _ensurePopoverBreakdown(popover, message);
         }
+    });
+
+    // A message whose rolls were rewritten (e.g. a reroll by another module) builds its breakdown again
+    Hooks.on("updateChatMessage", (message, changes) => {
+        if (changes && ("rolls" in changes)) delete message._nd5tBreakdownHtml;
     });
 
     // midi-qol merged card: its attack and damage sections use midi-qol's own tooltip.

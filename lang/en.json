@@ -386,5 +386,19 @@
   "ND5T.SpellcastingBuilder.Text.AtWill": "At Will",
   "ND5T.SpellcastingBuilder.Text.PerDayEach": "{n}/Day Each",
   "ND5T.SpellcastingBuilder.Text.PerDay": "{n}/Day",
-  "ND5T.SpellcastingBuilder.Text.Upcast": "level {level} version"
+  "ND5T.SpellcastingBuilder.Text.Upcast": "level {level} version",
+
+  "ND5T.CoreMissing": "Nik's DnD5e Tweaks needs Nik's Foundry Tweaks: install and enable it to get the settings dashboard and the interface tweaks that moved there.",
+  "ND5T.CompendiumBrowserMissing": "Unable to find the D&D 5e Compendium Browser.",
+  "ND5T.DamagePrompt.ActorNotFound": "Could not find the creature to apply the damage to.",
+  "ND5T.DamagePrompt.ApplyFailed": "Failed to apply the damage. See the console for details.",
+  "ND5T.DeathSavePrompt.ActorNotFound": "Could not find the creature for the death saving throw.",
+  "ND5T.AutoRollInitiative.CombatantNotFound": "Could not find this combatant in the active combat.",
+  "ND5T.ProneRules.NeedsMovement": "Prone: {name} needs {cost} {units} of movement to stand up but has only {left} {units} left this turn.",
+  "ND5T.ProneRules.SpeedZero": "Prone: {name} has a Speed of 0 and can't stand up.",
+  "ND5T.ProneRules.GMOverride": "{reason} Removed anyway because you are the GM.",
+  "ND5T.SelfTargetCorrection.Notice": "{item} only affects its user: targeting {actor} instead of {targets}.",
+  "ND5T.SelfTargetCorrection.Yourself": "yourself",
+  "ND5T.TemplateHUD.EmanationUnattached": "Emanation placed on empty ground without an attached token. To attach it to a creature, click directly on its token.",
+  "ND5T.SelfTargetCorrection.AndMore": "{names} and {count} more"
 }

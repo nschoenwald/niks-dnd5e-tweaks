@@ -118,5 +118,5 @@ export function registerWithCore() {
  */
 export function warnIfCoreMissing() {
     if (coreApi() || !game.user.isGM) return;
-    ui.notifications.error("Nik's DnD5e Tweaks needs Nik's Foundry Tweaks: install and enable it to get the settings dashboard and the interface tweaks that moved there.", { permanent: true });
+    ui.notifications.error("ND5T.CoreMissing", { localize: true, permanent: true });
 }

@@ -11,6 +11,7 @@
  * @updated v14.114.1 (removing duplicates and undoing tolerate effects removed meanwhile)
  * @updated v14.118.1 (socket requests are checked against the sender)
  * @updated v14.120.0 (socket messages registered with the socket router)
+ * @updated v14.121.1 (Undo of one of several effects stays undone after a re-render; flag sync reads V14 deletions)
  */
 import { MODULE_ID, getSetting, debug, isFeatureActive } from "../../context.js";
 import { midiAppliesItemEffects } from "../../utils/module-compat.js";
@@ -52,8 +53,7 @@ export function initSelfEffectApplication() {
         if (root) _collapseEffectTray(message, root);
     });
 
-    // Sync button state across clients when the flag is updated.
-    // Foundry does NOT re-fire renderChatMessageHTML on flag changes.
+    // Keep the rendered buttons in step when the flag changes, until Foundry's queued re-render replaces them.
     Hooks.on("updateChatMessage", _onUpdateSelfEffectApplied);
 
     debug("Self Effect Application | Initialized");
@@ -1208,39 +1208,27 @@ async function _handleUndoClick(message, applyButton, undoButton, prompt, actorU
 // ── Flag sync ────────────────────────────────────────────────────────
 
 /**
- * Handle updateChatMessage to sync button states across all clients
- * when the effectsApplied flag changes. Foundry does NOT re-fire the
- * renderChatMessageHTML hook on flag updates.
+ * Handle updateChatMessage to sync button states on every client when the effectsApplied flag changes. Foundry V14
+ * re-renders the message after an update as well (a queued render, which replaces this element shortly after), so
+ * this keeps the element on screen meanwhile in step.
+ *
+ * Reads the message's current flag rather than the update data: in V14 the update data holds `ForcedDeletion` /
+ * `ForcedReplacement` operators for removed or replaced values, not `-=` keys or `null`.
  * @param {ChatMessage} message
  * @param {object} updateData
  */
 function _onUpdateSelfEffectApplied(message, updateData) {
-    const updateFlags = updateData?.flags?.[MODULE_ID];
-    if (!updateFlags) return;
+    if (!foundry.utils.hasProperty(updateData ?? {}, `flags.${MODULE_ID}.effectsApplied`)) return;
 
     // Only care about our self-effect prompt messages.
     if (!message.getFlag(MODULE_ID, "selfEffectPrompt")) return;
 
-    const li = _getChatMessageElement(message.id);
-    if (!li) return;
-    const prompt = li.querySelector(".nd5t-self-effect-prompt");
+    const prompt = _getChatMessageElement(message.id)?.querySelector(".nd5t-self-effect-prompt");
     if (!prompt) return;
 
-    // Handle unset (full undo — effectsApplied removed entirely)
-    if (updateFlags.hasOwnProperty("-=effectsApplied") || updateFlags.effectsApplied === null) {
-        debug("Self Effect Application | updateChatMessage: effectsApplied cleared for message", message.id);
-        // Revert all applied buttons.
-        const buttons = prompt.querySelectorAll('button[data-action="nd5t-apply-self-effect"][data-applied="true"]');
-        buttons.forEach(btn => _revertAppliedState(prompt, btn.dataset.effectUuid));
-        return;
-    }
-
-    // Handle set/update
-    const effectsApplied = updateFlags.effectsApplied;
-    if (effectsApplied && typeof effectsApplied === "object") {
-        debug("Self Effect Application | updateChatMessage: effectsApplied updated for message", message.id, effectsApplied);
-        _syncButtonStates(message, prompt, effectsApplied);
-    }
+    const effectsApplied = message.getFlag(MODULE_ID, "effectsApplied");
+    debug("Self Effect Application | updateChatMessage: effectsApplied changed for message", message.id, effectsApplied);
+    _syncButtonStates(message, prompt, (effectsApplied && (typeof effectsApplied === "object")) ? effectsApplied : {});
 }
 
 /**
@@ -1318,7 +1306,9 @@ async function _writeEffectsAppliedFlag(messageId, effectsApplied) {
         await message.unsetFlag(MODULE_ID, "effectsApplied");
         debug("Self Effect Application | ✓ Cleared effectsApplied flag on message", messageId);
     } else {
-        await message.setFlag(MODULE_ID, "effectsApplied", effectsApplied);
+        // Replace the map: setFlag merges objects, so an entry removed by Undo would stay and the effect's button
+        // would show "applied" again when the card re-renders
+        await message.update({ [`flags.${MODULE_ID}.effectsApplied`]: _replace(effectsApplied) });
         debug("Self Effect Application | ✓ Wrote effectsApplied flag on message", messageId, effectsApplied);
     }
 }

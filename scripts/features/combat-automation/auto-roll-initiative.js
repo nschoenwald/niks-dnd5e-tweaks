@@ -4,6 +4,7 @@
  *
  * @introduced v14.17.0
  * @updated v14.57.0 (Active GM check uses the V14 API)
+ * @updated v14.121.1 (notice localized)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 
@@ -347,7 +348,7 @@ function _bindInitiativeButton(message, element) {
             } else if (currentCombatant) {
                 await currentCombat.rollInitiative([currentCombatant.id]);
             } else {
-                ui.notifications.warn("Could not find combatant in active combat.");
+                ui.notifications.warn("ND5T.AutoRollInitiative.CombatantNotFound", { localize: true });
                 button.disabled = false;
                 button.innerHTML = `<i class="fas fa-dice-d20"></i> ${game.i18n.localize("ND5T.AutoRollInitiative.RollInitiative")}`;
                 return;
