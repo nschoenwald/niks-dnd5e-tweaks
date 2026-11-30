@@ -386,5 +386,9 @@
   "ND5T.SelfTargetCorrection.Notice": "{item} wirkt nur auf den Anwender: Ziel ist {actor} statt {targets}.",
   "ND5T.SelfTargetCorrection.Yourself": "du selbst",
   "ND5T.TemplateHUD.EmanationUnattached": "Ausstrahlung auf freiem Boden ohne zugehöriges Token platziert. Um sie an eine Kreatur zu binden, klicke direkt auf deren Token.",
-  "ND5T.SelfTargetCorrection.AndMore": "{names} und {count} weitere"
+  "ND5T.SelfTargetCorrection.AndMore": "{names} und {count} weitere",
+
+  "ND5T.HiddenColumns.Label": "Ausgeblendete Spalten: {columns}",
+  "ND5T.HiddenColumns.ClickToWiden": "Der Bogen ist zu schmal, um sie anzuzeigen. Klicken, um ihn zu verbreitern.",
+  "ND5T.HiddenColumns.NoRoom": "Der Bogen wurde so weit verbreitert, wie der Bildschirm es zulässt. Einige Spalten sind weiterhin ausgeblendet."
 }

@@ -51,6 +51,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Cursor Keyboard Hints](#cursor-keyboard-hints)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
 | **[Blood Drop Bloodied Icon](#blood-drop-bloodied-icon)** | UI & Visuals | ✅ Enabled | No |
 | **[Spell Slots Expend Left to Right](#spell-slots-expend-left-to-right)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
+| **[Hidden Column Indicator](#hidden-column-indicator)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
 | **[NPC Hit Point Scaling Buttons](#npc-hit-point-scaling-buttons)** | UI & Visuals | ✅ Enabled | No |
 | **[NPC Spellcasting Builder](#npc-spellcasting-builder)** | UI & Visuals | ✅ Enabled | No |
 | **[Auto-Collapse Hostile Damage Trays (GM)](#auto-collapse-hostile--unowned-damage--healing-trays)** | UI & Visuals | ✅ Enabled | No |
@@ -214,6 +215,15 @@ Displays subtle floating modifier icons near the mouse cursor when holding keys 
 
 ### Spell Slots Expend Left to Right
 On the D&D 5e character and NPC sheets, expended spell slots fill up from the left, so the slot you click is the slot you spend. Clicking the 1st slot expends just that slot, clicking the 3rd expends slots 1 to 3, and clicking the right-most expended slot gives it back. Tooltips match: available slots read "1st spell slot", "2nd spell slot" … by position, expended ones "Expended Spell Slot". D&D 5e itself expends from the right, so clicking the 1st slot there expends all the others. Temporary slots (above the maximum) stay on the right and work as in D&D 5e. Tidy 5e Sheets draws its own slots and isn't affected. Players can turn it on or off for themselves.
+
+### Hidden Column Indicator
+When a D&D 5e sheet is too narrow, its item lists (inventory, spells, features) drop columns such as Weight, Price, Range or Uses without any hint. With this feature:
+
+* **Badge**: the section header shows a small badge (<i class="fa-solid fa-eye-slash"></i> +2) with the number of hidden columns. Hovering it names them. Columns that are empty for every item in the section (e.g. Price when nothing has a price) don't count.
+* **Click to widen**: clicking the badge widens the sheet just enough to show all columns of that section. If the screen isn't wide enough, the sheet grows as far as it can and a notice says so.
+* **Tooltip values**: hovering an item or activity name lists its hidden values below the usual item tooltip, e.g. *Weight 3 · Price 50 Gold*.
+
+Tidy 5e Sheets lays out its own lists and isn't affected. Players can turn it on or off for themselves.
 
 ### NPC Hit Point Scaling Buttons
 Adds `+` and `-` buttons to the NPC Hit Points configuration dialog to quickly scale hit dice up or down, automatically recalculating average maximum HP and health formulas. Hold <kbd>Shift</kbd> to scale by 5.
@@ -764,7 +774,7 @@ Patches are zero-configuration, always-on fixes for confirmed upstream system or
 
 All features are managed in the shared **Settings Dashboard** of [Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks#️-settings-dashboard--personal-preferences), opened from *Configure Settings → Nik's Foundry Tweaks → Configure Module*. Nik's DnD5e Tweaks has no section of its own in Configure Settings any more. The dashboard holds the features of both modules in one window, one row per feature; the open feature panel says which module it comes from. Rolls & Damage and Conditions & Effects are categories of their own; everything else joins the shared UI & Visuals, Canvas & Tokens and Combat Flow categories. Each player's own choices sit inside the feature under **On your screen**.
 
-* **Personal settings that override the GM's**: For Chat Card Styling Improvements, Item Sheet Attunement Tag (and its tooltip option), Item / Spell Add: Choice Dialog, Spell Slots Expend Left to Right, Roll Mode Highlight, Cursor Keyboard Hints, Template Placement Controls HUD, Enhanced Summoning Placement HUD and Token HUD Condition Palette, each player chooses **Use World Setting** (default), **On** or **Off**, so they can also turn these on when the GM left them off. All other personal settings only turn a feature off for that player, because the GM's choice matters for the whole table (rules, automation, shared templates, or what players learn about NPCs).
+* **Personal settings that override the GM's**: For Chat Card Styling Improvements, Item Sheet Attunement Tag (and its tooltip option), Item / Spell Add: Choice Dialog, Spell Slots Expend Left to Right, Hidden Column Indicator, Roll Mode Highlight, Cursor Keyboard Hints, Template Placement Controls HUD, Enhanced Summoning Placement HUD and Token HUD Condition Palette, each player chooses **Use World Setting** (default), **On** or **Off**, so they can also turn these on when the GM left them off. All other personal settings only turn a feature off for that player, because the GM's choice matters for the whole table (rules, automation, shared templates, or what players learn about NPCs).
 * **Search, filters, New badges, personal choices, Export / Import**: see the dashboard description in Nik's Foundry Tweaks. Exports made before 14.70.0 can still be imported; the settings that moved are restored in Nik's Foundry Tweaks.
 * **Deep links**: Some features link straight to their settings, e.g. the gear in the Token HUD's status palette. Macros can do the same with `game.modules.get("niks-dnd5e-tweaks").api.openSettings("settingKey")`.
 * **Unavailable Settings**: Features that turn themselves off because another module handles the job are greyed out and locked, with a badge naming that module. This covers midi-qol (template auto-targeting, template grid snapping, attack damage prompts / auto-rolls, auto-open damage for saves), Automated Masteries 5e (Weapon Mastery Automation), Automated Conditions 5e or midi-qol's Condition Rules (Prone Attack Rolls, Condition Advantage & Disadvantage), and Automated Conditions 5e or midi-qol's Nearby Foe rule (Ranged Attacks in Close Combat). Your stored choice is kept for when that module is turned off.

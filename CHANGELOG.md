@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.123.0] - 2026-11-30
+### Added
+- **Hidden Column Indicator**: When a sheet is too narrow and D&D 5e hides item list columns (Weight, Price, Range, Uses…), the section header now shows a badge with the number of hidden columns. Hover it to see which, click it to widen the sheet just enough to show them. Hovering an item's name also lists its hidden values in the tooltip. Players can turn it on or off for themselves.
+
 ## [14.122.0] - 2026-11-30
 ### Added
 - **Hide NPC Token Ring Flash**: With Nik's Foundry Tweaks 14.26.0's new *Hide NPC Damage & Healing Numbers* on, players also don't see the damage, healing and temporary hit point flash of dynamic token rings on tokens no player owns. The targeting flash is not affected.

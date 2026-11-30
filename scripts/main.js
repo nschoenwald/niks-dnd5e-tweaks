@@ -4,6 +4,7 @@ import { initBloodDropIcon } from "./features/ui-visuals/blood-drop-icon.js";
 import { initItemSheetAttunementTag } from "./features/ui-visuals/item-sheet-attunement-tag.js";
 import { initSheetPlusCompendium } from "./features/ui-visuals/sheet-plus-compendium.js";
 import { initSpellSlotsLeftToRight } from "./features/ui-visuals/spell-slots-left-to-right.js";
+import { initHiddenColumnIndicator } from "./features/ui-visuals/hidden-column-indicator.js";
 import { initNpcHpScaler } from "./features/ui-visuals/npc-hp-scaler.js";
 import { initNpcSpellcastingBuilder } from "./features/utilities/npc-spellcasting-builder.js";
 import { initForceCompendiumBrowser } from "./features/ui-visuals/force-compendium-browser.js";
@@ -187,6 +188,7 @@ Hooks.once("setup", () => {
     initRemoveInstantaneousTemplates();
     initSheetPlusCompendium();
     initSpellSlotsLeftToRight();
+    initHiddenColumnIndicator();
     initCompendiumBrowserColumns();
     initNpcHpScaler();
     initNpcSpellcastingBuilder();

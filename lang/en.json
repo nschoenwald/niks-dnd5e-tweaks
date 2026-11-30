@@ -400,5 +400,9 @@
   "ND5T.SelfTargetCorrection.Notice": "{item} only affects its user: targeting {actor} instead of {targets}.",
   "ND5T.SelfTargetCorrection.Yourself": "yourself",
   "ND5T.TemplateHUD.EmanationUnattached": "Emanation placed on empty ground without an attached token. To attach it to a creature, click directly on its token.",
-  "ND5T.SelfTargetCorrection.AndMore": "{names} and {count} more"
+  "ND5T.SelfTargetCorrection.AndMore": "{names} and {count} more",
+
+  "ND5T.HiddenColumns.Label": "Hidden columns: {columns}",
+  "ND5T.HiddenColumns.ClickToWiden": "The sheet is too narrow to show them. Click to widen it.",
+  "ND5T.HiddenColumns.NoRoom": "The sheet was widened as far as the screen allows. Some columns are still hidden."
 }

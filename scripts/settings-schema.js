@@ -282,6 +282,18 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientHiddenColumnIndicator",
+                            introduced: "14.123.0",
+                            pairedWith: "enableHiddenColumnIndicator",
+                            name: "Hidden Column Indicator",
+                            hint: "Shows a badge on sheet item lists when columns are hidden because the sheet is too narrow, and lists the hidden values in item tooltips. Use World Setting follows the GM.",
+                            type: "Select",
+                            default: "world",
+                            choices: overrideSchemaChoices(),
+                            overridesWorld: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientRollModeHighlight",
                             introduced: "14.28.5",
                             pairedWith: "enableRollModeHighlight",
@@ -636,6 +648,17 @@ export function getSettingsSchema() {
                             keywords: ["spell slot", "pips", "expend", "spellbook", "left to right"],
                             name: "Spell Slots Expend Left to Right",
                             hint: "On actor sheets, expended spell slots fill up from the left, and clicking a slot expends it and every slot to its left. Clicking the right-most expended slot restores it. D&D 5e itself expends from the right, so clicking the 1st slot expends all the others. Temporary slots keep the D&D 5e behaviour.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableHiddenColumnIndicator",
+                            introduced: "14.123.0",
+                            docs: "hidden-column-indicator",
+                            keywords: ["columns", "inventory", "spellbook", "weight", "price", "narrow", "sheet width", "resize"],
+                            name: "Hidden Column Indicator",
+                            hint: "D&D 5e hides item list columns (weight, price, range, uses…) when a sheet is too narrow. A badge in the section header then shows how many are hidden and names them, clicking it widens the sheet just enough to show them, and the item tooltip lists the hidden values.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

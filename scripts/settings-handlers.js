@@ -7,6 +7,7 @@
  */
 import { isFeatureOnForUser } from "./utils/personal-override.js";
 import { refreshSpellSlotSheets } from "./features/ui-visuals/spell-slots-left-to-right.js";
+import { refreshHiddenColumnIndicators } from "./features/ui-visuals/hidden-column-indicator.js";
 import { refreshCompendiumBrowsers } from "./features/ui-visuals/compendium-browser-columns.js";
 import { refreshBladesongActors } from "./features/combat-automation/bladesong-bladework.js";
 import { refreshPlayersRollOwnSavesMarks } from "./features/combat-automation/players-roll-own-saves.js";
@@ -27,6 +28,12 @@ import { isActorDead, removeBloodiedEffect } from "./features/combat-automation/
 function onSpellSlotsChange() {
     isFeatureOnForUser("enableSpellSlotsLeftToRight", "clientSpellSlotsLeftToRight", { refresh: true });
     refreshSpellSlotSheets();
+}
+
+/** Hidden Column Indicator: world setting and personal override. */
+function onHiddenColumnIndicatorChange() {
+    isFeatureOnForUser("enableHiddenColumnIndicator", "clientHiddenColumnIndicator", { refresh: true });
+    refreshHiddenColumnIndicators();
 }
 
 /** Compendium Browser Columns: world setting and personal override. */
@@ -100,6 +107,7 @@ export const SETTING_HANDLERS = Object.freeze({
     // Personal settings
     clientSpellSlotsLeftToRight: onSpellSlotsChange,
     clientCompendiumBrowserColumns: onCompendiumColumnsChange,
+    clientHiddenColumnIndicator: onHiddenColumnIndicatorChange,
     clientEnableBladesongBladework: () => refreshBladesongActors(),
     clientEnablePlayersRollOwnSaves: () => refreshPlayersRollOwnSavesMarks(),
     clientCursorHints: onCursorHintsChange,
@@ -118,6 +126,7 @@ export const SETTING_HANDLERS = Object.freeze({
     enableItemSheetAttunementTag: onAttunementTagChange,
     itemSheetAttunementTag_placement: onAttunementTagPlacementChange,
     enableSpellSlotsLeftToRight: onSpellSlotsChange,
+    enableHiddenColumnIndicator: onHiddenColumnIndicatorChange,
     enableNpcHpScaling: (value) => {
         if (value) initNpcHpScaler();
         else disableNpcHpScaler();
