@@ -28,6 +28,9 @@
  *   saves; delegated damage requests only from the card's author; damage type memory on every scene; combat lookup
  *   prefers the scene's own combat; drifting areas also move when another combatant takes the current turn)
  * @updated v14.123.1 (Web: no automatic damage roll, only burning webs deal damage; a failed save applies Restrained)
+ * @updated v14.124.0 (Grease, Sleet Storm, Yolande's Regal Presence: a failed save applies Prone; Sleet Storm also ends
+ *   the creature's concentration)
+ * @updated v14.125.0 (Conditions while inside the area: Storm of Radiance Blinded and Deafened, Hunger of Hadar Blinded)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";
@@ -37,6 +40,7 @@ import {
 } from "./placement.js";
 import { onRenderChatMessage, onUpdateChatMessage } from "./prompt.js";
 import { onCreateSaveMessage, onUpdateSaveMessage } from "./conditions.js";
+import { onInsideBehaviorChange, onInsideRegionDelete, scheduleInsideSync } from "./inside.js";
 import { onCombatTurnChange, onDeleteActiveEffect, onPreRollDamage, onRollDamage } from "./upkeep.js";
 
 export { registerAreaSpellTypes } from "./types.js";
@@ -76,6 +80,7 @@ export { hasManualDamage } from "./config.js";
  *  - execute.js    the activity use and the delegated damage roll
  *  - prompt.js     the prompt card and its socket requests
  *  - conditions.js the condition of a failed save when the activity has none (Web: Restrained)
+ *  - inside.js     conditions while inside the area (Storm of Radiance, Hunger of Hadar)
  *  - upkeep.js     drifting areas, concentration cleanup, remembered damage type
  *  - allies.js     Exclude Allies for dnd5e's own activity behaviors
  */
@@ -103,6 +108,11 @@ export function initAreaSpells() {
     Hooks.on("updateChatMessage", onUpdateChatMessage);
     Hooks.on("createChatMessage", onCreateSaveMessage);
     Hooks.on("updateChatMessage", onUpdateSaveMessage);
+    Hooks.on("createRegionBehavior", onInsideBehaviorChange);
+    Hooks.on("updateRegionBehavior", onInsideBehaviorChange);
+    Hooks.on("deleteRegionBehavior", onInsideBehaviorChange);
+    Hooks.on("deleteRegion", onInsideRegionDelete);
+    Hooks.on("createRegion", region => scheduleInsideSync(region));
     Hooks.on("combatTurnChange", onCombatTurnChange);
     patchActivityBehaviorDispositions();
     log("Area Spells | Initialized");

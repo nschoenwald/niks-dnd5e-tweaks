@@ -41,7 +41,12 @@ export const DEFAULT_TRIGGERS = new Set(["enter", "emanationEnter", "turnEnd"]);
  *                                                 webs deal Fire damage). The damage roll isn't opened, delegated or
  *                                                 rolled automatically; the card's Damage button stays for those cases.
  * @property {string} [failStatus]                 Condition a creature gets when it fails a save from the spell's card
- *                                                 (cast or area trigger), ending with the caster's concentration.
+ *                                                 (cast or area trigger) and the activity has no effect for it.
+ * @property {boolean} [failStatusEndsWithSpell]   The condition ends with the caster's concentration (Web's Restrained).
+ *                                                 Otherwise it stays until removed (Prone).
+ * @property {boolean} [failEndsConcentration]     A failed save also ends the creature's own concentration (Sleet Storm).
+ * @property {string[]} [insideStatuses]           Conditions creatures have while inside the area, without a save
+ *                                                 (Storm of Radiance: Blinded and Deafened; Hunger of Hadar: Blinded).
  * @property {(scaling: number) => number} [charges]
  *                                                 Uses before the area ends: each affected creature uses one (Cordon of
  *                                                 Arrows' pieces of ammunition).
@@ -49,19 +54,27 @@ export const DEFAULT_TRIGGERS = new Set(["enter", "emanationEnter", "turnEnd"]);
  */
 const SPELL_PROFILES = new Map([
     ["conjure-woodland-beings", { requiresSight: true }],
-    ["yolandes-regal-presence", { requiresSight: true }],
+    // "takes 4d6 Psychic damage and has the Prone condition"; the official activity only deals the damage
+    ["yolandes-regal-presence", { requiresSight: true, failStatus: "prone" }],
+    // "must succeed on a Dexterity saving throw or have the Prone condition"; the official activity has no effect
+    ["grease", { failStatus: "prone" }],
     ["cloudkill", { drift: 10 }],
     ["doomtide", { drift: 10 }],
     ["incendiary-cloud", { drift: 10 }],
     ["control-water", { requirePlacingActivity: true }],
     // "makes a Dexterity saving throw. On a failed save, the creature has the Restrained condition"; the 2d4 Fire
     // damage on the official activity is only for burning webs.
-    ["web", { triggers: ["enter", "emanationEnter", "turnStart"], manualDamage: true, failStatus: "restrained" }],
-    ["sleet-storm", { triggers: ["enter", "emanationEnter", "turnStart"] }],
+    ["web", { triggers: ["enter", "emanationEnter", "turnStart"], manualDamage: true, failStatus: "restrained",
+        failStatusEndsWithSpell: true }],
+    // "must succeed on a Dexterity saving throw or have the Prone condition and lose Concentration"
+    ["sleet-storm", { triggers: ["enter", "emanationEnter", "turnStart"], failStatus: "prone", failEndsConcentration: true }],
     ["stinking-cloud", { triggers: ["turnStart"] }],
     ["gust-of-wind", { triggers: ["turnEnd"], excludeCaster: true }],
     ["lightning-ring", { activityName: /emanation/i }],
-    ["hunger-of-hadar", { upcastChoice: true, behaviors: [
+    // "While in this area, creatures have the Blinded and Deafened conditions"
+    ["storm-of-radiance", { insideStatuses: ["blinded", "deafened"] }],
+    // "creatures fully within it have the Blinded condition" (by the token's center here)
+    ["hunger-of-hadar", { upcastChoice: true, insideStatuses: ["blinded"], behaviors: [
         { activityName: /start of turn/i, triggers: ["turnStart"] },
         { activityName: /end of turn/i, triggers: ["turnEnd"] }
     ] }],

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.125.0] - 2026-11-30
+### Added
+- **Area Spell Automation**: Creatures inside *Jallarzi's Storm of Radiance* are now Blinded and Deafened, and creatures inside *Hunger of Hadar* are Blinded, as the spells say. The conditions come off when the creature leaves the area or the spell ends.
+
+## [14.124.0] - 2026-11-30
+### Changed
+- **Area Spell Automation**: A failed save against *Grease*, *Sleet Storm* or *Yolande's Regal Presence* now makes the creature Prone, as the spells say. This works for the cast and for creatures entering the area or starting or ending their turn there. Prone stays after the spell ends. A failed save against *Sleet Storm* also ends the creature's Concentration.
+
 ## [14.123.1] - 2026-11-30
 ### Fixed
 - **Area Spell Automation**: *Web* no longer opens a damage roll when it is cast or when a creature enters it or starts its turn there. Its Fire damage only applies when the webs burn, so roll it from the card's Damage button in that case. A failed Dexterity save now makes the creature Restrained until the caster stops concentrating.

@@ -6,6 +6,7 @@ import { getSetting, log } from "../../../context.js";
 import { isTriggerActivity, resolveDamageActivity } from "./activity.js";
 import { ACTIVITY_BEHAVIOR_TYPE, DAMAGE_EMANATION_BEHAVIOR_TYPE, TRIGGER_TYPES } from "./config.js";
 import { onTokenEnter, onTokenTurnEnd, onTokenTurnStart } from "./triggers.js";
+import { onInsideRegionEvent } from "./inside.js";
 
 /**
  * Register the Region Behavior type and the dnd5e Activity Behavior type.
@@ -57,7 +58,11 @@ function _createRegionBehaviorType() {
 
         /** @override */
         static events = {
-            [CONST.REGION_EVENTS.TOKEN_ENTER]: onTokenEnter,
+            [CONST.REGION_EVENTS.TOKEN_ENTER]: function(event) {
+                onInsideRegionEvent.call(this, event);
+                return onTokenEnter.call(this, event);
+            },
+            [CONST.REGION_EVENTS.TOKEN_EXIT]: onInsideRegionEvent,
             [CONST.REGION_EVENTS.TOKEN_TURN_START]: onTokenTurnStart,
             [CONST.REGION_EVENTS.TOKEN_TURN_END]: onTokenTurnEnd
         };
