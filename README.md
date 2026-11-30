@@ -4,6 +4,8 @@
 [![DnD5e System](https://img.shields.io/badge/DnD5e-6.1.2%2B-blue.svg)](https://github.com/foundryvtt/dnd5e)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Latest Release](https://img.shields.io/github/v/release/nschoenwald/niks-dnd5e-tweaks?color=purple)](https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest)
+[![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-dnd5e-tweaks/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-dnd5e-tweaks/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-dnd5e-tweaks/releases)
 
 A consolidated, modular collection of quality-of-life enhancements and smart combat automations for **Foundry VTT (v14)** and the **DnD5e system (6.x)**.
 
