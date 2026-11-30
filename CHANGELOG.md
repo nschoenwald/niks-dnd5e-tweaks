@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.122.0] - 2026-11-30
+### Added
+- **Hide NPC Token Ring Flash**: With Nik's Foundry Tweaks 14.26.0's new *Hide NPC Damage & Healing Numbers* on, players also don't see the damage, healing and temporary hit point flash of dynamic token rings on tokens no player owns. The targeting flash is not affected.
+
 ## [14.121.2] - 2026-11-30
 ### Changed
 - **French translation**: One more string reviewed by Kameleau. 5 texts whose English changed recently show in English until their updated French has been reviewed.

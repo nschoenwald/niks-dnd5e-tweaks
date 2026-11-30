@@ -63,6 +63,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Enhanced Summoning Placement HUD](#enhanced-summoning-placement-hud--range-preview)** | Canvas & Tokens | ✅ Enabled | Yes, on or off¹ |
 | **[Summoning Permission Notice](#summoning-permission-notice)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Teleport Targeting](#teleport-targeting)** | Canvas & Tokens | ✅ Enabled (Nik's Foundry Tweaks setting) | Yes (Nik's Foundry Tweaks setting) |
+| **[Hide NPC Token Ring Flash](#hide-npc-token-ring-flash)** | Canvas & Tokens | ❌ Disabled (Nik's Foundry Tweaks setting) | No |
 | **[Token HUD Condition Palette](#token-hud-condition-palette)** | Canvas & Tokens | ✅ Enabled | Yes, on or off¹ |
 | **[Fastest Movement Action](#fastest-movement-action)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Snap Templates to Grid Intersections](#snap-templates-to-grid-intersections)** | Canvas & Tokens | ✅ Enabled | Yes |
@@ -359,6 +360,9 @@ Each player gets the notice at most once a day. Players without the *Whisper Mes
 The D&D 5e side of Nik's Foundry Tweaks' *Enhanced Teleport Targeting UI* (banner, ghost token preview, <kbd>ESC</kbd> to cancel). It is switched by that setting and needs Nik's Foundry Tweaks 14.9.0.
 * **D&D 5e Teleport activity**: Clicking **Teleport** on the chat card of a spell with a Teleport activity (*Misty Step*, *Dimension Door* from the current Player's Handbook) shows the banner and ghost token instead of dragging your token. Click a spot within range to teleport there. With more than one token selected (e.g. *Dimension Door* with a companion), D&D 5e's own drag-to-move flow is used.
 * **Range for BLFX teleports**: Boss Loot FX doesn't know a spell's range. The banner takes it from the spell you just used: its Teleport activity's distance, or for older copies of a spell (Utility activities only) the "teleport up to 30 feet" in its English description. Spots beyond it are out of range. Without either, there is no limit.
+
+### Hide NPC Token Ring Flash
+The D&D 5e side of Nik's Foundry Tweaks' *Hide NPC Damage & Healing Numbers*. When it hides the numbers on a token no player owns, players also don't see that token's dynamic token ring flash for damage, healing or temporary hit points, whose color would give the same thing away. The targeting flash still shows. Switched by that setting (including its choice of damage, healing or both); needs Nik's Foundry Tweaks 14.26.0.
 
 ---
 
