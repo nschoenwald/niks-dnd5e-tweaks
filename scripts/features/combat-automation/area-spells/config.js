@@ -44,7 +44,9 @@ export const DEFAULT_TRIGGERS = new Set(["enter", "emanationEnter", "turnEnd"]);
  *                                                 (cast or area trigger) and the activity has no effect for it.
  * @property {boolean} [failStatusEndsWithSpell]   The condition ends with the caster's concentration (Web's Restrained).
  *                                                 Otherwise it stays until removed (Prone).
- * @property {boolean} [failEndsConcentration]     A failed save also ends the creature's own concentration (Sleet Storm).
+ * @property {boolean} [failOffersEndConcentration]
+ *                                                 A failed save also costs the creature its concentration (Sleet Storm):
+ *                                                 its save card gets an End Concentration button.
  * @property {string[]} [insideStatuses]           Conditions creatures have while inside the area, without a save
  *                                                 (Storm of Radiance: Blinded and Deafened; Hunger of Hadar: Blinded).
  * @property {(scaling: number) => number} [charges]
@@ -67,7 +69,8 @@ const SPELL_PROFILES = new Map([
     ["web", { triggers: ["enter", "emanationEnter", "turnStart"], manualDamage: true, failStatus: "restrained",
         failStatusEndsWithSpell: true }],
     // "must succeed on a Dexterity saving throw or have the Prone condition and lose Concentration"
-    ["sleet-storm", { triggers: ["enter", "emanationEnter", "turnStart"], failStatus: "prone", failEndsConcentration: true }],
+    ["sleet-storm", { triggers: ["enter", "emanationEnter", "turnStart"], failStatus: "prone",
+        failOffersEndConcentration: true }],
     ["stinking-cloud", { triggers: ["turnStart"] }],
     ["gust-of-wind", { triggers: ["turnEnd"], excludeCaster: true }],
     ["lightning-ring", { activityName: /emanation/i }],

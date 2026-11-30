@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.125.1] - 2026-11-30
+### Changed
+- **Area Spell Automation**: A failed save against *Sleet Storm* no longer ends the creature's Concentration on its own. If the creature is concentrating, its save card shows an **End Concentration** button instead.
+
 ## [14.125.0] - 2026-11-30
 ### Added
 - **Area Spell Automation**: Creatures inside *Jallarzi's Storm of Radiance* are now Blinded and Deafened, and creatures inside *Hunger of Hadar* are Blinded, as the spells say. The conditions come off when the creature leaves the area or the spell ends.

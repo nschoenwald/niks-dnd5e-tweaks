@@ -31,6 +31,7 @@
  * @updated v14.124.0 (Grease, Sleet Storm, Yolande's Regal Presence: a failed save applies Prone; Sleet Storm also ends
  *   the creature's concentration)
  * @updated v14.125.0 (Conditions while inside the area: Storm of Radiance Blinded and Deafened, Hunger of Hadar Blinded)
+ * @updated v14.125.1 (Sleet Storm: a failed save offers an End Concentration button instead of ending it)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";
@@ -39,7 +40,7 @@ import {
     onDeleteRegionBehavior, onPreUseActivity, onRenderUsageDialog, onUpdateRegion, onUpdateRegionBehavior, onUpdateToken
 } from "./placement.js";
 import { onRenderChatMessage, onUpdateChatMessage } from "./prompt.js";
-import { onCreateSaveMessage, onUpdateSaveMessage } from "./conditions.js";
+import { onCreateSaveMessage, onRenderSaveMessage, onUpdateSaveMessage } from "./conditions.js";
 import { onInsideBehaviorChange, onInsideRegionDelete, scheduleInsideSync } from "./inside.js";
 import { onCombatTurnChange, onDeleteActiveEffect, onPreRollDamage, onRollDamage } from "./upkeep.js";
 
@@ -108,6 +109,7 @@ export function initAreaSpells() {
     Hooks.on("updateChatMessage", onUpdateChatMessage);
     Hooks.on("createChatMessage", onCreateSaveMessage);
     Hooks.on("updateChatMessage", onUpdateSaveMessage);
+    Hooks.on("dnd5e.renderChatMessage", onRenderSaveMessage);
     Hooks.on("createRegionBehavior", onInsideBehaviorChange);
     Hooks.on("updateRegionBehavior", onInsideBehaviorChange);
     Hooks.on("deleteRegionBehavior", onInsideBehaviorChange);

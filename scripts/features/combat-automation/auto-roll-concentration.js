@@ -10,6 +10,7 @@
  * @updated v14.77.1 (Removes D&D 5e 6.1's labelled Break button from save cards too)
  * @updated v14.106.1 (Boon of the Iron Mind is only looked up for updates that change HP)
  * @updated v14.111.1 (No concentration prompt or roll when the damage leaves the creature at 0 HP)
+ * @updated v14.125.1 (End Concentration button exported for Area Spell Automation's Sleet Storm saves)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -743,6 +744,17 @@ function _onRenderChatMessage(message, html) {
     // 3. Inject "End Concentration" Button (only into save roll cards, never prompt cards)
     if (isPromptCard || html.querySelector(".nd5t-end-concentration-btn")) return;
 
+    const cardTarget = html.querySelector(".card-content") || html.querySelector(".message-content") || html;
+    cardTarget.appendChild(createEndConcentrationButton(actor));
+}
+
+/**
+ * An "End Concentration" button for a chat card. Its state follows the actor's live concentration on every client
+ * (`_onConcentrationEffectChange`). Also used by Area Spell Automation (failed Sleet Storm saves).
+ * @param {Actor} actor
+ * @returns {HTMLButtonElement}
+ */
+export function createEndConcentrationButton(actor) {
     const canManage = actor.isOwner || game.user.isGM;
 
     // State follows the actor's live effects, not the stored badge items: those are a snapshot from when
@@ -781,6 +793,5 @@ function _onRenderChatMessage(message, html) {
         setTimeout(() => _setEndConcentrationButtonState(button, actor), 0);
     });
 
-    const cardTarget = html.querySelector(".card-content") || html.querySelector(".message-content") || html;
-    cardTarget.appendChild(button);
+    return button;
 }
