@@ -6,6 +6,7 @@ import { MODULE_ID, getSetting, debug, isFeatureActive } from "../../../context.
 import { isMidiActive } from "../../../utils/module-compat.js";
 import { activityHasDamageDice } from "../auto-roll-attack-damage.js";
 import { getBehaviorActivity, getConcentrationEffect } from "./activity.js";
+import { hasManualDamage } from "./config.js";
 import { pendingDamageTargets } from "./state.js";
 
 /**
@@ -49,8 +50,14 @@ export async function executeAreaSpell(behavior, tokens) {
 
     // The caster's player rolls the damage, not the GM who triggered the emanation: this client skips its own damage
     // roll (dnd5e's for damage activities, Auto-Open Damage Dialog for Saves for save activities) and asks them.
-    const damageRoller = _getDamageRoller(activity);
-    if (damageRoller) {
+    // Spells whose damage only applies in special cases (Web's burning webs) roll nothing: no delegation, no
+    // Auto-Open Damage Dialog, no automatic damage roll of a damage activity.
+    const manualDamage = hasManualDamage(activity.item);
+    const damageRoller = manualDamage ? null : _getDamageRoller(activity);
+    if (manualDamage) {
+        usage.subsequentActions = false;
+        usage.nd5tEmanationManualDamage = true;
+    } else if (damageRoller) {
         usage.subsequentActions = false;
         usage.nd5tEmanationDamageDelegated = true;
     }
@@ -65,7 +72,7 @@ export async function executeAreaSpell(behavior, tokens) {
 
     const restoreTargets = isMidiActive() ? _setUserTargets(tokens) : null;
     // A damage activity rolls its damage straight after the use; give that roll the same targets.
-    if ((activity.type === "damage") && !damageRoller) pendingDamageTargets.set(activity.uuid, messageSystem.targets);
+    if ((activity.type === "damage") && !damageRoller && !manualDamage) pendingDamageTargets.set(activity.uuid, messageSystem.targets);
     try {
         // Always public: the targets' players roll their saves from this card, and the caster's player rolls the
         // damage from it. dnd5e would otherwise use the triggering user's chat mode (often private for a GM).

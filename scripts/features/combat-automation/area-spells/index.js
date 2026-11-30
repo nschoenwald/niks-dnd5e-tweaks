@@ -27,6 +27,7 @@
  * @updated v14.120.0 (Renamed to Area Spell Automation; split into modules; skipped turns don't trigger turn-end
  *   saves; delegated damage requests only from the card's author; damage type memory on every scene; combat lookup
  *   prefers the scene's own combat; drifting areas also move when another combatant takes the current turn)
+ * @updated v14.123.1 (Web: no automatic damage roll, only burning webs deal damage; a failed save applies Restrained)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";
@@ -35,9 +36,11 @@ import {
     onDeleteRegionBehavior, onPreUseActivity, onRenderUsageDialog, onUpdateRegion, onUpdateRegionBehavior, onUpdateToken
 } from "./placement.js";
 import { onRenderChatMessage, onUpdateChatMessage } from "./prompt.js";
+import { onCreateSaveMessage, onUpdateSaveMessage } from "./conditions.js";
 import { onCombatTurnChange, onDeleteActiveEffect, onPreRollDamage, onRollDamage } from "./upkeep.js";
 
 export { registerAreaSpellTypes } from "./types.js";
+export { hasManualDamage } from "./config.js";
 
 /*
  * Overview
@@ -72,6 +75,7 @@ export { registerAreaSpellTypes } from "./types.js";
  *  - triggers.js   region events, who is affected, once-per-turn tracking, batching
  *  - execute.js    the activity use and the delegated damage roll
  *  - prompt.js     the prompt card and its socket requests
+ *  - conditions.js the condition of a failed save when the activity has none (Web: Restrained)
  *  - upkeep.js     drifting areas, concentration cleanup, remembered damage type
  *  - allies.js     Exclude Allies for dnd5e's own activity behaviors
  */
@@ -97,6 +101,8 @@ export function initAreaSpells() {
     Hooks.on("dnd5e.rollDamage", onRollDamage);
     Hooks.on("renderChatMessageHTML", onRenderChatMessage);
     Hooks.on("updateChatMessage", onUpdateChatMessage);
+    Hooks.on("createChatMessage", onCreateSaveMessage);
+    Hooks.on("updateChatMessage", onUpdateSaveMessage);
     Hooks.on("combatTurnChange", onCombatTurnChange);
     patchActivityBehaviorDispositions();
     log("Area Spells | Initialized");

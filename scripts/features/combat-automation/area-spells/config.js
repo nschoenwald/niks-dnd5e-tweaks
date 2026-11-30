@@ -37,6 +37,11 @@ export const DEFAULT_TRIGGERS = new Set(["enter", "emanationEnter", "turnEnd"]);
  * @property {boolean} [upcastChoice]              Only one of the behaviors gets the upcast bonus, chosen by the
  *                                                 caster in the usage dialog (Hunger of Hadar: "the Cold or Acid
  *                                                 damage (your choice) increases by 1d6"). Defaults to the first.
+ * @property {boolean} [manualDamage]             The activity's damage only applies in special cases (Web: only burning
+ *                                                 webs deal Fire damage). The damage roll isn't opened, delegated or
+ *                                                 rolled automatically; the card's Damage button stays for those cases.
+ * @property {string} [failStatus]                 Condition a creature gets when it fails a save from the spell's card
+ *                                                 (cast or area trigger), ending with the caster's concentration.
  * @property {(scaling: number) => number} [charges]
  *                                                 Uses before the area ends: each affected creature uses one (Cordon of
  *                                                 Arrows' pieces of ammunition).
@@ -49,7 +54,9 @@ const SPELL_PROFILES = new Map([
     ["doomtide", { drift: 10 }],
     ["incendiary-cloud", { drift: 10 }],
     ["control-water", { requirePlacingActivity: true }],
-    ["web", { triggers: ["enter", "emanationEnter", "turnStart"] }],
+    // "makes a Dexterity saving throw. On a failed save, the creature has the Restrained condition"; the 2d4 Fire
+    // damage on the official activity is only for burning webs.
+    ["web", { triggers: ["enter", "emanationEnter", "turnStart"], manualDamage: true, failStatus: "restrained" }],
     ["sleet-storm", { triggers: ["enter", "emanationEnter", "turnStart"] }],
     ["stinking-cloud", { triggers: ["turnStart"] }],
     ["gust-of-wind", { triggers: ["turnEnd"], excludeCaster: true }],
@@ -75,6 +82,15 @@ const SPELL_PROFILES = new Map([
  */
 export function getProfile(item) {
     return SPELL_PROFILES.get(item?.system?.identifier) ?? {};
+}
+
+/**
+ * Whether a spell's damage is only rolled by hand (see `SpellProfile#manualDamage`).
+ * @param {Item5e} item
+ * @returns {boolean}
+ */
+export function hasManualDamage(item) {
+    return !!getProfile(item).manualDamage;
 }
 
 /** Actor types that count as creatures. */

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.123.1] - 2026-11-30
+### Fixed
+- **Area Spell Automation**: *Web* no longer opens a damage roll when it is cast or when a creature enters it or starts its turn there. Its Fire damage only applies when the webs burn, so roll it from the card's Damage button in that case. A failed Dexterity save now makes the creature Restrained until the caster stops concentrating.
+
 ## [14.123.0] - 2026-11-30
 ### Added
 - **Hidden Column Indicator**: When a sheet is too narrow and D&D 5e hides item list columns (Weight, Price, Range, Uses…), the section header now shows a badge with the number of hidden columns. Hover it to see which, click it to widen the sheet just enough to show them. Hovering an item's name also lists its hidden values in the tooltip. Players can turn it on or off for themselves.

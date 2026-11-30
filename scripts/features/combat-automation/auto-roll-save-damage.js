@@ -5,10 +5,12 @@
  * @introduced v14.7.0
  * @updated v14.58.1 (Damage roll uses the targets of the placed area template, not the ones recorded before placement)
  * @updated v14.92.0 (Skips emanation saves whose damage the caster's player rolls)
+ * @updated v14.123.1 (Skips spells whose damage only applies in special cases, e.g. Web's burning webs)
  */
 import { getSetting, debug, log, isFeatureActive } from "../../context.js";
 import { activityHasDamageDice } from "./auto-roll-attack-damage.js";
 import { isMidiActive } from "../../utils/module-compat.js";
+import { hasManualDamage } from "./area-spells/index.js";
 
 /**
  * Auto-Roll Save Damage
@@ -44,6 +46,11 @@ function _onPostUseActivity(activity, usageConfig, results) {
 
     // Area Spell Automation asked the caster's player to roll this damage instead
     if (usageConfig?.nd5tEmanationDamageDelegated) return;
+    // Damage that only applies in special cases (Web: only burning webs deal Fire damage) is rolled by hand
+    if (hasManualDamage(activity.item)) {
+        debug(`Auto-Roll Save Damage | ${activity.item?.name}: damage only in special cases, not opening the dialog`);
+        return;
+    }
     if (!activity.damage?.parts?.length) return;
 
     const autoRollStatic = getSetting("autoRollStaticDamage");
