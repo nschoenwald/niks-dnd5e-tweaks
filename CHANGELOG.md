@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.121.2] - 2026-11-30
+### Changed
+- **French translation**: One more string reviewed by Kameleau. 5 texts whose English changed recently show in English until their updated French has been reviewed.
+
 ## [14.121.1] - 2026-11-29
 ### Fixed
 - **Player Damage Prompt**: Clicking Apply twice quickly no longer applies the damage twice, and clicking Undo twice no longer gives the hit points back twice.
