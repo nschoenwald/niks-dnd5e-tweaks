@@ -383,6 +383,27 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableHoverArmorClass",
+                            introduced: "14.133.0",
+                            pairedWith: "enableHoverArmorClass",
+                            name: "Armor Class on Hover",
+                            hint: "Shows a token's Armor Class when you hover it (if enabled by the GM and you may see it).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
+                            key: "hoverArmorClassPosition",
+                            introduced: "14.133.0",
+                            name: "Armor Class Label Position",
+                            hint: "Where the Armor Class label appears. Pick the same side as Simple Cover 5e's Hover Label Position to show both labels next to each other.",
+                            type: "Select",
+                            default: "above",
+                            choices: { above: "Above the token", on: "Centered on the token", below: "Below the token" },
+                            scope: "client",
+                            parentKey: "clientEnableHoverArmorClass"
+                        },
+                        {
                             key: "clientConditionHud",
                             introduced: "14.63.0",
                             pairedWith: "enableConditionHud",
@@ -806,6 +827,33 @@ export function getSettingsSchema() {
                             default: DEFAULT_HIDDEN_STATUSES,
                             scope: "world",
                             parentKey: "enableConditionHud"
+                        },
+                        {
+                            key: "enableHoverArmorClass",
+                            introduced: "14.133.0",
+                            docs: "armor-class-on-hover",
+                            keywords: ["AC", "armor class", "hover", "label", "Simple Cover", "distance"],
+                            name: "Armor Class on Hover",
+                            hint: "Hovering a token shows its Armor Class in a label above the token, styled like the ruler's distance labels. With Simple Cover 5e, its cover icon moves into the AC label, and its distance label sits next to the AC label when both are on the same side.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "hoverArmorClassVisibility",
+                            introduced: "14.133.0",
+                            name: "Who Sees Other Creatures' AC",
+                            hint: "The GM always sees every AC, and players always see the AC of their own tokens. This decides whether players also see the AC of other creatures. Follow D&D 5e uses the system's Attack Roll Visibility setting: only when it shows everything, including the target's AC.",
+                            type: "Select",
+                            default: "system",
+                            choices: {
+                                system: "Follow D&D 5e (Attack Roll Visibility)",
+                                all: "Players see every AC",
+                                owned: "Players see only their own tokens",
+                                gm: "Only the GM"
+                            },
+                            scope: "world",
+                            parentKey: "enableHoverArmorClass"
                         },
                         {
                             key: "enableFastestMovementAction",

@@ -68,6 +68,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Multi-Token Status: Exhaustion & Concentration](#multi-token-status-exhaustion--concentration)** | Canvas & Tokens | ✅ Enabled (Nik's Foundry Tweaks setting) | No |
 | **[Token HUD Condition Palette](#token-hud-condition-palette)** | Canvas & Tokens | ✅ Enabled | Yes, on or off¹ |
 | **[Fastest Movement Action](#fastest-movement-action)** | Canvas & Tokens | ✅ Enabled | No |
+| **[Armor Class on Hover](#armor-class-on-hover)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Snap Templates to Grid Intersections](#snap-templates-to-grid-intersections)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Rules-Accurate Cones on Square Grids](#rules-accurate-cones-on-square-grids)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Grid-Based Templates](#grid-based-templates)** | Canvas & Tokens | ✅ Enabled | No |
@@ -284,6 +285,14 @@ Replaces the Token HUD's grid of small status icons with a labelled list:
 * **Hidden Statuses**: The GM chooses statuses to leave out of the palette for everyone in a small picker (Settings Dashboard → Canvas & Tokens → Token HUD Condition Palette → Hidden Statuses → *Choose*, or the gear at the bottom of the palette). Dehydration, Malnutrition and Suffocation are hidden by default. A hidden status still appears while a token has it, so it can always be removed.
 * Players can choose the labelled list or the original icon grid for themselves under **On your screen** in the feature (**Use World Setting** / **On** / **Off**); with the icon grid, hidden statuses stay visible for them too.
 * **Monk's Little Details**: While the palette is on, Monk's "Alter Token HUD Status" layout (labels, colours, columns, Clear All) and its sorting are switched off so the two don't overlap. With the palette off, Monk's version shows as usual.
+
+### Armor Class on Hover
+Hovering a token shows its Armor Class ("AC 15") in a small label above it. It uses a text tag rather than a shield icon, so it isn't mistaken for Simple Cover's half-cover icon. The label looks like the ruler's distance labels and Simple Cover 5e's hover label.
+* **Who sees it** (*Who Sees Other Creatures' AC*): the GM always sees every AC, and players always see the AC of their own tokens. For other creatures, **Follow D&D 5e** (default) shows the AC to players only when D&D 5e's *Attack Roll Visibility* is set to show everything, including the target's AC. The other choices are **Players see every AC**, **Players see only their own tokens** and **Only the GM**.
+* **Position** (personal): above (default), centered on or below the token.
+* **With Simple Cover 5e**: Simple Cover's cover icon moves into the AC label, right after the number (*AC 15* followed by the half-cover shield), since cover raises the AC. Its distance label keeps the distance. When it shows on the same side (its *Hover Label Position* matches), the two labels sit next to each other, AC on the left, centered on the token together; Simple Cover's X and Y offsets move both. On different sides, each label keeps its own place. With Simple Cover set to *Cover icons only*, the cover icon shows in the AC label and Simple Cover's own label disappears.
+* The label updates when the AC changes while you hover, e.g. when *Shield* is cast.
+* Personal switch: **Armor Class on Hover** under Personal Preferences turns the label off for yourself.
 
 ### Fastest Movement Action
 Tokens whose movement action is left on **Default** (token sheet or Token HUD) move the way the creature moves fastest:
@@ -869,6 +878,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 * **Monk's Little Details**: Its "Alter Token HUD Status" changes are switched off while the **Token HUD Condition Palette** is on, so they don't clash.
 * **Tidy 5e Sheets**: Full support for Classic & Quadrone sheets (including Compendium choice dialogs).
 * **Carolingian UI**: With Nik's Foundry Tweaks' Carolingian UI Theme Harmony on, chat cards, the template and summoning HUDs and legendary action placeholders in the Combat Carousel follow the Carolingian theme too.
+* **Simple Cover 5e**: **Armor Class on Hover** shows Simple Cover's cover icon next to the AC and sits next to Simple Cover's distance label when both are shown on the same side of the token.
 * **Dice So Nice (DSN)**: Synchronized 3D dice rolling for retroactive advantage and damage prompts.
 
 ---

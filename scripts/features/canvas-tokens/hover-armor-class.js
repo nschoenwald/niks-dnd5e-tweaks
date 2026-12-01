@@ -1,0 +1,321 @@
+/**
+ * Feature: Armor Class on Hover
+ * Description: Hovering a token shows its Armor Class in a label next to the token, styled like Foundry's ruler
+ *              labels and Simple Cover 5e's distance label. When Simple Cover 5e shows its label on the same side,
+ *              both labels sit next to each other, centered on the token together. Simple Cover's cover icon moves
+ *              into the AC label, after the number.
+ *
+ * @introduced v14.133.0
+ */
+import { debug, getSetting, isFeatureActive } from "../../context.js";
+
+/*
+ * The label is a `.waypoint-label` in `#hud #measurement`, the element Foundry uses for ruler labels and Simple Cover 5e
+ * (2.x, `scripts/canvas/hover.mjs`) uses for its hover label (`.waypoint-label.hover-distance-label`). Both are
+ * positioned the same way: `--position-x` / `--position-y` in canvas pixels (the HUD follows the canvas transform),
+ * `--transformX: -50%` to center horizontally, `--transformY` for the side (above -100%, on -50%, below 0%) and
+ * `--ui-scale` (Foundry: `transform: scale(var(--ui-scale)) translate(…)`). The anchor offsets match Simple Cover's:
+ * half the token's height plus 16px × UI scale.
+ *
+ * Simple Cover's label appears only while one owned token is controlled and another is hovered, it is rendered
+ * asynchronously, and it is replaced on every hover. A MutationObserver on `#measurement` re-runs the layout whenever a
+ * label comes or goes. When Simple Cover's label is on the same side ("hoverLabelPosition" equal to ours), the AC label
+ * takes its vertical position (so Simple Cover's Y offset applies to both) and the pair is centered on Simple Cover's
+ * X position (which includes its X offset): AC on the left, Simple Cover's label on the right, 8px apart. Only the
+ * labels' `--position-x` is changed; Simple Cover's original value is kept in `data-nd5t-origin-x`.
+ *
+ * Cover icon: Simple Cover appends the cover status icon (`span.img`) to its label. Cover raises the AC, so the icon is
+ * moved into the AC label, after the number ("AC 15 🛡"), whatever side Simple Cover's label is on. A label left with
+ * only the icon (Simple Cover's "Cover icons only" mode) is hidden (`.hidden`, flagged `data-nd5t-hidden`). When the AC
+ * label goes (hover out, refresh), the icon goes back and the label is shown again, so Simple Cover's own cleanup and a
+ * refreshed AC label find everything where they left it.
+ *
+ * Timing: Simple Cover appends and positions its label in one synchronous run after its template promise resolves.
+ * The observer's callback is a microtask after that run, so the layout happens before the next paint: the icon never
+ * shows in Simple Cover's label first.
+ *
+ * Who sees it (`hoverArmorClassVisibility`): the GM always; players their own tokens, and other tokens depending on
+ * the setting ("system" follows D&D 5e's Attack Roll Visibility: players see other creatures' AC only when it is set
+ * to show everything, the same rule dnd5e uses for showing AC on attack rolls).
+ */
+
+const SC_ID = "simplecover5e";
+const SC_LABEL = ".waypoint-label.hover-distance-label";
+const GAP = 8;
+
+/** @type {{token: Token|null, label: HTMLElement|null, coverHost: HTMLElement|null, coverIcons: HTMLElement[]}} */
+const _state = { token: null, label: null, coverHost: null, coverIcons: [] };
+
+let _observer = null;
+let _layoutQueued = false;
+
+/**
+ * Register the hooks. Called once during the "ready" phase from main.js.
+ */
+export function initHoverArmorClass() {
+    Hooks.on("hoverToken", _onHoverToken);
+    Hooks.on("preDeleteToken", doc => {
+        if (doc.object === _state.token) _remove();
+    });
+    Hooks.on("canvasTearDown", () => {
+        _remove();
+        _observer?.disconnect();
+        _observer = null;
+    });
+    // AC changed while the token is hovered (e.g. Shield)
+    Hooks.on("updateActor", actor => {
+        if (_state.token?.actor === actor) _show(_state.token);
+    });
+    debug("Armor Class on Hover | Initialized");
+}
+
+/**
+ * Whether the current user may see a token's AC.
+ * @param {Token} token
+ * @returns {boolean}
+ */
+function _canSee(token) {
+    if (game.user.isGM) return true;
+    const actor = token.actor;
+    if (!actor) return false;
+    const mode = getSetting("hoverArmorClassVisibility");
+    if (mode === "gm") return false;
+    if (actor.isOwner) return true;
+    if (mode === "all") return true;
+    if (mode === "system") return game.settings.get("dnd5e", "attackRollVisibility") === "all";
+    return false;
+}
+
+/**
+ * The AC to show, or null.
+ * @param {Token} token
+ * @returns {number|null}
+ */
+function _getArmorClass(token) {
+    const value = token.actor?.system?.attributes?.ac?.value;
+    return Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Hook hoverToken.
+ * @param {Token} token
+ * @param {boolean} hovered
+ */
+function _onHoverToken(token, hovered) {
+    if (!hovered) {
+        if (token === _state.token) _remove();
+        return;
+    }
+    _show(token);
+}
+
+/**
+ * Show (or refresh) the label for a token.
+ * @param {Token} token
+ */
+function _show(token) {
+    _remove();
+    if (!isFeatureActive("enableHoverArmorClass", "clientEnableHoverArmorClass")) return;
+    if (!token?.hover || !token.visible || !_canSee(token)) return;
+    const ac = _getArmorClass(token);
+    if (ac === null) return;
+    const hud = document.querySelector("#hud #measurement");
+    if (!hud) return;
+
+    const label = document.createElement("div");
+    label.classList.add("waypoint-label", "nd5t-hover-ac-label");
+    // A text tag rather than a shield icon: Simple Cover's half-cover status icon is a half shield
+    const icon = document.createElement("span");
+    icon.className = "nd5t-ac-tag";
+    icon.textContent = game.i18n.localize("DND5E.AC");
+    const value = document.createElement("span");
+    value.classList.add("total-measurement");
+    value.textContent = ac.toLocaleString(game.i18n.lang);
+    label.append(icon, value);
+    hud.append(label);
+
+    _state.token = token;
+    _state.label = label;
+    _observe(hud);
+    _layout();
+}
+
+/**
+ * Remove the label and put Simple Cover's label back where it placed it.
+ */
+function _remove() {
+    _returnCoverIcons();
+    _state.label?.remove();
+    _state.label = null;
+    _state.token = null;
+    _restoreSimpleCover();
+}
+
+/**
+ * Watch `#measurement` for Simple Cover's label coming and going.
+ * @param {HTMLElement} hud
+ */
+function _observe(hud) {
+    if (_observer) return;
+    _observer = new MutationObserver(mutations => {
+        // Ignore our own label being added or removed
+        const relevant = mutations.some(m => [...m.addedNodes, ...m.removedNodes]
+            .some(n => (n instanceof HTMLElement) && n.matches(SC_LABEL)));
+        if (relevant) _queueLayout();
+    });
+    _observer.observe(hud, { childList: true });
+}
+
+/**
+ * Lay out once per batch of mutations, before the next paint.
+ */
+function _queueLayout() {
+    if (_layoutQueued) return;
+    _layoutQueued = true;
+    queueMicrotask(() => {
+        _layoutQueued = false;
+        _layout();
+    });
+}
+
+/**
+ * The label's side setting.
+ * @returns {"above"|"on"|"below"}
+ */
+function _getPosition() {
+    const value = getSetting("hoverArmorClassPosition");
+    return ["above", "on", "below"].includes(value) ? value : "above";
+}
+
+/**
+ * Simple Cover's hover label, on any side.
+ * @returns {HTMLElement|null}
+ */
+function _findSimpleCoverLabel() {
+    if (!game.modules.get(SC_ID)?.active) return null;
+    return document.querySelector(`#hud #measurement ${SC_LABEL}`);
+}
+
+/**
+ * Simple Cover's label on the same side as ours, if it is showing.
+ * @returns {HTMLElement|null}
+ */
+function _getSimpleCoverLabel() {
+    const label = _findSimpleCoverLabel();
+    if (!label || label.classList.contains("hidden") || !label.style.getPropertyValue("--position-x")) return null;
+    let side;
+    try {
+        side = game.settings.get(SC_ID, "hoverLabelPosition");
+    } catch {
+        return null;
+    }
+    return (side === _getPosition()) ? label : null;
+}
+
+/**
+ * Move Simple Cover's cover icon into the AC label, and hide Simple Cover's label if nothing else is left in it.
+ * @param {HTMLElement} label  The AC label.
+ */
+function _adoptCoverIcons(label) {
+    const sc = _findSimpleCoverLabel();
+    // Simple Cover replaced its label (another hover): the old icons went with the old label
+    if (_state.coverHost && (_state.coverHost !== sc)) {
+        _state.coverHost = null;
+        _state.coverIcons = [];
+    }
+    const icons = sc ? [...sc.querySelectorAll(":scope > .img")] : [];
+    if (!icons.length) return;
+    for (const icon of icons) {
+        icon.classList.add("nd5t-cover-icon");
+        label.append(icon);
+    }
+    _state.coverHost = sc;
+    _state.coverIcons.push(...icons);
+    if (!sc.querySelector(".total-measurement")) {
+        sc.classList.add("hidden");
+        sc.dataset.nd5tHidden = "true";
+    }
+}
+
+/**
+ * Give the cover icons back to Simple Cover's label and show it again.
+ */
+function _returnCoverIcons() {
+    const sc = _state.coverHost;
+    if (sc?.isConnected) {
+        for (const icon of _state.coverIcons) {
+            icon.classList.remove("nd5t-cover-icon");
+            sc.append(icon);
+        }
+        if (sc.dataset.nd5tHidden) {
+            sc.classList.remove("hidden");
+            delete sc.dataset.nd5tHidden;
+        }
+    }
+    _state.coverHost = null;
+    _state.coverIcons = [];
+}
+
+/**
+ * Put Simple Cover's label back on its own X position.
+ */
+function _restoreSimpleCover() {
+    const label = document.querySelector(`#hud #measurement ${SC_LABEL}[data-nd5t-origin-x]`);
+    if (!label) return;
+    label.style.setProperty("--position-x", label.dataset.nd5tOriginX);
+    delete label.dataset.nd5tOriginX;
+}
+
+/**
+ * Position the AC label, side by side with Simple Cover's label when both are on the same side.
+ */
+function _layout() {
+    const { token, label } = _state;
+    if (!token || !label?.isConnected) return;
+    _adoptCoverIcons(label);
+    const uiScale = canvas.dimensions?.uiScale ?? 1;
+    const center = token.center ?? { x: token.x, y: token.y };
+    const position = _getPosition();
+
+    let x = center.x;
+    let y;
+    let transformY;
+    switch (position) {
+        case "on":
+            y = center.y;
+            transformY = "-50%";
+            break;
+        case "below":
+            y = center.y + (token.h * 0.5) + (16 * uiScale);
+            transformY = "0%";
+            break;
+        default:
+            y = center.y - (token.h * 0.5) - (16 * uiScale);
+            transformY = "-100%";
+    }
+
+    const sc = _getSimpleCoverLabel();
+    if (sc) {
+        sc.dataset.nd5tOriginX ??= sc.style.getPropertyValue("--position-x");
+        const groupX = parseFloat(sc.dataset.nd5tOriginX);
+        const scY = sc.style.getPropertyValue("--position-y");
+        if (Number.isFinite(groupX)) x = groupX;
+        if (scY) y = parseFloat(scY);
+        // Foundry scales the label with the UI scale, so its drawn width is the layout width × UI scale
+        const acWidth = label.offsetWidth * uiScale;
+        const scWidth = sc.offsetWidth * uiScale;
+        const total = acWidth + scWidth + (GAP * uiScale);
+        const left = x - (total / 2);
+        sc.style.setProperty("--position-x", `${left + total - (scWidth / 2)}px`);
+        x = left + (acWidth / 2);
+    } else _restoreSimpleCover();
+
+    label.style.setProperty("--transformX", "-50%");
+    label.style.setProperty("--transformY", transformY);
+    label.style.setProperty("--position-x", `${x}px`);
+    label.style.setProperty("--position-y", `${y}px`);
+    label.style.setProperty("--ui-scale", uiScale);
+    label.dataset.position = position;
+    label.classList.toggle("nd5t-grouped", Boolean(sc));
+}
+

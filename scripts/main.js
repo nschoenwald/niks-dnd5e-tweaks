@@ -27,6 +27,7 @@ import { initTemplatePlacementHUD } from "./features/canvas-tokens/template-plac
 import { initSummonPlacementHUD } from "./features/canvas-tokens/summon-placement-hud.js";
 import { initSummonPermissionNotice } from "./features/canvas-tokens/summon-permission-notice.js";
 import { initHideNpcRingFlash } from "./features/canvas-tokens/hide-npc-ring-flash.js";
+import { initHoverArmorClass } from "./features/canvas-tokens/hover-armor-class.js";
 import { initTeleportTargeting } from "./features/canvas-tokens/teleport-targeting.js";
 
 // Combat & Automation
@@ -163,6 +164,7 @@ Hooks.once("setup", () => {
     // Before Template Targeting and the Template HUD, so their placeRegion wrappers see the grid-based shapes
     initGridBasedTemplates();
     initHideNpcRingFlash();
+    initHoverArmorClass();
     initHealingContextMenu();
     initAutoRollSaveDamage();
     initAutoRollAttackDamage();

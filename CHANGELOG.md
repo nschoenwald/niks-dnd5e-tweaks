@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.133.0] - 2026-12-02
+### Added
+- **Armor Class on Hover**: Hovering a token shows its Armor Class in a label above it, in the style of the ruler's distance labels. The GM always sees it, and players see the AC of their own tokens; whether they see other creatures' AC follows D&D 5e's *Attack Roll Visibility* by default. Each player can move the label below or onto the token, or turn it off. With Simple Cover 5e, its cover icon appears in the AC label right after the number, and its distance label sits next to the AC label when both are on the same side.
+
 ## [14.132.0] - 2026-12-01
 ### Changed
 - **Apply Attack Effects with Damage**: Now follows the conditions written in the attacks. A *Wolf* only knocks down Medium or smaller targets, the *Phase Spider* only paralyzes targets its bite drops to 0 Hit Points, critical-hit effects need a Critical Hit, and the same goes for creature types ("isn't an Undead") and required conditions. Targets that don't qualify are listed on the notification card with the reason. The *Slaads*' chaos attacks roll their d4 effect, attacks with several effects that all apply now apply all of them, and attacks where the creature picks the effect or must charge first (*Boar*, *Elephant*, *Warhorse*) leave it to the effect tray.
