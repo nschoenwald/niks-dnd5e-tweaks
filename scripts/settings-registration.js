@@ -82,6 +82,14 @@ export function registerSettings() {
         default: 0
     });
 
+    // Apply Attack Effects with Damage: effects not to apply again ("Don't Apply Again" on the notification card)
+    game.settings.register(MODULE_ID, "attackEffectsOnDamageBlocked", {
+        scope: "world",
+        config: false,
+        type: Array,
+        default: []
+    });
+
     // Legacy initiative settings, replaced in migration 2; registered so the migration can read stored values
     game.settings.register(MODULE_ID, "enableAutoRollInitiative", {
         scope: "world",

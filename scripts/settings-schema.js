@@ -2225,6 +2225,19 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "attackEffectsOnDamageCard",
+                            introduced: "14.131.0",
+                            docs: "apply-attack-effects-with-damage",
+                            keywords: ["undo", "chat card", "don't apply again"],
+                            unavailableWith: "midi",
+                            name: "Notification Card",
+                            hint: "Whispers a chat card to the GM and the target's owners for each application, with an Undo button. After undoing, \"Don't Apply Again\" stops this effect from this creature's attack being applied to the target again (the GM can also choose every target); \"Allow Again\" lifts it.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableAttackEffectsOnDamage"
+                        },
+                        {
                             key: "enableSelfTargetCorrection",
                             introduced: "14.73.0",
                             docs: "self-targeted-activities-target-self",

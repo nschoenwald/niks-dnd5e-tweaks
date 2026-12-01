@@ -499,6 +499,68 @@ body.nd5t-chat-card-styling .theme-dark :is(.chat-log, .chat-popout):not(.theme-
     gap: 6px;
 }
 
+/* ── Apply Attack Effects with Damage: notification card ────────────── */
+
+.nd5t-attack-effect-card .nd5t-attack-effect-intro {
+    margin: 0.3em 0 6px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.nd5t-attack-effect-card .nd5t-attack-effect-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nd5t-attack-effect-card .nd5t-attack-effect-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.nd5t-attack-effect-card .nd5t-effect-icon {
+    width: 18px;
+    height: 18px;
+    border: none;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.nd5t-attack-effect-card .nd5t-attack-effect-name {
+    font-weight: bold;
+}
+
+.nd5t-attack-effect-card .nd5t-attack-effect-status {
+    flex: 1;
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+.nd5t-attack-effect-card .nd5t-attack-effect-row[data-status="undone"] .nd5t-attack-effect-name,
+.nd5t-attack-effect-card .nd5t-attack-effect-row[data-status="blocked"] .nd5t-attack-effect-name {
+    text-decoration: line-through;
+    opacity: 0.75;
+}
+
+.nd5t-attack-effect-card .nd5t-attack-effect-actions:empty {
+    display: none;
+}
+
+.nd5t-attack-effect-card .nd5t-attack-effect-actions button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    padding: 0 10px;
+    line-height: 24px;
+}
+
 /* ── Damage Emanation Prompt ────────────────────────────────────────── */
 
 .nd5t-emanation-prompt .card-content {

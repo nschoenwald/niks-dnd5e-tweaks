@@ -404,5 +404,20 @@
 
   "ND5T.HiddenColumns.Label": "Hidden columns: {columns}",
   "ND5T.HiddenColumns.ClickToWiden": "The sheet is too narrow to show them. Click to widen it.",
-  "ND5T.HiddenColumns.NoRoom": "The sheet was widened as far as the screen allows. Some columns are still hidden."
+  "ND5T.HiddenColumns.NoRoom": "The sheet was widened as far as the screen allows. Some columns are still hidden.",
+
+  "ND5T.AttackEffectsOnDamage.Intro": "{item} applied to {target}:",
+  "ND5T.AttackEffectsOnDamage.Status.applied": "Applied",
+  "ND5T.AttackEffectsOnDamage.Status.undone": "Undone",
+  "ND5T.AttackEffectsOnDamage.Status.blocked": "Won't be applied again",
+  "ND5T.AttackEffectsOnDamage.Status.blockedAll": "Won't be applied to any target again",
+  "ND5T.AttackEffectsOnDamage.Action.undo": "Undo",
+  "ND5T.AttackEffectsOnDamage.Action.block": "Don't Apply Again",
+  "ND5T.AttackEffectsOnDamage.Action.allow": "Allow Again",
+  "ND5T.AttackEffectsOnDamage.Dialog.Title": "Don't Apply Again",
+  "ND5T.AttackEffectsOnDamage.Dialog.Content": "Stop applying {effect} from {source} with its damage?",
+  "ND5T.AttackEffectsOnDamage.Dialog.OnlyTarget": "Only to {target}",
+  "ND5T.AttackEffectsOnDamage.Dialog.AllTargets": "To every target",
+  "ND5T.AttackEffectsOnDamage.NoGM": "A GM must be connected to change this.",
+  "ND5T.AttackEffectsOnDamage.Error": "The change failed. See the console for details."
 }

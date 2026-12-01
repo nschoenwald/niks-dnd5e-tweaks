@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.131.0] - 2026-12-01
+### Added
+- **Apply Attack Effects with Damage**: A chat card whispered to the GM and the target's owners now shows which effects were applied, with an **Undo** button. After undoing, **Don't Apply Again** stops that effect from that kind of creature's attack being applied to the target again (the GM can choose every target), and **Allow Again** takes it back. The card can be turned off with the new **Notification Card** sub-setting.
+
 ## [14.130.0] - 2026-12-01
 ### Added
 - **Weapon Mastery Automation**, **Cleave**, **Graze**: Work for NPCs too when the new module [Nik's NPC Weapon Masteries](https://github.com/nschoenwald/niks-npc-weapon-masteries) gives them weapon masteries, for example only to NPCs of a minimum Challenge Rating. Without it, NPCs still don't use masteries.

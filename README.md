@@ -750,7 +750,8 @@ Some attacks come with an effect that happens on a hit: the *Giant Centipede*'s 
 * The effect tray of these attacks starts collapsed. It is still there, e.g. to apply the effect without damage.
 * If an attack has several effects, the ones checked in its effect tray are applied (by default the first), and that tray stays open so you can pick before applying the damage.
 * Damage applied with the **×0** multiplier, and healing, don't apply effects. Applying the damage again doesn't add the effect a second time.
-* Conditions in the attack's description, such as the Wolf's "Medium or smaller", aren't checked: remove the effect when it doesn't apply.
+* Conditions in the attack's description, such as the Wolf's "Medium or smaller", aren't checked: undo the effect when it doesn't apply.
+* *Sub-setting*: **Notification Card** (default on): each application whispers a chat card to the GM and the target's owners, listing the applied effects with an **Undo** button. After undoing, the button becomes **Don't Apply Again**: it asks whether to stop applying this effect from this attack to this target (the GM can also pick every target). It then covers every creature made from the same actor, e.g. all Wolves. **Allow Again** on the same card lifts it.
 * Disabled while midi-qol is active (midi-qol applies an attack's effects to the creatures it hits itself).
 
 ### Self Effect Application Prompt

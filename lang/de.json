@@ -390,5 +390,20 @@
 
   "ND5T.HiddenColumns.Label": "Ausgeblendete Spalten: {columns}",
   "ND5T.HiddenColumns.ClickToWiden": "Der Bogen ist zu schmal, um sie anzuzeigen. Klicken, um ihn zu verbreitern.",
-  "ND5T.HiddenColumns.NoRoom": "Der Bogen wurde so weit verbreitert, wie der Bildschirm es zulässt. Einige Spalten sind weiterhin ausgeblendet."
+  "ND5T.HiddenColumns.NoRoom": "Der Bogen wurde so weit verbreitert, wie der Bildschirm es zulässt. Einige Spalten sind weiterhin ausgeblendet.",
+
+  "ND5T.AttackEffectsOnDamage.Intro": "{item} auf {target} angewendet:",
+  "ND5T.AttackEffectsOnDamage.Status.applied": "Angewendet",
+  "ND5T.AttackEffectsOnDamage.Status.undone": "Rückgängig gemacht",
+  "ND5T.AttackEffectsOnDamage.Status.blocked": "Wird nicht mehr angewendet",
+  "ND5T.AttackEffectsOnDamage.Status.blockedAll": "Wird auf kein Ziel mehr angewendet",
+  "ND5T.AttackEffectsOnDamage.Action.undo": "Rückgängig",
+  "ND5T.AttackEffectsOnDamage.Action.block": "Nicht mehr anwenden",
+  "ND5T.AttackEffectsOnDamage.Action.allow": "Wieder erlauben",
+  "ND5T.AttackEffectsOnDamage.Dialog.Title": "Nicht mehr anwenden",
+  "ND5T.AttackEffectsOnDamage.Dialog.Content": "{effect} von {source} nicht mehr mit dem Schaden anwenden?",
+  "ND5T.AttackEffectsOnDamage.Dialog.OnlyTarget": "Nur auf {target}",
+  "ND5T.AttackEffectsOnDamage.Dialog.AllTargets": "Auf jedes Ziel",
+  "ND5T.AttackEffectsOnDamage.NoGM": "Dafür muss eine Spielleitung verbunden sein.",
+  "ND5T.AttackEffectsOnDamage.Error": "Die Änderung ist fehlgeschlagen. Details in der Konsole."
 }
