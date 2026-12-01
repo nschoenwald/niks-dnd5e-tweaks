@@ -2213,6 +2213,18 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "enableAttackEffectsOnDamage",
+                            introduced: "14.129.0",
+                            docs: "apply-attack-effects-with-damage",
+                            keywords: ["Giant Centipede", "Wolf", "Poisoned", "Prone", "attack", "effect tray", "apply effect", "apply damage"],
+                            unavailableWith: "midi",
+                            name: "Apply Attack Effects with Damage",
+                            hint: "Applying the damage of an attack also applies the attack's effect to the same creatures (e.g. a Giant Centipede's Bite poisons, a Wolf's Bite knocks Prone). The effect tray of these attacks starts collapsed. If an attack has several effects, the ones checked in its effect tray are applied, and that tray stays open. Damage applied with ×0 or as healing doesn't apply effects.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableSelfTargetCorrection",
                             introduced: "14.73.0",
                             docs: "self-targeted-activities-target-self",

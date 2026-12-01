@@ -114,6 +114,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Area Spell Automation](#area-spell-automation)** | Conditions & Effects | ✅ Prompt Caster | No |
 | **[Auto-End Class Features (Rage, etc.)](#auto-end-concentration--class-features)** | Conditions & Effects | ✅ Enabled | No |
 | **[Effects Only on Failed Saves](#effects-only-on-failed-saves)** | Conditions & Effects | ✅ Enabled | No |
+| **[Apply Attack Effects with Damage](#apply-attack-effects-with-damage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Self Effect Application Prompt](#self-effect-application-prompt)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Self-Targeted Activities Target Self](#self-targeted-activities-target-self)** | Conditions & Effects | ✅ Enabled | No |
 | **[Disable Active Effect Expiry](#disable-active-effect-expiry)** | Conditions & Effects | ❌ Disabled | No |
@@ -743,6 +744,15 @@ D&D 5e lets each effect of a Save activity be set to **Always Apply** (Activity 
 * A notification lists who didn't get an effect.
 * Disabled while midi-qol is active (midi-qol applies save effects only on failed saves itself).
 
+### Apply Attack Effects with Damage
+Some attacks come with an effect that happens on a hit: the *Giant Centipede*'s Bite poisons, the *Wolf*'s Bite knocks the target Prone. D&D 5e lists these effects in a separate effect tray on the attack's chat card, to be applied with its own **Apply** button. With this feature on, applying the attack's damage also applies its effect to the same creatures, so one click does both.
+* Works however the damage is applied: the damage tray's **Apply** button, the chat card's right-click menu, or the **Player Damage Prompt**.
+* The effect tray of these attacks starts collapsed. It is still there, e.g. to apply the effect without damage.
+* If an attack has several effects, the ones checked in its effect tray are applied (by default the first), and that tray stays open so you can pick before applying the damage.
+* Damage applied with the **×0** multiplier, and healing, don't apply effects. Applying the damage again doesn't add the effect a second time.
+* Conditions in the attack's description, such as the Wolf's "Medium or smaller", aren't checked: remove the effect when it doesn't apply.
+* Disabled while midi-qol is active (midi-qol applies an attack's effects to the creatures it hits itself).
+
 ### Self Effect Application Prompt
 When using self-buff abilities (*Rage*, *Divine Favor*, *Mirror Image*) or targeting self with spells (*Haste*, *Bless*, *Shield of Faith*, *Blur*), whispers a chat card with one-click **Apply** and **Undo** buttons. The effect tray of the activity's own chat card starts collapsed, since the whispered card takes over applying the effects.
 * Full concentration linking: automatically attaches concentration dependency (`flags.dnd5e.dependentOn`), properly preserving separate concentration tracking and terminating when concentration breaks.
@@ -805,6 +815,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
 | **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |
 | **Effects Only on Failed Saves** | **Disabled** (midi-qol applies save effects only to creatures that failed). |
+| **Apply Attack Effects with Damage** | **Disabled** (midi-qol applies an attack's effects to the creatures it hits). |
 | **Players Roll Their Own Saves** | **Disabled** (midi-qol's *Player Roll Saves* and *Roll NPC Saves* decide who rolls). |
 | **Self Effect Application** | **Bypassed** if midi-qol auto-applies item effects. |
 | **Self-Targeted Activities Target Self** | **Disabled** (midi-qol already uses the actor's own token for self-targeted activities). |

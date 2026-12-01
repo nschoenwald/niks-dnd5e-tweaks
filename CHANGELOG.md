@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.129.0] - 2026-12-01
+### Added
+- **Apply Attack Effects with Damage**: Applying the damage of an attack now also applies the attack's effect, such as the *Giant Centipede*'s Poisoned or the *Wolf*'s Prone, to the same creatures. The effect tray of these attacks starts collapsed. Turned off while midi-qol is active.
+
 ## [14.128.0] - 2026-12-01
 ### Added
 - **Multi-Token Status: Exhaustion & Concentration**: With Nik's Foundry Tweaks 14.27.0's new *Multi-Token Status & Movement*, exhaustion picked in the Token HUD goes up or down one level on every selected token. Concentrating only changes the token whose HUD you used.
