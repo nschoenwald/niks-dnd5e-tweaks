@@ -109,6 +109,16 @@ export function registerWithCore() {
             // style.css enlarges dnd5e chat card descriptions
             chat: true
         });
+        api.extend("multiTokenStatus", {
+            // Clicking Concentrating ends concentration (with a dialog for several effects): only for the HUD's actor
+            skipStatus: (statusId) => statusId === "concentrating",
+            // Leveled conditions (exhaustion): every selected actor gets the same change as the HUD's actor,
+            // one level up on left-click and down on right-click (TokenHUD5e#onToggleEffect)
+            applyStatus: ({ actor, statusId, event }) => {
+                if (!Number.isFinite(CONFIG.DND5E.conditionTypes[statusId]?.levels)) return null;
+                return actor.toggleStatusEffect(statusId, { levels: event.button === 2 ? -1 : 1 });
+            }
+        });
     });
 }
 

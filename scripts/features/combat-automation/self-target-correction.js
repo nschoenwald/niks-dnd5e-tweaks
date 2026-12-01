@@ -98,7 +98,7 @@ function _correctTargets(activity, messageConfig) {
     if (activity?.target?.affects?.type !== "self") return null;
     const system = messageConfig?.data?.system;
     if (!Array.isArray(system?.targets)) return null;
-    if (!isFeatureActive("enableSelfTargetCorrection", "clientEnableSelfTargetCorrection")) return null;
+    if (!isFeatureActive("enableSelfTargetCorrection")) return null;
     if (isMidiActive()) return null;
 
     const actor = activity.actor;

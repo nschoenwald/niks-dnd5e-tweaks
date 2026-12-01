@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.128.0] - 2026-12-01
+### Added
+- **Multi-Token Status: Exhaustion & Concentration**: With Nik's Foundry Tweaks 14.27.0's new *Multi-Token Status & Movement*, exhaustion picked in the Token HUD goes up or down one level on every selected token. Concentrating only changes the token whose HUD you used.
+
+### Changed
+- **Weapon Mastery Automation**, **Intelligence for Weapon Attacks (Bladesong & Battle Ready)**, **Players Roll Their Own Saves**, **Self-Targeted Activities Target Self**, **Pact Magic Formula Scaling Fix**: Players no longer have a personal switch for these. They change rules or fix mistakes, so the GM's setting now applies to the whole table. Players who had turned one off get it back.
+- **Item Sheet Attunement Tag**: The personal choices for where the tag goes and whether it shows in tooltips are gone; the GM's choices apply. The personal on/off for the tag itself stays.
+
 ## [14.127.0] - 2026-12-01
 ### Changed
 - **Area Spell Automation**: When a creature starts its turn inside *Web*, *Sleet Storm*, *Stinking Cloud* or another area with a start-of-turn save, the save card now goes straight to chat instead of waiting for the prompt card. When a group of creatures in the combat tracker starts its turn, all members inside the area share one save card, and they aren't asked again on their own turns.

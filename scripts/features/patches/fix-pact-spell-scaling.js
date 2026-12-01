@@ -53,7 +53,7 @@ function patchSpellDataScalingIncrease() {
             const base = wrapped();
 
             // If the feature is inactive, use upstream behavior
-            if ( !isFeatureActive("enablePactSpellFormulaScaling", "clientEnablePactSpellFormulaScaling") ) {
+            if ( !isFeatureActive("enablePactSpellFormulaScaling") ) {
                 return base;
             }
 
@@ -103,7 +103,7 @@ function patchActorPrepareSpellcasting() {
         const result = wrapped(...args);
 
         // Runs on every actor data preparation; skip re-labelling spells when the fix is off.
-        if ( !isFeatureActive("enablePactSpellFormulaScaling", "clientEnablePactSpellFormulaScaling") ) return result;
+        if ( !isFeatureActive("enablePactSpellFormulaScaling") ) return result;
 
         for ( const spell of this.itemTypes.spell ?? [] ) {
             updateSpellPactScaling(spell);
@@ -119,7 +119,7 @@ function patchActorPrepareSpellcasting() {
  */
 function patchBaseActorSheetPrepareItemSpell() {
     patchMethod("dnd5e.applications.actor.BaseActorSheet.prototype._prepareItemSpell", async function patchedPrepareItemSpell(wrapped, item, ctx) {
-        if ( isFeatureActive("enablePactSpellFormulaScaling", "clientEnablePactSpellFormulaScaling") ) {
+        if ( isFeatureActive("enablePactSpellFormulaScaling") ) {
             updateSpellPactScaling(item);
         }
         return wrapped(item, ctx);

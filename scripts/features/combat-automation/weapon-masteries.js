@@ -374,7 +374,7 @@ function _targetTokenDoc(target) {
  */
 function _onPreRollAttackVex(config) {
     try {
-        if (!isFeatureActive("enableWeaponMasteries", "clientEnableWeaponMasteries")) return;
+        if (!isFeatureActive("enableWeaponMasteries")) return;
         const attacker = config?.subject?.actor;
         if (!attacker) return;
         const target = singleAttackTarget(getMidiWorkflow(config));
@@ -458,7 +458,7 @@ function _resolveDamageMastery(message, activity, attackerActor, weapon) {
  */
 async function _onCreateChatMessage(message, options, userId) {
     try {
-        if (!isFeatureActive("enableWeaponMasteries", "clientEnableWeaponMasteries")) return;
+        if (!isFeatureActive("enableWeaponMasteries")) return;
 
         const isAuthor = message.author?.id ? message.author.id === game.user.id : (message.author === game.user || message.isAuthor);
         if (!isAuthor && userId !== game.user.id) return;
@@ -593,7 +593,7 @@ function _resolveMidiTargetActor(target) {
  */
 async function _onMidiDamageRollComplete(workflow) {
     try {
-        if (!isFeatureActive("enableWeaponMasteries", "clientEnableWeaponMasteries")) return;
+        if (!isFeatureActive("enableWeaponMasteries")) return;
 
         const activity = workflow?.activity;
         if (activity?.type !== "attack") return;
@@ -642,7 +642,7 @@ async function _onMidiDamageRollComplete(workflow) {
  * @param {object} data
  */
 async function _onRollAttack(rolls, data) {
-    if (!isFeatureActive("enableWeaponMasteries", "clientEnableWeaponMasteries")) return;
+    if (!isFeatureActive("enableWeaponMasteries")) return;
 
     try {
         const actor = data.subject?.actor;
@@ -692,7 +692,7 @@ async function _applyProne(actor) {
  */
 async function _onApplyDamage(targetActor, amount, options = {}) {
     try {
-        if (!isFeatureActive("enableWeaponMasteries", "clientEnableWeaponMasteries")) return;
+        if (!isFeatureActive("enableWeaponMasteries")) return;
         if (!(targetActor instanceof Actor) || (amount < 0)) return;
 
         let message = options.originatingMessage ?? options.origin;

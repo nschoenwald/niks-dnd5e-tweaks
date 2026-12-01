@@ -96,17 +96,6 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
-                            key: "clientEnableWeaponMasteries",
-                            introduced: "14.42.0",
-                            pairedWith: "enableWeaponMasteries",
-                            unavailableWith: "wm5e",
-                            name: "Weapon Mastery Automation",
-                            hint: "Enables automatic weapon mastery effects on your client when making weapon attacks (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
                             key: "clientEnableConditionalDamage",
                             introduced: "14.45.0",
                             pairedWith: "enableConditionalDamage",
@@ -172,16 +161,6 @@ export function getSettingsSchema() {
                             parentKey: "clientEnableBrutalStrike"
                         },
                         {
-                            key: "clientEnableBladesongBladework",
-                            introduced: "14.94.0",
-                            pairedWith: "enableBladesongBladework",
-                            name: "Intelligence for Weapon Attacks (Bladesong & Battle Ready)",
-                            hint: "Uses Intelligence for your weapon attacks when it's your best modifier, during Bladesong or with magic weapons as a Battle Smith (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
                             key: "clientEnableInitiativePrompt",
                             introduced: "14.28.5",
                             pairedWith: "promptForInitiative",
@@ -207,28 +186,6 @@ export function getSettingsSchema() {
                             pairedWith: "enableSelfEffectApplication",
                             name: "Self Effect Application Prompt",
                             hint: "Whispers an Apply button when you use an ability that grants Active Effects to yourself (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
-                            key: "clientEnableSelfTargetCorrection",
-                            introduced: "14.73.0",
-                            pairedWith: "enableSelfTargetCorrection",
-                            unavailableWith: "midi",
-                            name: "Self-Targeted Activities Target Self",
-                            hint: "When you use an ability that only affects yourself, its chat card targets your own token instead of the tokens you still have targeted (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
-                            key: "clientEnablePlayersRollOwnSaves",
-                            introduced: "14.93.0",
-                            pairedWith: "enablePlayersRollOwnSaves",
-                            unavailableWith: "midi",
-                            name: "Players Roll Their Own Saves",
-                            hint: "The Save and Check buttons of chat cards only roll for your side: as GM, player characters whose player is online are skipped; as a player, you can't roll for a token that isn't a target (if enabled by the GM).",
                             type: "Boolean",
                             default: true,
                             scope: "client"
@@ -339,16 +296,6 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
-                            key: "clientEnablePactSpellFormulaScaling",
-                            introduced: "14.46.0",
-                            pairedWith: "enablePactSpellFormulaScaling",
-                            name: "Fix Pact Magic Formula Scaling",
-                            hint: "Displays scaled damage and healing formulas for Pact Magic spells in the Formula column and activity rows of character sheets based on your caster's pact slot level (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
                             key: "clientCompendiumBrowserColumns",
                             introduced: "14.83.0",
                             pairedWith: "enableCompendiumBrowserColumns",
@@ -371,37 +318,6 @@ export function getSettingsSchema() {
                             choices: overrideSchemaChoices(),
                             overridesWorld: true,
                             scope: "client"
-                        },
-                        {
-                            key: "clientItemSheetAttunementTag_placement",
-                            introduced: "14.33.0",
-                            pairedWith: "itemSheetAttunementTag_placement",
-                            name: "Attunement Tag Placement",
-                            hint: "Where to display the attunement tag on your screen.",
-                            type: "Select",
-                            default: "default",
-                            choices: [
-                                { value: "default", label: "Follow World Default" },
-                                { value: "both", label: "Header & Description Pills" },
-                                { value: "header", label: "Header Badge Only" },
-                                { value: "description", label: "Description Pills Only" },
-                                { value: "subtitle", label: "Header Subtitle Only" }
-                            ],
-                            scope: "client",
-                            parentKey: "clientItemSheetAttunementTag"
-                        },
-                        {
-                            key: "clientItemSheetAttunementTagTooltip",
-                            introduced: "14.33.0",
-                            pairedWith: "itemSheetAttunementTag_tooltip",
-                            name: "Show in Item Tooltips",
-                            hint: "Display the attunement pill in rich item tooltips on your screen. Use World Setting follows the GM.",
-                            type: "Select",
-                            default: "world",
-                            choices: overrideSchemaChoices(),
-                            overridesWorld: true,
-                            scope: "client",
-                            parentKey: "clientItemSheetAttunementTag"
                         }
                     ]
                 },

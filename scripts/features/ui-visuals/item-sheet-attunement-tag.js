@@ -71,7 +71,7 @@ export function disableItemSheetAttunementTag() {
  */
 function _isTooltipTaggingActive() {
     if (!isFeatureOnForUser("enableItemSheetAttunementTag", "clientItemSheetAttunementTag")) return false;
-    return isFeatureOnForUser("itemSheetAttunementTag_tooltip", "clientItemSheetAttunementTagTooltip");
+    return Boolean(getSetting("itemSheetAttunementTag_tooltip"));
 }
 
 /**
@@ -348,8 +348,6 @@ function _isConcealed(item) {
  */
 function _getPlacement() {
     try {
-        const clientVal = getSetting("clientItemSheetAttunementTag_placement");
-        if (clientVal && clientVal !== "default") return clientVal;
         return getSetting("itemSheetAttunementTag_placement") || "both";
     } catch {
         return "both";

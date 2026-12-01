@@ -184,7 +184,7 @@ function _qualifies(activity) {
 function _wrapPrepareFinalData(wrapped, ...args) {
     try {
         if (this.attack?.abilities && this.actor && (this.item?.type === "weapon")
-            && isFeatureActive("enableBladesongBladework", "clientEnableBladesongBladework")) {
+            && isFeatureActive("enableBladesongBladework")) {
             if ((this.attack.ability === "int") && _hasForcedIntEnchantment(this.item)) {
                 // Forced to Intelligence by an enchantment: put Strength / Dexterity back as options, best one wins
                 for (const ability of this.item.system?.availableAbilities ?? []) this.attack.abilities.add(ability);

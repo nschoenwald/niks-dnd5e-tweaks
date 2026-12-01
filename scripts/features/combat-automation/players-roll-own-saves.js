@@ -38,7 +38,7 @@ const _filtering = new Set();
  * @returns {boolean}
  */
 function _isActive() {
-    return isFeatureActive("enablePlayersRollOwnSaves", "clientEnablePlayersRollOwnSaves") && !isMidiActive();
+    return isFeatureActive("enablePlayersRollOwnSaves") && !isMidiActive();
 }
 
 /**

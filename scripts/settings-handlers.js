@@ -108,13 +108,9 @@ export const SETTING_HANDLERS = Object.freeze({
     clientSpellSlotsLeftToRight: onSpellSlotsChange,
     clientCompendiumBrowserColumns: onCompendiumColumnsChange,
     clientHiddenColumnIndicator: onHiddenColumnIndicatorChange,
-    clientEnableBladesongBladework: () => refreshBladesongActors(),
-    clientEnablePlayersRollOwnSaves: () => refreshPlayersRollOwnSavesMarks(),
     clientCursorHints: onCursorHintsChange,
     clientChatCardStyling: onChatCardStylingChange,
-    clientEnablePactSpellFormulaScaling: () => refreshAllPactSpellScaling(),
     clientItemSheetAttunementTag: onAttunementTagChange,
-    clientItemSheetAttunementTag_placement: onAttunementTagPlacementChange,
     clientConditionHud: () => refreshConditionHud(),
 
     // World settings

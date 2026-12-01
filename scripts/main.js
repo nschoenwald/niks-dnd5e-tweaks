@@ -116,7 +116,6 @@ const PERSONAL_OVERRIDE_MIGRATIONS = Object.freeze({
     clientEnableRollModeHighlight: "clientRollModeHighlight",
     clientEnableChatCardStyling: "clientChatCardStyling",
     clientEnableItemSheetAttunementTag: "clientItemSheetAttunementTag",
-    clientItemSheetAttunementTag_tooltip: "clientItemSheetAttunementTagTooltip",
     clientEnableTemplateControlsHUD: "clientTemplateControlsHUD",
     clientEnableSummonControlsHUD: "clientSummonControlsHUD",
     clientEnableConditionHud: "clientConditionHud"

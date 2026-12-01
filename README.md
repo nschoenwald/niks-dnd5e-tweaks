@@ -47,7 +47,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Roll Mode Highlight](#roll-mode-highlight)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
 | **[Dragging Items Between Actors](#dragging-items-between-actors)** | UI & Visuals | ✅ Always Move | No |
 | **[World Language Filter](#world-language-filter)** | UI & Visuals | ❌ Disabled | No |
-| **[Pact Magic Formula Scaling Fix](#pact-magic-formula-scaling-fix)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Pact Magic Formula Scaling Fix](#pact-magic-formula-scaling-fix)** | UI & Visuals | ✅ Enabled | No |
 | **[Cursor Keyboard Hints](#cursor-keyboard-hints)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
 | **[Blood Drop Bloodied Icon](#blood-drop-bloodied-icon)** | UI & Visuals | ✅ Enabled | No |
 | **[Spell Slots Expend Left to Right](#spell-slots-expend-left-to-right)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
@@ -65,6 +65,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Summoning Permission Notice](#summoning-permission-notice)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Teleport Targeting](#teleport-targeting)** | Canvas & Tokens | ✅ Enabled (Nik's Foundry Tweaks setting) | Yes (Nik's Foundry Tweaks setting) |
 | **[Hide NPC Token Ring Flash](#hide-npc-token-ring-flash)** | Canvas & Tokens | ❌ Disabled (Nik's Foundry Tweaks setting) | No |
+| **[Multi-Token Status: Exhaustion & Concentration](#multi-token-status-exhaustion--concentration)** | Canvas & Tokens | ✅ Enabled (Nik's Foundry Tweaks setting) | No |
 | **[Token HUD Condition Palette](#token-hud-condition-palette)** | Canvas & Tokens | ✅ Enabled | Yes, on or off¹ |
 | **[Fastest Movement Action](#fastest-movement-action)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Snap Templates to Grid Intersections](#snap-templates-to-grid-intersections)** | Canvas & Tokens | ✅ Enabled | Yes |
@@ -84,14 +85,14 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Prompt for Attack Damage](#prompt--auto-roll-attack-damage)** | Rolls & Damage | ✅ For All | Yes |
 | **[Auto-Roll Attack Damage](#prompt--auto-roll-attack-damage)** | Rolls & Damage | ❌ Disabled | Yes |
 | **[Auto-Open Damage Dialog for Saves](#auto-open-damage-dialog-for-saves)** | Rolls & Damage | ✅ Enabled | Yes |
-| **[Players Roll Their Own Saves](#players-roll-their-own-saves)** | Rolls & Damage | ✅ Enabled | Yes |
+| **[Players Roll Their Own Saves](#players-roll-their-own-saves)** | Rolls & Damage | ✅ Enabled | No |
 | **[Conditional Damage Bonuses (Hex, Hunter's Mark, Sneak Attack, GWM, Charger, Savage Attacker, Boon of Irresistible Offense, Genie's Wrath, Cleave & Player's Handbook class features)](#conditional-damage-bonuses-sneak-attack-hex-hunters-mark-great-weapon-master-brutal-strike-charger-savage-attacker-boon-of-irresistible-offense--cleave)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Reckless Attack Automation](#reckless-attack-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Brutal Strike Automation](#brutal-strike-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[No-Target Warning](#no-target-warning)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Indomitable Might Automation](#indomitable-might-automation)** | Rolls & Damage | ✅ Enabled | No |
-| **[Intelligence for Weapon Attacks (Bladesong & Battle Ready)](#intelligence-for-weapon-attacks-bladesong--battle-ready)** | Rolls & Damage | ✅ Enabled | Yes |
-| **[Weapon Mastery Automation (Slow, Sap, Topple & Vex)](#weapon-mastery-automation)** | Rolls & Damage | ✅ Enabled | Yes |
+| **[Intelligence for Weapon Attacks (Bladesong & Battle Ready)](#intelligence-for-weapon-attacks-bladesong--battle-ready)** | Rolls & Damage | ✅ Enabled | No |
+| **[Weapon Mastery Automation (Slow, Sap, Topple & Vex)](#weapon-mastery-automation)** | Rolls & Damage | ✅ Enabled | No |
 | **[Prevent Rolling as Group Actors](#prevent-rolling-as-group-actors)** | Rolls & Damage | ✅ Enabled | No |
 | **[Player Damage Prompt](#player-damage-prompt)** | Rolls & Damage | ❌ Disabled | Yes |
 | **[Healing Roll Context Menu](#healing-roll-context-menu)** | Rolls & Damage | ✅ Enabled | No |
@@ -114,7 +115,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Auto-End Class Features (Rage, etc.)](#auto-end-concentration--class-features)** | Conditions & Effects | ✅ Enabled | No |
 | **[Effects Only on Failed Saves](#effects-only-on-failed-saves)** | Conditions & Effects | ✅ Enabled | No |
 | **[Self Effect Application Prompt](#self-effect-application-prompt)** | Conditions & Effects | ✅ Enabled | Yes |
-| **[Self-Targeted Activities Target Self](#self-targeted-activities-target-self)** | Conditions & Effects | ✅ Enabled | Yes |
+| **[Self-Targeted Activities Target Self](#self-targeted-activities-target-self)** | Conditions & Effects | ✅ Enabled | No |
 | **[Disable Active Effect Expiry](#disable-active-effect-expiry)** | Conditions & Effects | ❌ Disabled | No |
 ---
 
@@ -373,6 +374,9 @@ The D&D 5e side of Nik's Foundry Tweaks' *Enhanced Teleport Targeting UI* (banne
 * **D&D 5e Teleport activity**: Clicking **Teleport** on the chat card of a spell with a Teleport activity (*Misty Step*, *Dimension Door* from the current Player's Handbook) shows the banner and ghost token instead of dragging your token. Click a spot within range to teleport there. With more than one token selected (e.g. *Dimension Door* with a companion), D&D 5e's own drag-to-move flow is used.
 * **Range for BLFX teleports**: Boss Loot FX doesn't know a spell's range. The banner takes it from the spell you just used: its Teleport activity's distance, or for older copies of a spell (Utility activities only) the "teleport up to 30 feet" in its English description. Spots beyond it are out of range. Without either, there is no limit.
 
+### Multi-Token Status: Exhaustion & Concentration
+The D&D 5e side of Nik's Foundry Tweaks' *Multi-Token Status & Movement* (Token HUD changes apply to all selected tokens). Exhaustion goes up one level on every selected token with a left-click and down one level with a right-click, the same change as on the HUD's token. Clicking Concentrating only affects the HUD's token, since it ends that creature's concentration. Switched by that setting; needs Nik's Foundry Tweaks 14.27.0.
+
 ### Hide NPC Token Ring Flash
 The D&D 5e side of Nik's Foundry Tweaks' *Hide NPC Damage & Healing Numbers*. When it hides the numbers on a token no player owns, players also don't see that token's dynamic token ring flash for damage, healing or temporary hit points, whose color would give the same thing away. The targeting flash still shows. Switched by that setting (including its choice of damage, healing or both); needs Nik's Foundry Tweaks 14.26.0.
 
@@ -436,7 +440,7 @@ D&D 5e's Save button on a chat card rolls for every target the clicking user own
 * **Rolling for someone anyway**: Click the icon left of the card's target list to switch it to *Selected*, select the tokens and click the button. That mode isn't changed by this feature.
 * Works the same for the ability check buttons of Check activities.
 * *Sub-setting*: **GM Rolls for Offline Players** (characters whose player isn't logged in are still rolled by the GM, default on; when off, the GM never rolls for player characters from the card).
-* Personal opt-out available. Disabled while midi-qol is active (midi-qol's *Player Roll Saves* and NPC save settings do this there).
+* Disabled while midi-qol is active (midi-qol's *Player Roll Saves* and NPC save settings do this there).
 
 ### Intelligence for Weapon Attacks (Bladesong & Battle Ready)
 Some features let a character attack with **Intelligence** instead of Strength or Dexterity. Their weapon attacks use Intelligence automatically whenever it gives the higher modifier, for the attack roll and the damage, and the sheet shows the matching to-hit and damage.
@@ -445,7 +449,7 @@ Some features let a character attack with **Intelligence** instead of Strength o
 * **Automatic, only when better**: If Strength or Dexterity is higher, that stays. The attack roll dialog lists Intelligence as an option too, so you can still pick another ability.
 * **Enchanted weapons**: Heroes of Faerûn itself enchants every weapon the character is proficient with (Unarmed Strike included) with *Bladework* while Bladesong is active, which always forces Intelligence. Weapons with that enchantment, or with Battle Ready's *Arcane Empowerment*, still use Strength or Dexterity when they're higher, since both features say you *can* use Intelligence.
 * **Which attacks**: Weapon attacks that use Strength or Dexterity. Not Unarmed Strikes, natural weapons, spell attacks, or weapons set to use a spellcasting ability (e.g. a Pact Weapon).
-* Works with midi-qol, which rolls with the same ability. Players can turn it off for themselves (**On your screen** in the feature).
+* Works with midi-qol, which rolls with the same ability.
 
 ### Reckless Attack Automation
 A creature with the **Reckless Attack** feature decides on its first attack roll of its turn without using the feature from its sheet:
@@ -754,7 +758,6 @@ Players often still have an enemy targeted from their last attack when they use 
 * If the user's token isn't on the viewed scene, the cards list no targets.
 * Bypassed while midi-qol is active (midi-qol already targets the user's own token for these abilities).
 * *Sub-setting*: **Show Notification** (default on): tells the user when their targets were replaced.
-* Players can turn it off for themselves (**On your screen** in the feature).
 
 ### Disable Active Effect Expiry
 Stops D&D 5e from ending and deleting Active Effects on its own (out of combat, at the end of combat, on a rest, and at turn-based expiry). Effects stay until you turn them off or remove them. Off by default.
@@ -780,7 +783,7 @@ Patches are zero-configuration, always-on fixes for confirmed upstream system or
 
 All features are managed in the shared **Settings Dashboard** of [Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks#️-settings-dashboard--personal-preferences), opened from *Configure Settings → Nik's Foundry Tweaks → Configure Module*. Nik's DnD5e Tweaks has no section of its own in Configure Settings any more. The dashboard holds the features of both modules in one window, one row per feature; the open feature panel says which module it comes from. Rolls & Damage and Conditions & Effects are categories of their own; everything else joins the shared UI & Visuals, Canvas & Tokens and Combat Flow categories. Each player's own choices sit inside the feature under **On your screen**.
 
-* **Personal settings that override the GM's**: For Chat Card Styling Improvements, Item Sheet Attunement Tag (and its tooltip option), Item / Spell Add: Choice Dialog, Spell Slots Expend Left to Right, Hidden Column Indicator, Roll Mode Highlight, Cursor Keyboard Hints, Template Placement Controls HUD, Enhanced Summoning Placement HUD and Token HUD Condition Palette, each player chooses **Use World Setting** (default), **On** or **Off**, so they can also turn these on when the GM left them off. All other personal settings only turn a feature off for that player, because the GM's choice matters for the whole table (rules, automation, shared templates, or what players learn about NPCs).
+* **Personal settings that override the GM's**: For Chat Card Styling Improvements, Item Sheet Attunement Tag, Item / Spell Add: Choice Dialog, Spell Slots Expend Left to Right, Hidden Column Indicator, Roll Mode Highlight, Cursor Keyboard Hints, Template Placement Controls HUD, Enhanced Summoning Placement HUD and Token HUD Condition Palette, each player chooses **Use World Setting** (default), **On** or **Off**, so they can also turn these on when the GM left them off. All other personal settings only turn a feature off for that player, because the GM's choice matters for the whole table (rules, automation, shared templates, or what players learn about NPCs).
 * **Search, filters, New badges, personal choices, Export / Import**: see the dashboard description in Nik's Foundry Tweaks. Exports made before 14.70.0 can still be imported; the settings that moved are restored in Nik's Foundry Tweaks.
 * **Deep links**: Some features link straight to their settings, e.g. the gear in the Token HUD's status palette. Macros can do the same with `game.modules.get("niks-dnd5e-tweaks").api.openSettings("settingKey")`.
 * **Unavailable Settings**: Features that turn themselves off because another module handles the job are greyed out and locked, with a badge naming that module. This covers midi-qol (template auto-targeting, template grid snapping, attack damage prompts / auto-rolls, auto-open damage for saves), Automated Masteries 5e (Weapon Mastery Automation), Automated Conditions 5e or midi-qol's Condition Rules (Prone Attack Rolls, Condition Advantage & Disadvantage), and Automated Conditions 5e or midi-qol's Nearby Foe rule (Ranged Attacks in Close Combat). Your stored choice is kept for when that module is turned off.
