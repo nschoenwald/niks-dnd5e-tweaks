@@ -2162,7 +2162,7 @@ export function getSettingsSchema() {
                             key: "damageEmanationMode",
                             introduced: "14.54.0",
                             name: "Trigger Mode",
-                            hint: "Prompt the caster (and GM), prompt only the GM, or trigger the save automatically.",
+                            hint: "Prompt the caster (and GM), prompt only the GM, or trigger the save automatically. Saves at the start of a creature's turn are always rolled straight away.",
                             type: "Select",
                             default: "promptCaster",
                             choices: [

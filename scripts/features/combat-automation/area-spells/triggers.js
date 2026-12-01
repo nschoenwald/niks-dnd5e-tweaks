@@ -23,13 +23,15 @@ export function onTokenEnter(event) {
         return;
     }
     const combat = _getCombat(this.scene);
-    const turnKey = combat ? `${combat.id}.${combat.round}.${combat.turn}` : null;
+    const turnKey = combat ? _getTurnKey(combat, combat.round, combat.turn, combat.combatant) : null;
     const mergeKey = combat ? _getMergeKey(combat, combat.round, combat.combatant, turnKey) : null;
     _enqueueTrigger(this.behavior, token, movement ? "enter" : "emanationEnter", turnKey, mergeKey);
 }
 
 /**
  * A creature started its turn inside the emanation (Web, Sleet Storm, Stinking Cloud).
+ * A grouped combatant (dnd5e's encounter tracker groups) starts the turn for its whole group: every member inside the
+ * area is queued with it, so they share one save card, and the members' own turn starts that follow don't trigger again.
  * @this {foundry.data.regionBehaviors.RegionBehaviorType}
  * @param {RegionTokenTurnStartEvent} event
  */
@@ -38,8 +40,15 @@ export function onTokenTurnStart(event) {
     if (!token || !combat || skipped) return;
     // Same key as entering during this turn, so a creature that starts its turn inside and then
     // moves out and back in makes the save only once.
-    const turnKey = `${combat.id}.${round}.${turn}`;
-    _enqueueTrigger(this.behavior, token, "turnStart", turnKey, _getMergeKey(combat, round, combatant, turnKey));
+    const turnKey = _getTurnKey(combat, round, turn, combatant);
+    const mergeKey = _getMergeKey(combat, round, combatant, turnKey);
+    const inside = this.region?.tokens;
+    const tokens = [token];
+    for (const member of _getGroupMembers(combat, combatant)) {
+        const memberToken = member.token;
+        if (memberToken && (memberToken !== token) && inside?.has(memberToken)) tokens.push(memberToken);
+    }
+    for (const t of tokens) _enqueueTrigger(this.behavior, t, "turnStart", turnKey, mergeKey);
 }
 
 /**
@@ -52,7 +61,7 @@ export function onTokenTurnEnd(event) {
     // Jumping ahead in the tracker ends the turns passed over too (`skipped`): those creatures never had a turn
     if (!token || !combat || skipped) return;
     // Key the turn that just ended, so a creature that entered on its own turn doesn't save again.
-    const turnKey = `${combat.id}.${round}.${turn}`;
+    const turnKey = _getTurnKey(combat, round, turn, combatant);
     _enqueueTrigger(this.behavior, token, "turnEnd", turnKey, _getMergeKey(combat, round, combatant, turnKey));
 }
 
@@ -83,6 +92,32 @@ function _getCombat(scene) {
     return started.find(c => c.scene?.id === scene.id)
         ?? started.find(c => !c.scene && c.combatants.some(cb => cb.sceneId === scene.id))
         ?? null;
+}
+
+/**
+ * The other combatants grouped with a combatant in dnd5e's encounter tracker (same grouping key: a combatant group,
+ * or matching tokens with the same initiative when the tracker groups combatants).
+ * @param {Combat} combat
+ * @param {Combatant|null} combatant
+ * @returns {Combatant[]}  Empty if the combatant isn't grouped.
+ */
+function _getGroupMembers(combat, combatant) {
+    const key = combatant?.getGroupingKey?.();
+    if (!key) return [];
+    return combat.combatants.filter(c => (c !== combatant) && (c.getGroupingKey?.() === key));
+}
+
+/**
+ * Key of a combat turn for the once-per-turn rule. The consecutive turns of a group count as one turn, the group's.
+ * @param {Combat} combat
+ * @param {number} round
+ * @param {number} turn
+ * @param {Combatant|null} combatant  The combatant whose turn it is (or just ended).
+ * @returns {string}
+ */
+function _getTurnKey(combat, round, turn, combatant) {
+    if (_getGroupMembers(combat, combatant).length) return `${combat.id}.${round}.group:${combatant.getGroupingKey()}`;
+    return `${combat.id}.${round}.${turn}`;
 }
 
 /**
@@ -223,8 +258,12 @@ async function _flushQueue(behaviorUuid) {
 
     try {
         const mode = getSetting("damageEmanationMode");
-        if (mode === "automatic") await executeAreaSpell(behavior, entries.map(e => e.token));
-        else await postPrompt(behavior, entries, mode);
+        // Saves at the start of a turn don't wait for the prompt: the save card goes straight to chat
+        const isSave = getBehaviorActivity(behavior)?.type === "save";
+        const direct = entries.filter(e => (mode === "automatic") || (isSave && (e.reason === "turnStart")));
+        const prompted = entries.filter(e => !direct.includes(e));
+        if (direct.length) await executeAreaSpell(behavior, direct.map(e => e.token));
+        if (prompted.length) await postPrompt(behavior, prompted, mode);
     } catch (err) {
         console.error("Nik's DnD5e Tweaks | Area Spells: Failed to process triggers", err);
     }

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.127.0] - 2026-12-01
+### Changed
+- **Area Spell Automation**: When a creature starts its turn inside *Web*, *Sleet Storm*, *Stinking Cloud* or another area with a start-of-turn save, the save card now goes straight to chat instead of waiting for the prompt card. When a group of creatures in the combat tracker starts its turn, all members inside the area share one save card, and they aren't asked again on their own turns.
+
 ## [14.126.0] - 2026-12-01
 ### Added
 - **Remove Instantaneous Templates on Turn Change**: Spells that last but whose area only picks the targets when cast, such as *Faerie Fire*, *Slow*, *Hypnotic Pattern* and *Fear*, can now have their templates removed too. Template Exceptions has a new **Next turn change** time for them, and the list includes 21 such spells from the Player's Handbook, Arcana Unleashed and World of Warcraft by default. Removing the template doesn't end Concentration or the spell's effects. Worlds that already saved the list get the new entries added once. Thanks to skittasaurus for the suggestion!

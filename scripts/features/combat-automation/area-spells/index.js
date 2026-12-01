@@ -32,6 +32,8 @@
  *   the creature's concentration)
  * @updated v14.125.0 (Conditions while inside the area: Storm of Radiance Blinded and Deafened, Hunger of Hadar Blinded)
  * @updated v14.125.1 (Sleet Storm: a failed save offers an End Concentration button instead of ending it)
+ * @updated v14.127.0 (Saves at the start of a turn skip the prompt; a combatant group's turn start triggers all members
+ *   inside together, and the group's consecutive turns count as one turn)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";
@@ -66,7 +68,9 @@ export { hasManualDamage } from "./config.js";
  *
  * Exactly one client handles an event (the active GM, otherwise the caster's first active owner). Triggers arriving
  * close together are batched into one activity use with several targets. Each creature is affected only once per
- * combat turn per area.
+ * combat turn per area; the consecutive turns of a combatant group (dnd5e's encounter tracker) count as one turn, and
+ * the first member starting its turn inside triggers every member inside. Save activities triggered at the start of a
+ * turn are used straight away in every Trigger Mode; the prompt card is only for the other triggers.
  *
  * The save or damage activity is re-used without consumption, concentration or template placement, so the native
  * save card, damage roll, damage application and effect application all work as usual.
