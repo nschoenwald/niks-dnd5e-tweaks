@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.132.0] - 2026-12-01
+### Changed
+- **Apply Attack Effects with Damage**: Now follows the conditions written in the attacks. A *Wolf* only knocks down Medium or smaller targets, the *Phase Spider* only paralyzes targets its bite drops to 0 Hit Points, critical-hit effects need a Critical Hit, and the same goes for creature types ("isn't an Undead") and required conditions. Targets that don't qualify are listed on the notification card with the reason. The *Slaads*' chaos attacks roll their d4 effect, attacks with several effects that all apply now apply all of them, and attacks where the creature picks the effect or must charge first (*Boar*, *Elephant*, *Warhorse*) leave it to the effect tray.
+
+### Fixed
+- **Apply Attack Effects with Damage**: The *Darkmantle*'s own "Self" effect is no longer put on its target, and a missed attack that still deals damage (*Melf's Acid Arrow*) no longer applies its effect.
+
 ## [14.131.0] - 2026-12-01
 ### Added
 - **Apply Attack Effects with Damage**: A chat card whispered to the GM and the target's owners now shows which effects were applied, with an **Undo** button. After undoing, **Don't Apply Again** stops that effect from that kind of creature's attack being applied to the target again (the GM can choose every target), and **Allow Again** takes it back. The card can be turned off with the new **Notification Card** sub-setting.

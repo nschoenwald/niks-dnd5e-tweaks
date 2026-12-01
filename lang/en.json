@@ -419,5 +419,10 @@
   "ND5T.AttackEffectsOnDamage.Dialog.OnlyTarget": "Only to {target}",
   "ND5T.AttackEffectsOnDamage.Dialog.AllTargets": "To every target",
   "ND5T.AttackEffectsOnDamage.NoGM": "A GM must be connected to change this.",
-  "ND5T.AttackEffectsOnDamage.Error": "The change failed. See the console for details."
+  "ND5T.AttackEffectsOnDamage.Error": "The change failed. See the console for details.",
+  "ND5T.AttackEffectsOnDamage.Skipped.size": "Not applied: the target is too large",
+  "ND5T.AttackEffectsOnDamage.Skipped.crit": "Not applied: only on a Critical Hit",
+  "ND5T.AttackEffectsOnDamage.Skipped.zeroHp": "Not applied: the target still has Hit Points",
+  "ND5T.AttackEffectsOnDamage.Skipped.type": "Not applied: doesn't affect this creature type",
+  "ND5T.AttackEffectsOnDamage.Skipped.status": "Not applied: the target lacks the required condition"
 }

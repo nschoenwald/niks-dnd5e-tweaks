@@ -543,7 +543,8 @@ body.nd5t-chat-card-styling .theme-dark :is(.chat-log, .chat-popout):not(.theme-
 }
 
 .nd5t-attack-effect-card .nd5t-attack-effect-row[data-status="undone"] .nd5t-attack-effect-name,
-.nd5t-attack-effect-card .nd5t-attack-effect-row[data-status="blocked"] .nd5t-attack-effect-name {
+.nd5t-attack-effect-card .nd5t-attack-effect-row[data-status="blocked"] .nd5t-attack-effect-name,
+.nd5t-attack-effect-card .nd5t-attack-effect-row[data-status="skipped"] .nd5t-attack-effect-name {
     text-decoration: line-through;
     opacity: 0.75;
 }

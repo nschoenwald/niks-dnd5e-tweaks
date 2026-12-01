@@ -7,10 +7,12 @@
  *
  * @introduced v14.129.0
  * @updated v14.131.0 (notification card with Undo, Don't Apply Again / Allow Again)
+ * @updated v14.132.0 (exceptions: effects for the attacker, misses, size limits, critical hits, other conditions,
+ *                    random and combined effects)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
-import { getUsageCard } from "../../utils/attack-lookup.js";
+import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
 
@@ -29,9 +31,22 @@ import { registerSocketHandlers } from "../../utils/socket-router.js";
  * the target instead of adding a second one). A detached `<effect-application>` element works for this:
  * `_prepareEffectData` only reads `this.chatMessage`.
  *
- * Which effects: an activity with one effect applies it. With several (they can be alternatives), the ones checked in
- * the usage card's effect tray are applied, which by dnd5e's default is the first; those trays stay open so the
- * choice can be made before the damage is applied.
+ * Which effects (`_plan`): effects with `transfer` set are meant for the attacker (Darkmantle's "Self: Attack Adv./
+ * 0 Speed") and never go to the target. Of the rest:
+ *  - one effect, or several the descriptions don't call a choice (Tow Cable: Harpooned and Grappled): all of them;
+ *  - several named "1: …", "2: …" up to n (the Slaads' 1d4 table): one picked with a 1dn roll per target;
+ *  - several with "choice" in the descriptions (Pixie, Pirate Admiral, Githzerai Psion): the ones checked in the usage
+ *    card's effect tray, by dnd5e's default the first. These trays stay open so the choice can be made first;
+ *  - an attack whose effect needs a charge ("moving attack", "moved at least 20 feet": Boar, Elephant, Tusk) is left
+ *    to the tray, which stays open: whether the attacker charged isn't recorded anywhere.
+ *
+ * Conditions per effect (`_getRules`, `_checkRules`), read from the effect's description, and for a single-effect
+ * attack also from the item's description and the activity's `target.affects.special` (which the official monsters
+ * fill with "Large or smaller" and reference from the text): a size limit ("Medium or smaller"), Critical Hit only,
+ * only if the damage drops the target to 0 HP (Phase Spider), "if the target isn't an Undead", "if the target has the
+ * Poisoned condition, …". The official content is English, so these are English patterns; text in other languages
+ * doesn't match and the effect is applied as before. Targets the attack roll recorded as a miss get nothing (Melf's
+ * Acid Arrow deals half damage on a miss).
  *
  * Notification card: one whispered card per damaged actor (to the applier, the target's owners and the GMs), one row
  * per effect. Row state lives in the card's flags (`rows[].status`: applied → undone → blocked) and the buttons are
@@ -90,18 +105,170 @@ function _getAttackActivity(usage) {
     return activity;
 }
 
+/** dnd5e actor size keys by the English size names used in descriptions. */
+const SIZE_KEYS = { tiny: "tiny", small: "sm", medium: "med", large: "lg", huge: "huge", gargantuan: "grg" };
+
 /**
- * The effects to apply: the only one, or the ones checked in a rendered tray, or dnd5e's default (the first).
- * @param {ChatMessage} usage
- * @returns {Promise<ActiveEffect5e[]>}
+ * Plain text of a description: `&Reference[poisoned apply=false]` becomes its label or id, tags are removed.
+ * @param {string} html
+ * @returns {string}
  */
-async function _getEffectsToApply(usage) {
-    const effects = await usage.system.getEffects?.() ?? [];
-    if (effects.length <= 1) return effects;
+function _plainText(html) {
+    return String(html ?? "")
+        .replace(/&amp;/g, "&")
+        .replace(/&Reference\[([^\]\s]+)[^\]]*\](?:\{([^}]*)\})?/g, (_m, id, label) => label ?? id)
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ");
+}
+
+/**
+ * The usage card's effects, resolved without waiting (the render hook is synchronous).
+ * @param {ChatMessage} usage
+ * @returns {ActiveEffect5e[]}
+ */
+function _getCardEffects(usage) {
+    let item = null;
+    try {
+        item = usage.getAssociatedItem?.() ?? null;
+    } catch {}
+    return usage.system.effects.map(uuid => {
+        const effect = fromUuidSync(uuid, { relative: item, strict: false });
+        if (effect) return effect;
+        const { id, type } = foundry.utils.parseUuid(uuid, { relative: item }) ?? {};
+        return (type === "ActiveEffect") ? (item?.effects.get(id) ?? null) : null;
+    }).filter(e => e instanceof ActiveEffect);
+}
+
+/**
+ * How the effects of an attack are applied with its damage.
+ * @param {ChatMessage} usage
+ * @param {Activity} activity
+ * @returns {{mode: "auto"|"random"|"choice"|"manual", effects: ActiveEffect5e[]}|null}
+ */
+function _plan(usage, activity) {
+    // Transfer effects belong to the attacker
+    const effects = _getCardEffects(usage).filter(e => !e.transfer);
+    if (!effects.length) return null;
+    const single = effects.length === 1;
+    if (effects.some(e => _getRules(activity, e, single).moving)) return { mode: "manual", effects };
+    if (single) return { mode: "auto", effects };
+
+    const numbers = effects.map(e => Number(/^\s*(\d+)\s*[:.)]/.exec(e.name)?.[1]));
+    const sorted = [...numbers].sort((a, b) => a - b);
+    if (sorted.every((n, i) => n === i + 1)) return { mode: "random", effects };
+
+    const texts = [activity.item?.system?.description?.value, ...effects.map(e => e.description)].map(_plainText);
+    if (texts.some(t => /\bchoice\b/i.test(t))) return { mode: "choice", effects };
+    return { mode: "auto", effects };
+}
+
+/**
+ * The conditions an effect states for its target.
+ * @param {Activity} activity
+ * @param {ActiveEffect5e} effect
+ * @param {boolean} single  The attack has only this effect, so the item's text describes it too.
+ * @returns {{size: string|null, crit: boolean, zeroHp: boolean, notType: string|null, needsStatus: string|null, moving: boolean}}
+ */
+function _getRules(activity, effect, single) {
+    const raw = String(effect.description ?? "");
+    const own = _plainText(raw).trim();
+    const item = single ? _plainText(activity.item?.system?.description?.value) : "";
+    const special = (single || raw.includes("affects.special")) ? String(activity.target?.affects?.special ?? "") : "";
+    // The item's text describes the whole attack (extra damage, other riders), so it only stands in for an effect
+    // without a description of its own. Size limits are the exception: they are always about the effect.
+    const find = (re, texts = [own || item]) => {
+        for (const text of texts) {
+            const match = re.exec(text);
+            if (match) return match;
+        }
+        return null;
+    };
+
+    const sizeWord = find(/\b(Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller\b/i, [own, special, item])?.[1];
+    const typeWord = find(/\bif the target isn[’']t an? (\w+)/i)?.[1]?.toLowerCase();
+    const statusWord = find(/\bif the target has the (\w+) condition,/i)?.[1]?.toLowerCase();
+    return {
+        size: SIZE_KEYS[sizeWord?.toLowerCase()] ?? null,
+        crit: _isCritOnly(effect, own, item),
+        zeroHp: Boolean(find(/\bi?f (?:this damage reduces the target|the target is reduced) to 0 Hit Points\b/i)),
+        notType: (typeWord && (typeWord in (CONFIG.DND5E.creatureTypes ?? {}))) ? typeWord : null,
+        needsStatus: (statusWord && CONFIG.statusEffects.some(s => s.id === statusWord)
+            && !effect.statuses?.has?.(statusWord)) ? statusWord : null,
+        moving: Boolean(find(/\bmoving attack\b|\bmove[sd]? (?:at least )?\d+\+?\s*(?:feet|ft)\b/i, [own, item]))
+    };
+}
+
+/**
+ * Whether an effect only comes with a Critical Hit: its own text says so ("On a Critical Hit, the target has the
+ * Restrained condition"), or the item's "Critical Hit:" sentence names the effect or one of its conditions (Rudolph
+ * van Richten's cane; not the Inquisitor's longsword, whose critical hit only adds damage).
+ * @param {ActiveEffect5e} effect
+ * @param {string} own   The effect's plain description.
+ * @param {string} item  The item's plain description ("" when the attack has several effects).
+ * @returns {boolean}
+ */
+function _isCritOnly(effect, own, item) {
+    const crit = /\bCritical Hit\b\s*[:,]?\s*([^.]*)/i;
+    if (crit.test(own)) return true;
+    const sentence = crit.exec(item)?.[1]?.toLowerCase();
+    if (!sentence) return false;
+    const words = [effect.name, ...(effect.statuses ?? [])].map(w => String(w).toLowerCase()).filter(Boolean);
+    return words.some(w => sentence.includes(w));
+}
+
+/**
+ * Why an effect doesn't apply to a target, or null when it does.
+ * @param {object} rules           From `_getRules`.
+ * @param {Actor5e} actor          The target, after the damage.
+ * @param {{isCritical: boolean|null}} attack
+ * @returns {"size"|"crit"|"zeroHp"|"type"|"status"|null}
+ */
+function _checkRules(rules, actor, attack) {
+    if (rules.size) {
+        const sizes = Object.keys(CONFIG.DND5E.actorSizes ?? {});
+        const limit = sizes.indexOf(rules.size);
+        const size = sizes.indexOf(actor.system?.traits?.size);
+        if ((limit >= 0) && (size > limit)) return "size";
+    }
+    if (rules.crit && (attack.isCritical !== true)) return "crit";
+    if (rules.zeroHp && ((actor.system?.attributes?.hp?.value ?? 0) > 0)) return "zeroHp";
+    if (rules.notType && (actor.system?.details?.type?.value === rules.notType)) return "type";
+    if (rules.needsStatus && !actor.statuses?.has(rules.needsStatus)) return "status";
+    return null;
+}
+
+/**
+ * What the attack roll behind a damage card says about a target.
+ * @param {ChatMessage} message  Damage card or usage card.
+ * @param {Actor5e} actor
+ * @returns {{isCritical: boolean|null, isMiss: boolean}}
+ */
+function _getAttackResult(message, actor) {
+    const attack = getAttackForMessage(message);
+    const roll = attack?.rolls?.[0];
+    if (!roll) return { isCritical: null, isMiss: false };
+    const descriptor = (attack.system?.targets ?? []).find(t => {
+        if (t.actor === actor.uuid) return true;
+        return t.token && (fromUuidSync(t.token, { strict: false })?.actor === actor);
+    });
+    // Only a known AC counts: dnd5e treats a target without one as a miss
+    const isMiss = Boolean(descriptor) && Number.isFinite(descriptor.ac) && !roll.isCritical
+        && (roll.isFumble || (roll.total < descriptor.ac));
+    return { isCritical: Boolean(roll.isCritical), isMiss };
+}
+
+/**
+ * The effects checked in a rendered effect tray of the usage card, or the first (dnd5e's default check).
+ * @param {ChatMessage} usage
+ * @param {ActiveEffect5e[]} effects  Candidates.
+ * @returns {ActiveEffect5e[]}
+ */
+function _getCheckedEffects(usage, effects) {
     const trays = document.querySelectorAll(`[data-message-id="${usage.id}"] effect-application`);
     for (const tray of trays) {
         if (!tray.effects?.length || (typeof tray.effectChecked !== "function")) continue;
-        const checked = tray.effects.filter(e => tray.effectChecked(e.uuid));
+        const checked = effects.filter(e => tray.effectChecked(e.uuid));
         if (checked.length) return checked;
     }
     return effects.slice(0, 1);
@@ -120,7 +287,10 @@ function _onRenderUsageCard(message, html) {
     if (!_isActive()) return;
     if (message._trayStates?.has(TRAY_STATE_KEY)) return;
     const activity = _getAttackActivity(message);
-    if (!activity || (message.system.effects.length !== 1)) return;
+    if (!activity) return;
+    // Choices and charge-dependent effects stay in the open tray
+    const mode = _plan(message, activity)?.mode;
+    if ((mode !== "auto") && (mode !== "random")) return;
     // An attack without damage (e.g. a net) has no damage to apply, so its tray is the only way to the effect
     if (Array.isArray(activity.labels?.damage) && !activity.labels.damage.length) return;
     const root = html instanceof HTMLElement ? html : html?.[0];
@@ -186,15 +356,41 @@ async function _onApplyDamage(actor, amount, options = {}) {
         const activity = _getAttackActivity(usage);
         if (!activity) return;
 
-        const effects = (await _getEffectsToApply(usage)).filter(e => {
-            if (!_isBlocked(_sourceKey(activity, e), actor.uuid)) return true;
-            debug(`Apply Attack Effects with Damage | ${e.name} → ${actor.name} is blocked`);
-            return false;
-        });
-        if (!effects.length) return;
+        const plan = _plan(usage, activity);
+        if (!plan || (plan.mode === "manual")) return;
+
+        const attack = _getAttackResult(message, actor);
+        if (attack.isMiss) {
+            debug(`Apply Attack Effects with Damage | The attack missed ${actor.name}`);
+            return;
+        }
+
+        let candidates = plan.effects;
+        let note = null;
+        if (plan.mode === "random") {
+            const roll = await new Roll(`1d${candidates.length}`).evaluate();
+            candidates = candidates.filter(e => Number(/^\s*(\d+)/.exec(e.name)?.[1]) === roll.total);
+            note = `1d${plan.effects.length}: ${roll.total}`;
+        } else if (plan.mode === "choice") candidates = _getCheckedEffects(usage, candidates);
+
+        const single = plan.effects.length === 1;
+        const effects = [];
+        const skippedRows = [];
+        for (const effect of candidates) {
+            if (_isBlocked(_sourceKey(activity, effect), actor.uuid)) {
+                debug(`Apply Attack Effects with Damage | ${effect.name} → ${actor.name} is blocked`);
+                continue;
+            }
+            const reason = _checkRules(_getRules(activity, effect, single), actor, attack);
+            if (reason) {
+                debug(`Apply Attack Effects with Damage | ${effect.name} → ${actor.name} skipped (${reason})`);
+                skippedRows.push({ ..._row(activity, effect, actor, null, null, null), status: "skipped", reason });
+            } else effects.push(effect);
+        }
+        if (!effects.length && !skippedRows.length) return;
 
         const tray = document.createElement("effect-application");
-        if (typeof tray._prepareEffectData !== "function") return;
+        if ((typeof tray._prepareEffectData !== "function") && effects.length) return;
         tray.chatMessage = usage;
 
         const creates = [];   // { effect, data }
@@ -221,12 +417,13 @@ async function _onApplyDamage(actor, amount, options = {}) {
         const rows = [];
         if (creates.length) {
             const created = await actor.createEmbeddedDocuments("ActiveEffect", creates.map(c => c.data));
-            created.forEach((doc, i) => rows.push(_row(activity, creates[i].effect, actor, doc.id, "create", null)));
+            created.forEach((doc, i) => rows.push(_row(activity, creates[i].effect, actor, doc.id, "create", null, note)));
         }
         if (updates.length) {
             await actor.updateEmbeddedDocuments("ActiveEffect", updates.map(u => u.data));
-            for (const u of updates) rows.push(_row(activity, u.effect, actor, u.data._id, "update", u.previous));
+            for (const u of updates) rows.push(_row(activity, u.effect, actor, u.data._id, "update", u.previous, note));
         }
+        rows.push(...skippedRows);
         if (!rows.length) return;
         debug(`Apply Attack Effects with Damage | ${rows.map(r => r.effectName).join(", ")} → ${actor.name}`);
 
@@ -244,9 +441,10 @@ async function _onApplyDamage(actor, amount, options = {}) {
  * @param {string} effectId        Id of the created or re-enabled effect on the target.
  * @param {"create"|"update"} action
  * @param {object|null} previous   For "update": the fields to restore on undo.
+ * @param {string|null} [note]     Shown after the status, e.g. the roll that picked the effect.
  * @returns {object}
  */
-function _row(activity, effect, actor, effectId, action, previous) {
+function _row(activity, effect, actor, effectId, action, previous, note = null) {
     return {
         source: _sourceKey(activity, effect),
         effectName: effect.name,
@@ -256,7 +454,9 @@ function _row(activity, effect, actor, effectId, action, previous) {
         action,
         previous,
         status: "applied",
-        blockId: null
+        blockId: null,
+        note,
+        reason: null
     };
 }
 
@@ -342,7 +542,9 @@ function _onRenderNotificationCard(message, html) {
         const actions = li.querySelector(".nd5t-attack-effect-actions");
         const block = (row.status === "blocked") ? _getBlocks().find(b => b.id === row.blockId) : null;
         const forEveryone = block?.target === null;
-        status.textContent = game.i18n.localize(`ND5T.AttackEffectsOnDamage.Status.${forEveryone ? "blockedAll" : row.status}`);
+        const statusKey = (row.status === "skipped") ? `Skipped.${row.reason}` : `Status.${forEveryone ? "blockedAll" : row.status}`;
+        status.textContent = game.i18n.localize(`ND5T.AttackEffectsOnDamage.${statusKey}`)
+            + (row.note ? ` (${row.note})` : "");
         li.dataset.status = row.status;
         actions.replaceChildren();
         if (!_canControl(row)) continue;

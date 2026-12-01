@@ -748,9 +748,21 @@ D&D 5e lets each effect of a Save activity be set to **Always Apply** (Activity 
 Some attacks come with an effect that happens on a hit: the *Giant Centipede*'s Bite poisons, the *Wolf*'s Bite knocks the target Prone. D&D 5e lists these effects in a separate effect tray on the attack's chat card, to be applied with its own **Apply** button. With this feature on, applying the attack's damage also applies its effect to the same creatures, so one click does both.
 * Works however the damage is applied: the damage tray's **Apply** button, the chat card's right-click menu, or the **Player Damage Prompt**.
 * The effect tray of these attacks starts collapsed. It is still there, e.g. to apply the effect without damage.
-* If an attack has several effects, the ones checked in its effect tray are applied (by default the first), and that tray stays open so you can pick before applying the damage.
-* Damage applied with the **×0** multiplier, and healing, don't apply effects. Applying the damage again doesn't add the effect a second time.
-* Conditions in the attack's description, such as the Wolf's "Medium or smaller", aren't checked: undo the effect when it doesn't apply.
+* Effects meant for the attacker itself (the *Darkmantle*'s "Self" effect) are never put on the target.
+* Targets the attack roll missed get nothing (*Melf's Acid Arrow* still deals half damage on a miss). Damage applied with the **×0** multiplier, and healing, don't apply effects either. Applying the damage again doesn't add the effect a second time.
+* Conditions in the description are checked:
+  * **Size**: "Medium or smaller" and the like (*Wolf*, *Giant Frog*, *Remorhaz*, most grabs and knock-downs).
+  * **Critical Hit only** (*Lyrandar Scion*'s Thunderbolt, *Rudolph van Richten*'s cane, *Flurry*).
+  * **Only at 0 HP**: the *Phase Spider*'s Bite poisons and paralyzes only a target the damage drops to 0 Hit Points.
+  * **Creature type**: "if the target isn't an Undead" (*Ghast Gravecaller*).
+  * **Required condition**: "if the target has the Poisoned condition" (*Putrid Spirit*).
+  An effect a target doesn't qualify for is listed on the notification card with the reason.
+* Attacks with several effects:
+  * Effects numbered "1: …" to "4: …" (the *Slaads*' chaos attacks) are picked with a d4 roll per target; the card shows the roll.
+  * If the creature chooses the effect (*Pixie*, *Pirate Admiral*, *Githzerai Psion*), the ones checked in the effect tray are applied (by default the first). That tray stays open so you can pick before applying the damage.
+  * Otherwise all of them apply, each with its own conditions (*Lyrandar Skyskiff*'s Tow Cable).
+* Attacks whose effect needs a charge first ("moved at least 20 feet straight toward it": *Boar*, *Elephant*, *Rhinoceros*, *Warhorse*, *Allosaurus*) are left to the effect tray, which stays open: the module can't know whether the creature charged.
+* These checks read the official English texts. Monsters with translated or homebrew descriptions that don't use these phrases get their effect applied without the check.
 * *Sub-setting*: **Notification Card** (default on): each application whispers a chat card to the GM and the target's owners, listing the applied effects with an **Undo** button. After undoing, the button becomes **Don't Apply Again**: it asks whether to stop applying this effect from this attack to this target (the GM can also pick every target). It then covers every creature made from the same actor, e.g. all Wolves. **Allow Again** on the same card lifts it.
 * Disabled while midi-qol is active (midi-qol applies an attack's effects to the creatures it hits itself).
 

@@ -2219,7 +2219,7 @@ export function getSettingsSchema() {
                             keywords: ["Giant Centipede", "Wolf", "Poisoned", "Prone", "attack", "effect tray", "apply effect", "apply damage"],
                             unavailableWith: "midi",
                             name: "Apply Attack Effects with Damage",
-                            hint: "Applying the damage of an attack also applies the attack's effect to the same creatures (e.g. a Giant Centipede's Bite poisons, a Wolf's Bite knocks Prone). The effect tray of these attacks starts collapsed. If an attack has several effects, the ones checked in its effect tray are applied, and that tray stays open. Damage applied with ×0 or as healing doesn't apply effects.",
+                            hint: "Applying the damage of an attack also applies the attack's effect to the same creatures (e.g. a Giant Centipede's Bite poisons, a Wolf's Bite knocks Prone). The effect tray of these attacks starts collapsed. Conditions in the description are checked (target size, Critical Hit only, 0 HP, creature type, required condition), the Slaads' d4 effect is rolled, and misses, ×0 damage and healing apply nothing. Attacks where the creature picks an effect, or that need a charge first, leave it to the effect tray, which stays open.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
