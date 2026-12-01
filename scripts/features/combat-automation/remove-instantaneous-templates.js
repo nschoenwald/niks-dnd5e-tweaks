@@ -2,10 +2,12 @@
  * Feature: Remove Instantaneous Templates on Turn Change
  * Description: When the combat turn changes (and when a started combat ends), deletes the templates of activities
  *              with an instantaneous duration (e.g. Fireball, Burning Hands, breath weapons). Exceptions for
- *              instantaneous spells whose area lasts (Ice Storm, Plant Growth) are removed later or never.
+ *              instantaneous spells whose area lasts (Ice Storm, Plant Growth) are removed later or never. Spells
+ *              with a duration whose area only picks the targets when cast (Faerie Fire, Slow) can be added too.
  *
  * @introduced v14.74.0
  * @updated v14.90.0 (Template Exceptions: per-spell removal time for instantaneous spells whose area lasts)
+ * @updated v14.126.0 (Template Exceptions also take spells with a duration; new "turnChange" mode; snapshot-area spells by default)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 
@@ -36,10 +38,35 @@ import { MODULE_ID, debug, getSetting } from "../../context.js";
  * so the turn it was placed in doesn't count. The caster is the template's origin token (`flags.dnd5e.origin`), else
  * the item's actor. A caster who isn't in the combat has its template removed once a full round has passed.
  * The timed modes are also removed when the combat ends.
+ *
+ * Spells with a duration whose area only picks the targets when cast ("snapshot" areas, no lasting area or region
+ * behaviour) can be put on the same list with a mode other than "never"; without one their templates stay as before.
+ * The extra mode "turnChange" removes a template at the next turn change, like an instantaneous one. Default entries:
+ * PHB 2024 Calm Emotions, Confusion, Faerie Fire, Fear, Hypnotic Pattern, Sleep, Slow, Weird, plus Dragon's Breath and
+ * Sunbeam (each use places a fresh area); Arcana Unleashed Disruptive Tune, Distorted Distance, Festering Blast, Waves of
+ * Exhaustion; World of Warcraft Arcane Pulse, Azure Sweep, Eye Beam, Mass Polymorph, Sigil of Chains, Void Eruption, and
+ * Starfall (casterTurnStart: its area lasts until the start of the caster's next turn). Deleting such a template
+ * doesn't end Concentration: dnd5e only untracks dependent documents when they are deleted.
  */
 
 /** Removal times of the exception list, in dropdown order. */
-export const TEMPLATE_EXCEPTION_MODES = ["never", "casterTurnStart", "casterTurnEnd", "combatEnd"];
+export const TEMPLATE_EXCEPTION_MODES = ["never", "turnChange", "casterTurnStart", "casterTurnEnd", "combatEnd"];
+
+/** Entries added in 14.126.0: spells with a duration whose area only picks the targets when cast. */
+export const TEMPLATE_EXCEPTIONS_SNAPSHOT = [
+    "arcane-pulse=turnChange", "azure-sweep=turnChange", "calm-emotions=turnChange", "confusion=turnChange",
+    "disruptive-tune=turnChange", "distorted-distance=turnChange", "dragons-breath=turnChange", "eye-beam=turnChange",
+    "faerie-fire=turnChange", "fear=turnChange", "festering-blast=turnChange", "hypnotic-pattern=turnChange",
+    "mass-polymorph=turnChange", "sigil-of-chains=turnChange", "sleep=turnChange", "slow=turnChange",
+    "starfall=casterTurnStart", "sunbeam=turnChange", "void-eruption=turnChange", "waves-of-exhaustion=turnChange",
+    "weird=turnChange"
+];
+
+/** Default of the "removeInstantaneousTemplatesKeep" setting, sorted by name. */
+export const TEMPLATE_EXCEPTIONS_DEFAULT = [
+    "eruption=casterTurnEnd", "heroes-feast", "ice-storm=casterTurnEnd", "plant-growth", "upheaval=casterTurnEnd",
+    ...TEMPLATE_EXCEPTIONS_SNAPSHOT
+].sort((a, b) => a.localeCompare(b)).join(", ");
 
 // ── Initialisation ───────────────────────────────────────────────────
 
@@ -151,7 +178,8 @@ function _getExceptions() {
 
 /**
  * For a dnd5e activity template with an instantaneous duration: its activity and its exception mode (null when the
- * item isn't on the list). Null for every other region.
+ * item isn't on the list). For one with any other duration: the same, but only when the item is on the list with a
+ * mode other than "never". Null for every other region.
  * @param {RegionDocument} region
  * @param {Map<string, string>} exceptions
  * @returns {{activity: Activity, mode: string|null}|null}
@@ -165,10 +193,15 @@ function _templateInfo(region, exceptions) {
     } catch {
         return null;
     }
-    if (activity?.duration?.units !== "inst") return null;
+    if (!activity) return null;
     const item = activity.item;
     const name = item?.name?.slugify({ strict: true });
-    const mode = exceptions.get(item?.system?.identifier) ?? (name ? exceptions.get(name) : undefined) ?? null;
+    const mode = (item?.system?.identifier ? exceptions.get(item.system.identifier) : undefined)
+        ?? (name ? exceptions.get(name) : undefined) ?? null;
+    if (activity.duration?.units !== "inst") {
+        // Spells with a duration: only the ones listed with a removal time (snapshot areas such as Faerie Fire)
+        if (!mode || (mode === "never")) return null;
+    }
     return { activity, mode };
 }
 
@@ -184,7 +217,7 @@ function _isDue(region, combat, exceptions, context) {
     const info = _templateInfo(region, exceptions);
     if (!info) return false;
     const { activity, mode } = info;
-    if (!mode) return true;
+    if (!mode || (mode === "turnChange")) return true;
     if (mode === "never") return false;
     if (context.combatEnd) return true;
     if (mode === "combatEnd") return false;

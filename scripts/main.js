@@ -40,7 +40,7 @@ import { initSaveGatedEffects } from "./features/combat-automation/save-gated-ef
 import { initPlayersRollOwnSaves } from "./features/combat-automation/players-roll-own-saves.js";
 import { initSelfEffectApplication } from "./features/combat-automation/self-effect-application.js";
 import { initSelfTargetCorrection } from "./features/combat-automation/self-target-correction.js";
-import { initRemoveInstantaneousTemplates } from "./features/combat-automation/remove-instantaneous-templates.js";
+import { initRemoveInstantaneousTemplates, TEMPLATE_EXCEPTIONS_SNAPSHOT } from "./features/combat-automation/remove-instantaneous-templates.js";
 import { initAutoRollConcentration } from "./features/combat-automation/auto-roll-concentration.js";
 import { initMageSlayerConcentration } from "./features/combat-automation/mage-slayer-concentration.js";
 import { initMagicResistance } from "./features/combat-automation/magic-resistance.js";
@@ -345,5 +345,26 @@ async function runMigrations() {
         }
         await game.settings.set(MODULE_ID, "migrationVersion", 3);
         log("Migration 3 complete.");
+    }
+
+    // Migration 4: Add the snapshot-area spells (Faerie Fire, Slow…) to a stored Template Exceptions list
+    if (currentVersion < 4) {
+        log("Running migration 4: adding snapshot-area spells to the Template Exceptions list...");
+        // Worlds that never saved the list use the new default already
+        const worldStorage = game.settings.storage.get("world");
+        if (worldStorage.getSetting(`${MODULE_ID}.removeInstantaneousTemplatesKeep`)) {
+            const current = String(game.settings.get(MODULE_ID, "removeInstantaneousTemplatesKeep") ?? "")
+                .split(",").map(s => s.trim()).filter(Boolean);
+            const nameOf = entry => entry.split("=")[0].trim().slugify({ strict: true });
+            const known = new Set(current.map(nameOf));
+            const added = TEMPLATE_EXCEPTIONS_SNAPSHOT.filter(entry => !known.has(nameOf(entry)));
+            if (added.length) {
+                const merged = [...current, ...added].sort((a, b) => a.localeCompare(b)).join(", ");
+                await game.settings.set(MODULE_ID, "removeInstantaneousTemplatesKeep", merged);
+                log(`  Added ${added.length} spell(s) to the Template Exceptions list.`);
+            }
+        }
+        await game.settings.set(MODULE_ID, "migrationVersion", 4);
+        log("Migration 4 complete.");
     }
 }

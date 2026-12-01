@@ -18,6 +18,7 @@
  */
 import { DEFAULT_HIDDEN_STATUSES, isSystemCondition } from "./features/canvas-tokens/condition-hud.js";
 import { overrideSchemaChoices } from "./utils/personal-override.js";
+import { TEMPLATE_EXCEPTIONS_DEFAULT } from "./features/combat-automation/remove-instantaneous-templates.js";
 import { findLanguageKey, getLanguageGroups } from "./features/utilities/language-filter.js";
 import { DEFAULT_SUMMON_INITIATIVE_ITEMS, DEFAULT_SHARED_TURN_ITEMS } from "./features/combat-automation/summon-initiative.js";
 
@@ -1019,7 +1020,7 @@ export function getSettingsSchema() {
                             key: "enableRemoveInstantaneousTemplates",
                             introduced: "14.74.0",
                             docs: "remove-instantaneous-templates-on-turn-change",
-                            keywords: ["AoE", "area of effect", "measured template", "delete", "cleanup", "Fireball", "combat", "turn", "Ice Storm", "Plant Growth", "keep", "exception"],
+                            keywords: ["AoE", "area of effect", "measured template", "delete", "cleanup", "Fireball", "combat", "turn", "Ice Storm", "Plant Growth", "keep", "exception", "Faerie Fire", "Slow", "Hypnotic Pattern", "snapshot"],
                             name: "Remove Instantaneous Templates on Turn Change",
                             hint: "In combat, deletes the templates of spells and abilities with an instantaneous duration (e.g. Fireball, Burning Hands, breath weapons) when the turn changes, and when the combat ends. Templates of lasting spells and hand-drawn templates stay.",
                             type: "Boolean",
@@ -1033,14 +1034,15 @@ export function getSettingsSchema() {
                             list: true,
                             listChoices: [
                                 { value: "never", label: "Keep (remove by hand)" },
+                                { value: "turnChange", label: "Next turn change" },
                                 { value: "casterTurnStart", label: "Start of the caster's next turn" },
                                 { value: "casterTurnEnd", label: "End of the caster's next turn" },
                                 { value: "combatEnd", label: "When combat ends" }
                             ],
                             listChoiceDefault: "never",
-                            hint: "Instantaneous spells whose area lasts (e.g. Ice Storm's Difficult Terrain), by identifier or name. Pick when each template is removed instead of at the next turn change.",
+                            hint: "By identifier or name, pick when a spell's template is removed. Instantaneous spells whose area lasts (e.g. Ice Storm's Difficult Terrain) stay longer. Spells with a duration whose area only picks the targets when cast (e.g. Faerie Fire, Slow) are removed too; other spells with a duration keep their templates.",
                             type: "String",
-                            default: "eruption=casterTurnEnd, heroes-feast, ice-storm=casterTurnEnd, plant-growth, upheaval=casterTurnEnd",
+                            default: TEMPLATE_EXCEPTIONS_DEFAULT,
                             scope: "world",
                             parentKey: "enableRemoveInstantaneousTemplates"
                         },

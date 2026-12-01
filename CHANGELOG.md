@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.126.0] - 2026-12-01
+### Added
+- **Remove Instantaneous Templates on Turn Change**: Spells that last but whose area only picks the targets when cast, such as *Faerie Fire*, *Slow*, *Hypnotic Pattern* and *Fear*, can now have their templates removed too. Template Exceptions has a new **Next turn change** time for them, and the list includes 21 such spells from the Player's Handbook, Arcana Unleashed and World of Warcraft by default. Removing the template doesn't end Concentration or the spell's effects. Worlds that already saved the list get the new entries added once. Thanks to skittasaurus for the suggestion!
+
 ## [14.125.1] - 2026-11-30
 ### Changed
 - **Area Spell Automation**: A failed save against *Sleet Storm* no longer ends the creature's Concentration on its own. If the creature is concentrating, its save card shows an **End Concentration** button instead.
