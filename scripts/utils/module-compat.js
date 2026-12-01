@@ -5,11 +5,13 @@
  *              over, so the module can yield instead of doing the same job twice.
  *
  * @introduced v14.51.0
+ * @updated v14.130.0 (canUseWeaponMasteries: NPCs through Nik's NPC Weapon Masteries)
  */
 
 const MIDI_ID = "midi-qol";
 const AC5E_ID = "automated-conditions-5e";
 const WM5E_ID = "wm5e";
+const NPC_MASTERIES_ID = "niks-npc-weapon-masteries";
 
 /**
  * Whether Automated Conditions 5e is active. It computes advantage / disadvantage for d20 rolls
@@ -27,6 +29,19 @@ export function isAc5eActive() {
  */
 export function isWm5eActive() {
     return Boolean(game.modules.get(WM5E_ID)?.active);
+}
+
+/**
+ * Whether an actor can use weapon masteries: characters, and NPCs that Nik's NPC Weapon Masteries currently gives
+ * them to (its enable setting and Challenge Rating filter). Which mastery a weapon offers is still decided by
+ * dnd5e's `WeaponData#masteryOptions`, which that module extends for these NPCs.
+ * @param {Actor5e} actor
+ * @returns {boolean}
+ */
+export function canUseWeaponMasteries(actor) {
+    if (actor?.type === "character") return true;
+    const npcMasteries = game.modules.get(NPC_MASTERIES_ID);
+    return Boolean(npcMasteries?.active && npcMasteries.api?.hasMasteries?.(actor));
 }
 
 /**

@@ -580,10 +580,10 @@ Whispers a breakdown of damage resistance, vulnerability, and immunity per 2024 
 Adds **Apply Damage**, **Apply Healing** and **Apply Temp HP** to the right-click menu of healing roll chat cards. Takes effect after reloading.
 
 ### Weapon Mastery Automation
-Automatically handles weapon masteries when player characters deal damage with mastery weapons:
+Automatically handles weapon masteries when player characters (and NPCs given masteries by [Nik's NPC Weapon Masteries](https://github.com/nschoenwald/niks-npc-weapon-masteries)) deal damage with mastery weapons:
 * **Applied on Damage Roll**: Sap, Slow and Vex are applied when the weapon's damage is rolled against its targets (not on the attack roll), using the mastery chosen for that attack.
 * **Topple (Applied with the Damage)**: When the damage of a Topple attack is applied to a creature (from the damage card, the Player Damage Prompt or midi-qol), it makes a Constitution saving throw against DC 8 + the attack's ability modifier + the attacker's Proficiency Bonus. On a failure it has the Prone condition. By default the creature's owners get a prompt card with a save button, and the roll dialog opens right away for the creature's player (or for the GM if no owner is online), just like concentration saves. The card shows the outcome once the save is rolled, and stays clickable if the dialog is closed. The GM can switch to the prompt card only, or to rolling the save automatically. If a creature spends a Legendary Resistance on the failed save (the system's Resist button on the save card), Prone is removed again and the prompt card says so. Creatures that are already Prone aren't asked, and applying the same hit twice doesn't ask again.
-* **Player Character Only**: Triggers strictly on attacks made by player characters possessing the required mastery trait, leaving NPC mechanics unaffected.
+* **Who Uses It**: Player characters with the weapon's mastery. NPCs only with [Nik's NPC Weapon Masteries](https://github.com/nschoenwald/niks-npc-weapon-masteries), which gives NPCs their weapons' masteries (optionally only from a minimum Challenge Rating); the **Cleave** toggle and **Graze** damage prompts then work for those NPCs as well.
 * **Sapped (Weapon Mastery)**: Target creature gains Disadvantage on its next attack roll before the start of the attacker's next turn. Automatically expires once the sapped creature rolls an attack, or at the start of the attacker's next turn.
 * **Slowed (Weapon Mastery)**: Reduces target creature's Speed by 10 ft across all movement modes (via native movement bonus). Automatically expires at the start of the attacker's next turn.
 * **Duplicate Prevention**: Creatures cannot have duplicate Sap or Slow effects applied simultaneously; hitting a target multiple times with Slow weapons caps the reduction at 10 ft.
@@ -897,6 +897,7 @@ https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest/download/module
 
 ### 🎲 D&D 5e Specific
 * **[Nik's DnD5e Tweaks](https://github.com/nschoenwald/niks-dnd5e-tweaks)** – Consolidated collection of quality-of-life enhancements and combat automation tweaks for DnD5e.
+* **[Nik's NPC Weapon Masteries](https://github.com/nschoenwald/niks-npc-weapon-masteries)** – NPCs use the masteries of their weapons, optionally only from a minimum Challenge Rating.
 * **[Nik's Give & Take](https://github.com/nschoenwald/niks-give-and-take)** – Players hand items and money to other characters and the party, and take them from the party's stash.
 
 ### ⚔️ Combat & Token Tools

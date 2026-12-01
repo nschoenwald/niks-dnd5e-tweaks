@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.130.0] - 2026-12-01
+### Added
+- **Weapon Mastery Automation**, **Cleave**, **Graze**: Work for NPCs too when the new module [Nik's NPC Weapon Masteries](https://github.com/nschoenwald/niks-npc-weapon-masteries) gives them weapon masteries, for example only to NPCs of a minimum Challenge Rating. Without it, NPCs still don't use masteries.
+
 ## [14.129.0] - 2026-12-01
 ### Added
 - **Apply Attack Effects with Damage**: Applying the damage of an attack now also applies the attack's effect, such as the *Giant Centipede*'s Poisoned or the *Wolf*'s Prone, to the same creatures. The effect tray of these attacks starts collapsed. Turned off while midi-qol is active.

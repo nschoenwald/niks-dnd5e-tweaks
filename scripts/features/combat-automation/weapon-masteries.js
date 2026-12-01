@@ -1,7 +1,7 @@
 /**
  * Feature: Weapon Mastery Automation (Slow, Sap, Topple & Vex)
  * Description: Automates weapon masteries when the attacker rolls weapon damage with the required mastery.
- *              Strictly applies to player character actors (not NPCs).
+ *              Applies to player characters, and to NPCs that Nik's NPC Weapon Masteries gives masteries to.
  *              - Sap: Target creature gains Disadvantage on its next attack roll before the start of the attacker's next turn.
  *                     Expires after the creature makes an attack or at the start of the attacker's next turn.
  *              - Slow: Reduces target creature's Speed by 10 ft until the start of the attacker's next turn.
@@ -43,9 +43,10 @@
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.120.2 (attack lookup through the shared attack-lookup helper)
  * @updated v14.121.1 (Legendary Resistance against Topple waits for Prone instead of a fixed delay; Topple triggers forgotten when a combat ends)
+ * @updated v14.130.0 (NPCs with masteries from Nik's NPC Weapon Masteries)
  */
 import { MODULE_ID, getSetting, debug, log, isFeatureActive } from "../../context.js";
-import { isMidiActive, isMidiMessage, isWm5eActive, getMidiWorkflow } from "../../utils/module-compat.js";
+import { isMidiActive, isMidiMessage, isWm5eActive, getMidiWorkflow, canUseWeaponMasteries } from "../../utils/module-compat.js";
 import { singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
 import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
@@ -111,7 +112,7 @@ function normalizeIcon(path, fallback) {
 
 /**
  * Check whether an actor has mastery with a specific weapon and mastery property.
- * Strictly applies to player character actors (not NPCs).
+ * Player characters, and NPCs with masteries from Nik's NPC Weapon Masteries.
  *
  * @param {Actor5e} actor
  * @param {Item5e} weapon
@@ -121,8 +122,7 @@ function normalizeIcon(path, fallback) {
 function _actorHasMastery(actor, weapon, masteryName) {
     if (!actor || !weapon) return false;
 
-    // Strictly restricted to player characters (not NPCs)
-    if (actor.type !== "character") return false;
+    if (!canUseWeaponMasteries(actor)) return false;
 
     // 1. If weapon.system.masteryOptions is populated by DnD5e, check it
     // DnD5e validates base item mastery and includes applicable bonus masteries here.
@@ -496,9 +496,9 @@ async function _onCreateChatMessage(message, options, userId) {
             return;
         }
 
-        // Strictly restrict Weapon Mastery application to player character actors
-        if (!attackerActor || attackerActor.type !== "character") {
-            debug("Weapon Mastery | Attacker is not a character actor, skipping mastery application");
+        // Characters, and NPCs with masteries from Nik's NPC Weapon Masteries
+        if (!attackerActor || !canUseWeaponMasteries(attackerActor)) {
+            debug("Weapon Mastery | Attacker can't use weapon masteries, skipping mastery application");
             return;
         }
 
@@ -599,7 +599,7 @@ async function _onMidiDamageRollComplete(workflow) {
         if (activity?.type !== "attack") return;
 
         const attackerActor = workflow.actor ?? activity.actor;
-        if (!attackerActor || attackerActor.type !== "character") return;
+        if (!attackerActor || !canUseWeaponMasteries(attackerActor)) return;
 
         const weapon = workflow.item ?? activity.item;
         if (!weapon || weapon.type !== "weapon") return;
@@ -710,7 +710,7 @@ async function _onApplyDamage(targetActor, amount, options = {}) {
         if (!weapon || weapon.type !== "weapon") return;
 
         const attackerActor = activity.actor;
-        if (!attackerActor || attackerActor.type !== "character" || attackerActor === targetActor) return;
+        if (!attackerActor || !canUseWeaponMasteries(attackerActor) || attackerActor === targetActor) return;
 
         // A damage roll points to its usage card; a usage card or midi item card is the card itself
         const usageMessage = getUsageCard(message) ?? message;

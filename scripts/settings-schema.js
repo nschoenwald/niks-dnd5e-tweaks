@@ -1627,7 +1627,7 @@ export function getSettingsSchema() {
                             keywords: ["Slow", "Sap", "Topple", "Graze", "Cleave", "Vex", "Push", "Nick"],
                             unavailableWith: "wm5e",
                             name: "Weapon Mastery Automation",
-                            hint: "Automatically applies weapon masteries to targets when hit by player character attacks. Automates Slow (reducing speed by 10 ft), Sap (disadvantage on the creature's next attack roll), Topple (a Constitution save when the damage is applied, Prone on a failure) and Vex (Advantage on your next attack roll against the creature). Works with midi-qol. Disabled while Automated Masteries 5e is active.",
+                            hint: "Automatically applies weapon masteries to targets when hit by player character attacks (and by NPCs that Nik's NPC Weapon Masteries gives masteries to). Automates Slow (reducing speed by 10 ft), Sap (disadvantage on the creature's next attack roll), Topple (a Constitution save when the damage is applied, Prone on a failure) and Vex (Advantage on your next attack roll against the creature). Works with midi-qol. Disabled while Automated Masteries 5e is active.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

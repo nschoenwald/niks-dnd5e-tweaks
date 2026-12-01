@@ -36,6 +36,7 @@
  * @updated v14.121.0 (bonuses whose situational conditions fail are offered unticked with the reasons as tooltip,
  *   instead of being hidden: off-turn, already used this turn, no uses left, not raging / Reckless / transformed, no
  *   natural 20, Charger movement, target conditions; Divine Fury needs a weapon or Unarmed Strike)
+ * @updated v14.130.0 (Cleave for NPCs with masteries from Nik's NPC Weapon Masteries)
  */
 import { log, debug } from "../../../context.js";
 import { lastAttackRollsByActor, meleeHits, pruneStaleAttackRolls, recordAttackRoll, recordMeleeHit } from "./attack-cache.js";

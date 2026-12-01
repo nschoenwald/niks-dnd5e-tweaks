@@ -3,7 +3,7 @@
  * Part of the feature in `./index.js` (history and overview there).
  */
 import { MODULE_ID, isFeatureActive } from "../../../context.js";
-import { getMidiWorkflow } from "../../../utils/module-compat.js";
+import { getMidiWorkflow, canUseWeaponMasteries } from "../../../utils/module-compat.js";
 import { areTokensWithin } from "../../../utils/token-distance.js";
 import { resolveAttackForDamage } from "./attack-cache.js";
 import { getActorBonusType, setActorBonusType } from "./preferences.js";
@@ -794,15 +794,12 @@ export function isEligibleCleaveWeapon(item, actor = null) {
     if (!item || item.type !== "weapon") return false;
     if (!isModernRules()) return false;
 
-    // Weapon masteries are a character-only mechanic: never offer Cleave for NPCs or other non-character actors.
+    // Characters, and NPCs with masteries from Nik's NPC Weapon Masteries
     const owner = actor ?? item.actor;
-    if (!owner || owner.type === "npc") return false;
+    if (!owner || !canUseWeaponMasteries(owner)) return false;
 
-    // Cleave requires the weapon's mastery to actually be unlocked by the actor.
-    const masteryTrait = owner.system?.traits?.weaponProf?.mastery;
-    if (!masteryTrait?.value || typeof masteryTrait.value.has !== "function") return false;
-
-    // Item#masteryOptions is only populated when the actor has this weapon's mastery (or a bonus mastery)
+    // Item#masteryOptions is only populated when the actor has this weapon's mastery (or a bonus mastery);
+    // Nik's NPC Weapon Masteries fills it for its NPCs
     const options = item.system?.masteryOptions;
     return Array.isArray(options) && options.some(m => m.value === "cleave");
 }
