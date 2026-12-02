@@ -459,5 +459,10 @@
   "ND5T.RepeatSaves.Failed": "Fehlschlag: {spell} hält an",
   "ND5T.RepeatSaves.Resisted": "Legendäre Resistenz: {spell} endet",
   "ND5T.RepeatSaves.PromptDamage": "<strong>{spell}</strong>: {name} hat Schaden erlitten und wiederholt den Rettungswurf auf {ability}. Bei einem Erfolg endet der Effekt.",
-  "ND5T.RepeatSaves.PromptDamageAdvantage": "<strong>{spell}</strong>: {name} hat Schaden erlitten und wiederholt den Rettungswurf auf {ability} im Vorteil. Bei einem Erfolg endet der Effekt."
+  "ND5T.RepeatSaves.PromptDamageAdvantage": "<strong>{spell}</strong>: {name} hat Schaden erlitten und wiederholt den Rettungswurf auf {ability} im Vorteil. Bei einem Erfolg endet der Effekt.",
+  "ND5T.ConcentrationAreas.Removed": "{name} konzentriert sich nicht mehr auf {spell}: {count} Bereich(e) entfernt.",
+  "ND5T.ConcentrationAreas.Restore": "Wiederherstellen",
+  "ND5T.ConcentrationAreas.RestoreHint": "Stellt die Bereiche, die Konzentration und die damit beendeten Effekte wieder her.",
+  "ND5T.ConcentrationAreas.Restored": "Wiederhergestellt",
+  "ND5T.ConcentrationAreas.NoGM": "Zum Wiederherstellen muss eine Spielleitung online sein."
 }

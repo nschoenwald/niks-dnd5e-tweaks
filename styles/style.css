@@ -4373,14 +4373,16 @@ body.nft-readable-text-chat :is(.chat-log, .chat-popout, #chat-notifications, .c
 
 /* Colours are inherited from the chat card, so every theme combination works */
 .chat-message .nd5t-topple-result,
-.chat-message .nd5t-repeat-save-result {
+.chat-message .nd5t-repeat-save-result,
+.chat-message .nd5t-concentration-areas-restored {
     margin-top: 4px;
     text-align: center;
     font-style: italic;
 }
 
 .chat-message .nd5t-topple-result i,
-.chat-message .nd5t-repeat-save-result i {
+.chat-message .nd5t-repeat-save-result i,
+.chat-message .nd5t-concentration-areas-restored i {
     margin-right: 4px;
 }
 

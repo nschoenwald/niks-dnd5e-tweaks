@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.142.0] - 2026-12-02
+### Added
+- **Remove Areas When Concentration Ends**: When a creature stops concentrating on a spell, the spell's placed areas (*Fog Cloud*, *Darkness*, *Silence*, *Moonbeam*…) are removed from every scene too. A card whispered to the caster's owners and the GM has a **Restore** button that brings back the areas, the concentration and the effects that ended with it, in case concentration was ended by accident.
+
 ## [14.141.0] - 2026-12-02
 ### Added
 - **Repeat Saves at End of Turn**: At the end of a creature's turn, effects it repeats a save against, such as *Hold Person*, *Slow*, *Confusion* or *Blindness/Deafness*, and monster abilities worded the same way, get a save prompt with the right ability and DC. The roll dialog opens for the creature's player (or the GM), and a success or a Legendary Resistance ends the effect. A creature under *Tasha's Hideous Laughter* also repeats the save with Advantage each time it takes damage. Also covers magic items and creature abilities from the other official books worded the same way. The GM can switch to the prompt card only or to rolling automatically.

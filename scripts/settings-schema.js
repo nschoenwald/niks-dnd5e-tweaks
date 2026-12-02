@@ -2380,6 +2380,27 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             parentKey: "enableDamageEmanation"
+                        },
+                        {
+                            key: "enableConcentrationAreas",
+                            introduced: "14.142.0",
+                            docs: "remove-areas-when-concentration-ends",
+                            keywords: ["concentration", "area", "region", "template", "Fog Cloud", "Darkness", "Silence", "restore", "undo"],
+                            name: "Remove Areas When Concentration Ends",
+                            hint: "When a creature stops concentrating on a spell, the spell's placed areas (Fog Cloud, Darkness, Silence, Moonbeam…) are removed from every scene.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "concentrationAreasCard",
+                            introduced: "14.142.0",
+                            name: "Restore Card",
+                            hint: "Whisper a chat card to the caster's owners and the GM with a Restore button that brings back the areas, the concentration and the effects that ended with it, in case concentration was ended by accident.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableConcentrationAreas"
                         }
                     ]
                 },

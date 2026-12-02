@@ -87,6 +87,8 @@ async function _driftRegion(region, distanceFt, scene) {
  */
 export async function onDeleteActiveEffect(effect) {
     if (!game.user.isActiveGM || !getSetting("enableDamageEmanation")) return;
+    // Remove Areas When Concentration Ends removes every area of the spell (and offers a restore card)
+    if (getSetting("enableConcentrationAreas")) return;
     if (!effect.statuses?.has(CONFIG.specialStatusEffects.CONCENTRATING)) return;
     const actor = effect.parent;
     const itemId = effect.getFlag("dnd5e", "item")?.id;

@@ -34,6 +34,7 @@
  * @updated v14.125.1 (Sleet Storm: a failed save offers an End Concentration button instead of ending it)
  * @updated v14.127.0 (Saves at the start of a turn skip the prompt; a combatant group's turn start triggers all members
  *   inside together, and the group's consecutive turns count as one turn)
+ * @updated v14.142.0 (Concentration cleanup steps aside while Remove Areas When Concentration Ends is on)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";

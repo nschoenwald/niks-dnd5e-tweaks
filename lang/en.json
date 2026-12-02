@@ -473,5 +473,10 @@
   "ND5T.RepeatSaves.Failed": "Failed: {spell} continues",
   "ND5T.RepeatSaves.Resisted": "Legendary Resistance: {spell} ends",
   "ND5T.RepeatSaves.PromptDamage": "<strong>{spell}</strong>: {name} took damage and repeats the {ability} save. A success ends it.",
-  "ND5T.RepeatSaves.PromptDamageAdvantage": "<strong>{spell}</strong>: {name} took damage and repeats the {ability} save with Advantage. A success ends it."
+  "ND5T.RepeatSaves.PromptDamageAdvantage": "<strong>{spell}</strong>: {name} took damage and repeats the {ability} save with Advantage. A success ends it.",
+  "ND5T.ConcentrationAreas.Removed": "{name} stopped concentrating on {spell}: {count} area(s) removed.",
+  "ND5T.ConcentrationAreas.Restore": "Restore",
+  "ND5T.ConcentrationAreas.RestoreHint": "Brings back the areas, the concentration and the effects that ended with it.",
+  "ND5T.ConcentrationAreas.Restored": "Restored",
+  "ND5T.ConcentrationAreas.NoGM": "A GM must be online to restore the areas."
 }

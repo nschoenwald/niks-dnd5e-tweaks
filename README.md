@@ -120,6 +120,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Summon at Full HP](#summon-at-full-hp)** | Conditions & Effects | ✅ Enabled | No |
 | **[Auto-End Concentration](#auto-end-concentration--class-features)** | Conditions & Effects | ✅ Enabled | No |
 | **[Area Spell Automation](#area-spell-automation)** | Conditions & Effects | ✅ Prompt Caster | No |
+| **[Remove Areas When Concentration Ends](#remove-areas-when-concentration-ends)** | Conditions & Effects | ✅ Enabled | No |
 | **[Auto-End Class Features (Rage, etc.)](#auto-end-concentration--class-features)** | Conditions & Effects | ✅ Enabled | No |
 | **[Effects Only on Failed Saves](#effects-only-on-failed-saves)** | Conditions & Effects | ✅ Enabled | No |
 | **[Apply Attack Effects with Damage](#apply-attack-effects-with-damage)** | Conditions & Effects | ✅ Enabled | No |
@@ -803,11 +804,18 @@ Companions that keep one actor between summons (linked actors, such as the Playe
 * **Moving Moonbeam**: Move the *Moonbeam* area on the Regions layer when the caster takes the Magic action to move it. Creatures it moves onto make their save.
 * **Emanation Always Placed**: Casting a listed spell always offers to place its emanation, even if the spell's casting activity has template placement turned off (*Yolande's Regal Presence*).
 * **Upcasting**: Damage scales with the slot the spell was cast with, including Pact Magic slots.
-* **Concentration Cleanup**: The emanation or area is removed from the scene when the caster stops concentrating on the spell. Areas of spells without concentration (*Grease*, *Forbiddance*) stay until the GM removes them.
+* **Concentration Cleanup**: The emanation or area is removed from the scene when the caster stops concentrating on the spell. Areas of spells without concentration (*Grease*, *Forbiddance*) stay until the GM removes them. With [Remove Areas When Concentration Ends](#remove-areas-when-concentration-ends) on, that feature removes them instead, with its restore card.
 * **Not Automated**: Being pushed or pulled (*Gust of Wind*, *Yolande's Regal Presence*, *Control Water*), and breaking free (*Web*, *Evard's Black Tentacles*) are left to the table.
 * **Trigger Mode**: **Prompt Caster** (default) whispers a card to the caster's owners and the GM, listing the triggered creatures with checkboxes and **Roll Saves** / **Skip** buttons (**Roll Damage** for spells without a save). Only the first click counts, so the saves are never rolled twice. **Prompt GM Only** sends it to the GM only. **Automatic** rolls straight away. Saves at the start of a turn skip the prompt in every mode.
 * **Other Spells**: Add spell identifiers to the **Area Spells** list, or add the **Area Spell Trigger** behavior in an activity's **Behaviors** tab and pick its save or damage activity and its triggers.
 * *Sub-settings*: **Trigger Mode**, **Area Spells** (worlds that changed the list keep their own version: add new spells there by hand), **Only During Combat** (default on), **Exclude Allies** (creatures with the caster's token disposition are never affected by emanations centered on the caster or by spells that let the caster choose, default on; for spells that let the caster choose, this also applies to the effects and difficult terrain D&D 5e itself attaches to the area, such as the halved speed of *Spirit Guardians*), **Move Drifting Areas** (*Cloudkill*, *Doomtide* and *Incendiary Cloud*, default off), **Respect "Creature You Can See"** (*Conjure Woodland Beings* and *Yolande's Regal Presence* skip hidden and invisible creatures, default on), **Remember Damage Type** (*Spirit Guardians* keeps the Radiant or Necrotic choice from its first roll, on every scene, default on).
+
+### Remove Areas When Concentration Ends
+D&D 5e ends a spell's effects when its caster stops concentrating, but leaves the spell's placed areas on the scene. With this feature on, the areas of that spell (*Fog Cloud*, *Darkness*, *Silence*, *Moonbeam*, *Spirit Guardians*…) are removed from every scene as well.
+* **Restore Card**: A card whispered to the caster's owners and the GM names the spell and how many areas were removed. Its **Restore** button brings back the areas where they were, the concentration on the spell and the effects that ended with it (such as *Hold Person*'s Paralyzed on its targets), in case concentration was ended by accident. The caster's player can click it too. Restoring needs a GM online. A creature already concentrating on the same spell again keeps that concentration, and anything that's already back is skipped.
+* **Not Restored**: Summoned creatures, transformations and items that ended with the concentration. The card only appears when an area was removed.
+* Only areas placed from the spell itself are matched. Areas drawn by hand stay. Areas of spells without concentration (*Grease*) are never touched.
+* *Sub-setting*: **Restore Card** (default on).
 
 ### Effects Only on Failed Saves
 D&D 5e lets each effect of a Save activity be set to **Always Apply** (Activity sheet → Effect tab → the effect's settings). Without it, the effect is meant only for creatures that fail the save, but the effect tray's **Apply** button gives it to every target anyway. With this feature on, targets that succeeded on the save are skipped: *Faerie Fire* only outlines the creatures that failed their Dexterity save.
@@ -912,6 +920,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
 | **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |
 | **Effects Only on Failed Saves** | **Disabled** (midi-qol applies save effects only to creatures that failed). |
+| **Remove Areas When Concentration Ends** | **Compatible**. Areas that a midi-qol macro linked to the concentration are removed by D&D 5e itself; the card can still restore them. |
 | **Repeat Saves at End of Turn** | **Compatible**. Effects with a midi-qol *OverTime* change are left to midi-qol, which rolls those saves itself. |
 | **Apply Attack Effects with Damage** | **Disabled** (midi-qol applies an attack's effects to the creatures it hits). |
 | **Players Roll Their Own Saves** | **Disabled** (midi-qol's *Player Roll Saves* and *Roll NPC Saves* decide who rolls). |
