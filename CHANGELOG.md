@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.138.0] - 2026-12-02
+### Added
+- **Conditional Damage Bonuses**: *Disciple of Life* (Life Domain) adds 2 + the slot's level to healing spells cast with a spell slot, without enchanting each spell. With the 2024 feature, healing on later turns from the same casting is offered unticked.
+- **Life Domain Automation**: *Supreme Healing* makes the healing dice of spells cast with a spell slot roll their highest number. *Blessed Healer* heals the cleric by 2 + the slot's level right after a slot-cast healing spell on another creature.
+
 ## [14.137.0] - 2026-12-02
 ### Added
 - **Healer Feat Automation**: The 2024 *Healer* feat's Battle Medic is a single entry that heals with the target's largest remaining Hit Point Die. Applying the healing spends that Hit Point Die and a use of the Healer's Kit, and the card shows what was spent. A warning shows when there is no Healer's Kit with uses left. Healing spells cast by a creature with the feat also reroll 1s (*Healing Rerolls*).

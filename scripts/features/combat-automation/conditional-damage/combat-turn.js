@@ -230,3 +230,36 @@ export function getCombatTurnKey(combat, actor = null, token = null) {
     if (!combat?.active || !combat.started) return null;
     return `${combat.id}-r${combat.round ?? 0}-t${combat.turn ?? 0}`;
 }
+
+/** Combat turn key (or null outside combat) of recent spell usage cards, by message id. */
+const _castTurns = new Map();
+const MAX_CAST_TURNS = 200;
+
+/**
+ * Remember the combat turn a spell was cast on (`dnd5e.postUseActivity`), for bonuses limited to that turn
+ * (Disciple of Life). Kept in memory on the casting client only.
+ *
+ * @param {Activity} activity
+ * @param {object} usageConfig
+ * @param {object} results
+ */
+export function recordSpellCastTurn(activity, usageConfig, results) {
+    const messageId = results?.message?.id;
+    if (!messageId || (activity?.item?.type !== "spell")) return;
+    const actor = activity.actor;
+    const token = activity.getUsageToken?.() ?? null;
+    _castTurns.set(messageId, getCombatTurnKey(getActiveCombat(actor, token), actor, token));
+    if (_castTurns.size > MAX_CAST_TURNS) _castTurns.delete(_castTurns.keys().next().value);
+}
+
+/**
+ * The combat turn key a spell's usage card was created on: a key, null when cast outside combat, or undefined
+ * when unknown (cast on another client or before a reload).
+ *
+ * @param {string|null|undefined} messageId
+ * @returns {string|null|undefined}
+ */
+export function castTurnOf(messageId) {
+    return messageId ? _castTurns.get(messageId) : undefined;
+}
+

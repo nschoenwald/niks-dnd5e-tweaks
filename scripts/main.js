@@ -35,6 +35,7 @@ import { initAutoRollInitiative } from "./features/combat-automation/auto-roll-i
 import { initLegendaryActionPlaceholders } from "./features/combat-automation/legendary-action-placeholders.js";
 import { initAutoRollSaveDamage } from "./features/combat-automation/auto-roll-save-damage.js";
 import { initHealerFeat } from "./features/combat-automation/healer-feat.js";
+import { initLifeDomain } from "./features/combat-automation/life-domain.js";
 import { initAutoRollAttackDamage } from "./features/combat-automation/auto-roll-attack-damage.js";
 import { initPlayerDamagePrompt } from "./features/combat-automation/player-damage-prompt.js";
 import { initHealingContextMenu } from "./features/combat-automation/healing-context-menu.js";
@@ -172,6 +173,7 @@ Hooks.once("setup", () => {
     initHealingContextMenu();
     initAutoRollSaveDamage();
     initHealerFeat();
+    initLifeDomain();
     initAutoRollAttackDamage();
     initPlayerDamagePrompt();
     initAutoEndConcentration();

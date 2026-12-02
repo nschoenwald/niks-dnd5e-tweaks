@@ -448,5 +448,9 @@
   "ND5T.HealerFeat.SpentDie": "Battle Medic: {name} spent a {die} Hit Point Die.",
   "ND5T.HealerFeat.NoDieLeft": "Battle Medic: {name} had no Hit Point Die left to spend.",
   "ND5T.HealerFeat.KitLeft": "Healer's Kit: {uses} uses left.",
-  "ND5T.HealerFeat.NoKitSpent": "No Healer's Kit use was spent."
+  "ND5T.HealerFeat.NoKitSpent": "No Healer's Kit use was spent.",
+
+  "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Disciple of Life (+{formula})",
+  "ND5T.ConditionalDamage.Blocked.NotCastTurn": "The spell wasn't cast this turn.",
+  "ND5T.LifeDomain.BlessedHealer": "Blessed Healer: {name} regains {gained} Hit Points (2 + slot level = {amount}) after casting {spell}."
 }

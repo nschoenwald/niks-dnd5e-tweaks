@@ -138,7 +138,8 @@ export const BLOCKED_REASON_FALLBACKS = Object.freeze({
     NotCursed: "The target isn't cursed by your Death and Decay.",
     NotLarger: "The target isn't larger than you.",
     NotOutlined: "The target isn't outlined by your Faerie Fire.",
-    NotInRain: "The target isn't inside your Rain of Fire."
+    NotInRain: "The target isn't inside your Rain of Fire.",
+    NotCastTurn: "The spell wasn't cast this turn."
 });
 
 /**

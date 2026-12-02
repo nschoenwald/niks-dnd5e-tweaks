@@ -434,5 +434,9 @@
   "ND5T.HealerFeat.SpentDie": "Kampfsanitäter: {name} hat einen {die}-Trefferpunktwürfel verbraucht.",
   "ND5T.HealerFeat.NoDieLeft": "Kampfsanitäter: {name} hatte keinen Trefferpunktwürfel mehr.",
   "ND5T.HealerFeat.KitLeft": "Heilerausrüstung: noch {uses} Anwendungen.",
-  "ND5T.HealerFeat.NoKitSpent": "Es wurde keine Anwendung einer Heilerausrüstung verbraucht."
+  "ND5T.HealerFeat.NoKitSpent": "Es wurde keine Anwendung einer Heilerausrüstung verbraucht.",
+
+  "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Jünger des Lebens (+{formula})",
+  "ND5T.ConditionalDamage.Blocked.NotCastTurn": "Der Zauber wurde nicht in diesem Zug gewirkt.",
+  "ND5T.LifeDomain.BlessedHealer": "Gesegneter Heiler: {name} erhält {gained} Trefferpunkte zurück (2 + Grad des Zauberplatzes = {amount}), nachdem {spell} gewirkt wurde."
 }

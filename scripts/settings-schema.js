@@ -221,6 +221,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableLifeDomain",
+                            introduced: "14.138.0",
+                            pairedWith: "enableLifeDomain",
+                            name: "Life Domain Automation",
+                            hint: "Supreme Healing maximizes your healing spell dice, and Blessed Healer heals you after healing others (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableDeathSavePrompt",
                             introduced: "14.28.5",
                             pairedWith: "enableDeathSavePrompt",
@@ -1736,6 +1746,37 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             parentKey: "enableHealerFeat"
+                        },
+                        {
+                            key: "enableLifeDomain",
+                            introduced: "14.138.0",
+                            docs: "life-domain-automation",
+                            keywords: ["Cleric", "Life Domain", "Supreme Healing", "Blessed Healer", "healing", "maximize"],
+                            name: "Life Domain Automation",
+                            hint: "Automates the Life Domain Cleric's Supreme Healing and Blessed Healer. Disciple of Life is a Conditional Damage Bonus.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "lifeDomainSupremeHealing",
+                            introduced: "14.138.0",
+                            name: "Supreme Healing",
+                            hint: "Healing dice of spells cast with a spell slot by a creature with Supreme Healing roll their highest number.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableLifeDomain"
+                        },
+                        {
+                            key: "lifeDomainBlessedHealer",
+                            introduced: "14.138.0",
+                            name: "Blessed Healer",
+                            hint: "After casting a healing spell with a spell slot that targets another creature, the cleric regains 2 + the slot's level Hit Points, with a short chat card.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableLifeDomain"
                         },
                         {
                             key: "enableHealingContextMenu",

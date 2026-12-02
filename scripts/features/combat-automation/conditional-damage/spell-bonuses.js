@@ -3,7 +3,9 @@
  * Part of the feature in `./index.js` (history and overview there).
  */
 import { MODULE_ID } from "../../../context.js";
-import { hasUsedBonusThisTurn } from "./combat-turn.js";
+import { castTurnOf, hasUsedBonusThisTurn } from "./combat-turn.js";
+import { castWithSlot } from "../../../utils/spell-casting.js";
+import { isModernRules } from "./core-bonuses.js";
 import { activeFeatureEffects, classLevels, findFeature, getRollTypes, identifierOf, resolveTargetDocs, resource, safeUuid, sizeRank, usesText } from "./feature-helpers.js";
 
 /** Spells of the Cartographer Spells table (Forge of the Artificer). */
@@ -11,21 +13,6 @@ const CARTOGRAPHER_SPELLS = new Set([
     "faerie-fire", "guiding-bolt", "healing-word", "locate-object", "mind-spike", "call-lightning", "clairvoyance",
     "banishment", "locate-creature", "scrying", "teleportation-circle"
 ]);
-
-/**
- * Whether a spell is being cast with a spell slot: a leveled spell whose activity uses a slot and that isn't
- * innate, at will or a ritual.
- *
- * @param {Item5e} item
- * @param {Activity|null} activity
- * @returns {boolean}
- */
-function _castWithSlot(item, activity) {
-    if (!(Number(item?.system?.level) > 0)) return false;
-    const method = item.system?.method ?? item.system?.preparation?.mode ?? "spell";
-    if (["innate", "atwill", "ritual"].includes(method)) return false;
-    return activity?.consumption?.spellSlot !== false;
-}
 
 /**
  * Add the bonuses for spell damage (Empowered Evocation, Radiant Soul) and Celestial Revelation, which also works
@@ -70,6 +57,35 @@ export function addSpellBonuses(ctx, out) {
                 defaultActive: true
             });
         }
+    }
+
+    // Disciple of Life (Life Domain): a spell cast with a spell slot that restores Hit Points restores 2 + the slot's
+    // level more. 2024: only on the turn the spell is cast (later healing of the same casting is offered unticked).
+    // Skipped for spells enchanted with the official "Enchant Healing Spell" activity, which already adds it.
+    const disciple = (isSpell && isHealing && castWithSlot(item, activity))
+        ? findFeature(actor, ["disciple-of-life"], /^disciple of life$/i) : null;
+    const enchanted = disciple && Array.from(item.effects ?? []).some(e => (e.type === "enchantment")
+        && (/^disciple of life/i.test(e.name ?? "") || (e.origin && (e.origin === disciple.uuid))));
+    if (disciple && !enchanted) {
+        const level = Number(config?.rolls?.[0]?.data?.item?.level ?? item.system?.level) || 1;
+        const bonus = 2 + level;
+        const is2024 = disciple.system?.source?.rules ? (String(disciple.system.source.rules) === "2024") : isModernRules();
+        const castKey = castTurnOf(message?.data?.system?.origin ?? message?.system?.origin);
+        const laterTurn = is2024 && (castKey !== undefined) && (castKey !== turnKey);
+        out.push({
+            id: "discipleOfLife",
+            spellName: "Disciple of Life",
+            formula: `${bonus}[Disciple of Life]`,
+            formulaDisplay: String(bonus),
+            damageType: "healing",
+            flat: true,
+            oneOff: true,
+            flavor: "Disciple of Life",
+            labelKey: "ND5T.ConditionalDamage.DiscipleOfLife.Label",
+            defaultLabel: `Disciple of Life (+${bonus})`,
+            blocked: [laterTurn && "NotCastTurn"],
+            defaultActive: true
+        });
     }
 
     // Radiant Soul (Celestial Patron): + Charisma modifier to a radiant or fire spell, once on each of your turns
@@ -236,7 +252,7 @@ export function addSpellBonuses(ctx, out) {
 
     // Power from Beyond (College of Spirits, Empowered Channeling): +1d6 once per turn to a Bard spell cast with a
     // spell slot, damage or healing
-    if (isSpell && (spellClass === "bard") && _castWithSlot(item, activity)
+    if (isSpell && (spellClass === "bard") && castWithSlot(item, activity)
         && findFeature(actor, ["empowered-channeling"], /^empowered channeling$/i)) {
         out.push({
             id: "powerFromBeyond",

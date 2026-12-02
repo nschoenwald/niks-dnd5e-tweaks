@@ -100,6 +100,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Thrown Attack Mode](#thrown-attack-mode)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Healing Roll Context Menu](#healing-roll-context-menu)** | Rolls & Damage | ✅ Enabled | No |
 | **[Healer Feat Automation](#healer-feat-automation)** | Rolls & Damage | ✅ Enabled | Yes |
+| **[Life Domain Automation](#life-domain-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Auto-Rotate Prone / Unconscious / Dead Tokens](#auto-rotate-prone--unconscious--dead-tokens)** | Conditions & Effects | ✅ Enabled | No |
 | **[Prone Rules (Crawling, Standing Up & Attacks)](#prone-rules)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Condition Advantage & Disadvantage](#condition-advantage--disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
@@ -563,6 +564,7 @@ Offers seamless toggles in damage roll configuration dialogs for conditional dam
   * **Eldritch Smite** (`+(1 + slot level)d8` force, once per turn): one Pact Magic slot; only with the Pact Weapon.
 * **Spell Damage Bonuses**: These also appear on spells that call for a saving throw or simply deal damage (e.g. *Fireball*, *Magic Missile*), not only spell attacks.
   * **Empowered Evocation** (Evoker, `+` Intelligence modifier): Wizard spells of the Evocation school. On by default; your last choice is remembered.
+  * **Disciple of Life** (Life Domain, `+` 2 + the spell slot's level): healing rolls of spells cast with a spell slot (not cantrips, rituals or innate casting). With the 2024 feature only on the turn the spell was cast: later healing from the same casting (e.g. *Aura of Vitality*) is offered unticked. Spells enchanted with the feature's own *Enchant Healing Spell* activity don't get it a second time. On by default.
   * **Radiant Soul** (Celestial Patron, `+` Charisma modifier, once on each of your turns): spells that deal Radiant or Fire damage.
 * **Other Official Books** (Forge of the Artificer, Heroes of Faerûn, Ravenloft, Arcana Unleashed): these work the same way. Features without an identifier in their compendium (most Ravenloft ones, Arcane Overload) are found by name.
   * **Pull of Death** (Grave Domain, Circle of Mortality, `+1d4` necrotic, `1d6` from Cleric 11, once per turn, attacks and spells): starts on when the target is missing hit points.
@@ -612,6 +614,12 @@ Automates the 2024 *Healer* feat from the Player's Handbook.
 * **Healer's Kit**: A warning shows when the healer has no Healer's Kit with uses left. The healing can still be rolled and applied.
 * **Healing Rerolls for Spells**: Healing spells cast by a creature with the feat reroll 1s on their healing dice (sub-setting). Temporary Hit Points aren't affected.
 * Only the 2024 feat counts (by its source rules, or by the world's rules when the feat has none).
+
+### Life Domain Automation
+Automates the Life Domain Cleric's healing features (2014 and 2024). *Disciple of Life* is part of the [Conditional Damage Bonuses](#conditional-damage-bonuses).
+* **Supreme Healing**: Healing dice of spells cast with a spell slot roll their highest number (the dice show it). Temporary Hit Points and bonus dice from other features aren't changed. Cantrips, rituals and innate casting aren't affected.
+* **Blessed Healer**: After you cast a healing spell with a spell slot that targets at least one creature other than you, you regain 2 + the slot's level Hit Points right away, once per casting. A short chat card shows it. Target the creatures before casting (areas placed with *Auto-Target Tokens in Spell Templates* count).
+* Each can be turned off with its sub-setting.
 
 ### Healing Roll Context Menu
 Adds **Apply Damage**, **Apply Healing** and **Apply Temp HP** to the right-click menu of healing roll chat cards. Takes effect after reloading.
@@ -873,6 +881,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Auto-Open Damage for Saves** | **Disabled** (midi-qol handles save damage workflows). |
 | **Alert Initiative Swap** | **Compatible**. midi-qol's *Auto Reroll Initiative* each round doesn't offer a swap; rolls made through the tracker or sheet do. |
 | **Healer Feat Automation** | **Compatible**. Healing that midi-qol applies spends the Hit Point Die and the kit use, like healing applied from the card. |
+| **Life Domain Automation** | **Compatible**. Supreme Healing and Blessed Healer work in midi-qol workflows the same way. |
 | **Summon Initiative** | **Compatible**. With midi-qol's *Auto Reroll Initiative*, followers are put back on their summoner's initiative after each reroll. A companion's attacks in a shared turn don't count as opportunity attacks, but midi-qol's action-used marker isn't set for the companion. |
 | **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
 | **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |

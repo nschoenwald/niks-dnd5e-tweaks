@@ -37,10 +37,11 @@
  *   instead of being hidden: off-turn, already used this turn, no uses left, not raging / Reckless / transformed, no
  *   natural 20, Charger movement, target conditions; Divine Fury needs a weapon or Unarmed Strike)
  * @updated v14.130.0 (Cleave for NPCs with masteries from Nik's NPC Weapon Masteries)
+ * @updated v14.138.0 (Disciple of Life: + 2 + slot level to healing spells cast with a slot, 2024 only on the casting turn)
  */
 import { log, debug } from "../../../context.js";
 import { lastAttackRollsByActor, meleeHits, pruneStaleAttackRolls, recordAttackRoll, recordMeleeHit } from "./attack-cache.js";
-import { clearCombatTurnUsage } from "./combat-turn.js";
+import { clearCombatTurnUsage, recordSpellCastTurn } from "./combat-turn.js";
 import { patchDamageRollConfigurationDialog } from "./dialog.js";
 import { applyPerfectPoisoner, onEntropicEmbraceCast, onPreRollDamage } from "./roll-hooks.js";
 
@@ -120,6 +121,8 @@ export function initConditionalDamage() {
     // Mark cached attack rolls as having rolled damage when a damage roll is executed
     // Entropic Embrace: mark the caster for the spell's minute, so Touch of the Void can be offered
     Hooks.on("dnd5e.postUseActivity", onEntropicEmbraceCast);
+    // Disciple of Life: remember the turn each spell was cast on
+    Hooks.on("dnd5e.postUseActivity", recordSpellCastTurn);
 
     // Perfect Poisoner: maximize the poison dice of the final rolls (the type picked in the dialog counts)
     Hooks.on("dnd5e.postDamageRollConfiguration", applyPerfectPoisoner);
