@@ -438,5 +438,17 @@
 
   "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Jünger des Lebens (+{formula})",
   "ND5T.ConditionalDamage.Blocked.NotCastTurn": "Der Zauber wurde nicht in diesem Zug gewirkt.",
-  "ND5T.LifeDomain.BlessedHealer": "Gesegneter Heiler: {name} erhält {gained} Trefferpunkte zurück (2 + Grad des Zauberplatzes = {amount}), nachdem {spell} gewirkt wurde."
+  "ND5T.LifeDomain.BlessedHealer": "Gesegneter Heiler: {name} erhält {gained} Trefferpunkte zurück (2 + Grad des Zauberplatzes = {amount}), nachdem {spell} gewirkt wurde.",
+
+  "ND5T.ArcaneWard.Created": "Arkane Abwehr: {name} erschafft die Abwehr mit {hp} Trefferpunkten ({spell}).",
+  "ND5T.ArcaneWard.Recharged": "Arkane Abwehr: Die Abwehr von {name} erhält {gained} Trefferpunkte zurück ({hp}/{max}, {spell}).",
+  "ND5T.ArcaneWard.Absorbed": "Arkane Abwehr: Die Abwehr von {name} absorbiert {absorbed} Schaden (noch {left} Trefferpunkte).",
+  "ND5T.ArcaneWard.ProjectTitle": "Projizierte Abwehr",
+  "ND5T.ArcaneWard.ProjectIntro": "{target} hat {damage} Schaden erlitten. Deine Arkane Abwehr hat {ward} Trefferpunkte.",
+  "ND5T.ArcaneWard.ProjectButton": "{absorb} Schaden absorbieren (Reaktion)",
+  "ND5T.ArcaneWard.Projected": "Die Arkane Abwehr von {name} hat {absorbed} Schaden für {target} absorbiert.",
+  "ND5T.ArcaneWard.ProjectUnavailable": "Die Abwehr kann gerade nicht projiziert werden.",
+  "ND5T.ArcaneWard.ReactionUsed": "Reaktion bis zum Beginn deines nächsten Zuges bereits verbraucht.",
+  "ND5T.ArcaneWard.ProjectGone": "Die Kreatur oder der Magier ist nicht mehr da.",
+  "ND5T.ArcaneWard.NoGM": "Projizierte Abwehr braucht eine anwesende SL."
 }

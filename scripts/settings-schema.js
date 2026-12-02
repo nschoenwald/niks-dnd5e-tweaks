@@ -1779,6 +1779,27 @@ export function getSettingsSchema() {
                             parentKey: "enableLifeDomain"
                         },
                         {
+                            key: "enableArcaneWard",
+                            introduced: "14.139.0",
+                            docs: "arcane-ward-automation",
+                            keywords: ["Wizard", "Abjurer", "Abjuration", "Arcane Ward", "Projected Ward", "absorb"],
+                            name: "Arcane Ward Automation",
+                            hint: "The Abjurer's Arcane Ward is created and recharged by Abjuration spells cast with a spell slot and absorbs the wizard's damage (after resistances, before temporary Hit Points).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "arcaneWardProjectedPrompt",
+                            introduced: "14.139.0",
+                            name: "Projected Ward Prompt",
+                            hint: "When a creature within 30 feet of an Abjurer with Projected Ward takes damage, the wizard gets a whispered card to absorb it with the ward, using their Reaction until their next turn.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableArcaneWard"
+                        },
+                        {
                             key: "enableHealingContextMenu",
                             introduced: "14.7.0",
                             docs: "healing-roll-context-menu",
@@ -2172,6 +2193,16 @@ export function getSettingsSchema() {
                                 { value: "items", label: "Spells & Magic Items" },
                                 { value: "all", label: "Spells, Magic Items & Magical Features" }
                             ],
+                            scope: "world",
+                            parentKey: "enableMagicResistance"
+                        },
+                        {
+                            key: "magicResistanceSpellDamage",
+                            introduced: "14.139.0",
+                            name: "Spell Resistance Damage",
+                            hint: "Creatures with the Abjurer's Spell Resistance also resist the damage of spells, in the damage tray and when damage is applied. midi-qol has its own spell damage resistance.",
+                            type: "Boolean",
+                            default: true,
                             scope: "world",
                             parentKey: "enableMagicResistance"
                         },

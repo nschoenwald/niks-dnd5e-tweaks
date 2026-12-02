@@ -452,5 +452,17 @@
 
   "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Disciple of Life (+{formula})",
   "ND5T.ConditionalDamage.Blocked.NotCastTurn": "The spell wasn't cast this turn.",
-  "ND5T.LifeDomain.BlessedHealer": "Blessed Healer: {name} regains {gained} Hit Points (2 + slot level = {amount}) after casting {spell}."
+  "ND5T.LifeDomain.BlessedHealer": "Blessed Healer: {name} regains {gained} Hit Points (2 + slot level = {amount}) after casting {spell}.",
+
+  "ND5T.ArcaneWard.Created": "Arcane Ward: {name} creates the ward with {hp} Hit Points ({spell}).",
+  "ND5T.ArcaneWard.Recharged": "Arcane Ward: {name}'s ward regains {gained} Hit Points ({hp}/{max}, {spell}).",
+  "ND5T.ArcaneWard.Absorbed": "Arcane Ward: {name}'s ward absorbs {absorbed} damage ({left} Hit Points left).",
+  "ND5T.ArcaneWard.ProjectTitle": "Projected Ward",
+  "ND5T.ArcaneWard.ProjectIntro": "{target} took {damage} damage. Your Arcane Ward has {ward} Hit Points.",
+  "ND5T.ArcaneWard.ProjectButton": "Absorb {absorb} damage (Reaction)",
+  "ND5T.ArcaneWard.Projected": "{name}'s Arcane Ward absorbed {absorbed} damage for {target}.",
+  "ND5T.ArcaneWard.ProjectUnavailable": "The ward can't be projected now.",
+  "ND5T.ArcaneWard.ReactionUsed": "Reaction already used until the start of your next turn.",
+  "ND5T.ArcaneWard.ProjectGone": "The creature or the wizard is no longer there.",
+  "ND5T.ArcaneWard.NoGM": "Projected Ward needs a connected GM."
 }

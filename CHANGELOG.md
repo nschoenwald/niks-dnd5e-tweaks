@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.139.0] - 2026-12-02
+### Added
+- **Arcane Ward Automation**: The Abjurer's *Arcane Ward* is created by the first Abjuration spell cast with a spell slot after a Long Rest and regains 2 × the slot's level Hit Points from later ones. It absorbs the wizard's damage after resistances and before temporary Hit Points, with a short whispered note. *Projected Ward*: when a creature within 30 feet that the wizard can see takes damage, a whispered card offers to absorb it with the ward, using the wizard's Reaction until their next turn.
+- **Magic Resistance Automation**: Creatures with the Abjurer's *Spell Resistance* also resist the damage of spells, in the damage tray and when damage is applied. Can be turned off with the new **Spell Resistance Damage** sub-setting.
+
 ## [14.138.0] - 2026-12-02
 ### Added
 - **Conditional Damage Bonuses**: *Disciple of Life* (Life Domain) adds 2 + the slot's level to healing spells cast with a spell slot, without enchanting each spell. With the 2024 feature, healing on later turns from the same casting is offered unticked.

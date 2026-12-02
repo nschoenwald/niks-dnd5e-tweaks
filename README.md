@@ -101,6 +101,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Healing Roll Context Menu](#healing-roll-context-menu)** | Rolls & Damage | ✅ Enabled | No |
 | **[Healer Feat Automation](#healer-feat-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Life Domain Automation](#life-domain-automation)** | Rolls & Damage | ✅ Enabled | Yes |
+| **[Arcane Ward Automation](#arcane-ward-automation)** | Rolls & Damage | ✅ Enabled | No |
 | **[Auto-Rotate Prone / Unconscious / Dead Tokens](#auto-rotate-prone--unconscious--dead-tokens)** | Conditions & Effects | ✅ Enabled | No |
 | **[Prone Rules (Crawling, Standing Up & Attacks)](#prone-rules)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Condition Advantage & Disadvantage](#condition-advantage--disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
@@ -621,6 +622,13 @@ Automates the Life Domain Cleric's healing features (2014 and 2024). *Disciple o
 * **Blessed Healer**: After you cast a healing spell with a spell slot that targets at least one creature other than you, you regain 2 + the slot's level Hit Points right away, once per casting. A short chat card shows it. Target the creatures before casting (areas placed with *Auto-Target Tokens in Spell Templates* count).
 * Each can be turned off with its sub-setting.
 
+### Arcane Ward Automation
+Automates the School of Abjuration wizard's *Arcane Ward* and *Projected Ward* (2014 and 2024), using the ward Hit Points on the Arcane Ward feature (its uses).
+* **Creating and Recharging**: The first Abjuration spell you cast with a spell slot after a Long Rest creates the ward at its full Hit Points (2 × wizard level + Intelligence modifier). Later Abjuration spells cast with a spell slot restore 2 × the slot's level Hit Points, up to the maximum. Cantrips, rituals cast without a slot and innate casting don't count. A short chat card whispered to you and the GM shows it. The feature's own buttons (*Expend Spell Slot for Ward* and so on) keep working.
+* **Absorbing Damage**: When you take damage, the ward takes it first, up to its Hit Points, after resistances and vulnerabilities and before temporary Hit Points. The rest goes to your temporary Hit Points and Hit Points as usual. A whispered note shows how much the ward absorbed and what's left.
+* **Projected Ward**: When a creature you can see within 30 feet takes damage, and you have Projected Ward, ward Hit Points left and your Reaction, a card whispered to you offers to absorb the damage. Clicking it gives the creature back the damage the ward can take (Hit Points first, then temporary Hit Points) and takes it off the ward. In combat this uses your Reaction: no further cards until your next turn starts. With midi-qol, its Reaction marker counts too. Needs a connected GM. Can be turned off with the **Projected Ward Prompt** sub-setting.
+* *Spell Resistance* (level 14) is part of [Magic Resistance Automation](#magic-resistance-automation).
+
 ### Healing Roll Context Menu
 Adds **Apply Damage**, **Apply Healing** and **Apply Temp HP** to the right-click menu of healing roll chat cards. Takes effect after reloading.
 
@@ -700,6 +708,7 @@ Deals damage to a concentrating creature from an attacker with the Mage Slayer f
 ### Magic Resistance Automation
 Creatures with **Magic Resistance** automatically roll saving throws against spells and magical effects with Advantage. Works when the save is rolled from a spell's or feature's chat card (including inline save links in chat). The roll dialog opens with Advantage pre-selected, and Disadvantage still cancels it out as usual.
 * **Recognized Features**: Magic Resistance (monsters, Yuan-ti, Satyr), Spell Resistance (School of Abjuration, spells only), Gnome Cunning (2014, Intelligence, Wisdom and Charisma saves only) and an equipped, attuned Mantle of Spell Resistance (spells only). Homebrew features named "Magic Resistance" or "Spell Resistance" are recognized too.
+* **Spell Resistance Damage**: Creatures with the Abjurer's Spell Resistance also have resistance to the damage of spells, shown in the damage tray and applied with the damage (also from the Player Damage Prompt and the chat card's right-click menu). Damage types they already resist aren't halved again. Can be turned off with the **Spell Resistance Damage** sub-setting. With midi-qol, give the creature midi-qol's spell damage resistance instead.
 * **Homebrew Flag**: Give any actor Magic Resistance with an Active Effect or flag `flags.niks-dnd5e-tweaks.magicResistance` = `true` (spells and magical effects) or `spell` (spells only).
 * **Magical Monster Abilities**: Tick the **Magical** property on a monster feature (for example a Banshee's Wail) to make Magic Resistance apply against it. Breath weapons, claws and other mundane abilities are not affected.
 * **Not Affected**: Concentration saves, death saves, and saves rolled from the character sheet without a source. Use the Retroactive Advantage buttons for edge cases.
@@ -882,6 +891,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Alert Initiative Swap** | **Compatible**. midi-qol's *Auto Reroll Initiative* each round doesn't offer a swap; rolls made through the tracker or sheet do. |
 | **Healer Feat Automation** | **Compatible**. Healing that midi-qol applies spends the Hit Point Die and the kit use, like healing applied from the card. |
 | **Life Domain Automation** | **Compatible**. Supreme Healing and Blessed Healer work in midi-qol workflows the same way. |
+| **Arcane Ward Automation** | **Compatible**. The ward absorbs damage midi-qol applies, and Projected Ward is offered after it. midi-qol's damage card still shows the damage before the ward, and undoing damage there doesn't give the ward its Hit Points back. |
 | **Summon Initiative** | **Compatible**. With midi-qol's *Auto Reroll Initiative*, followers are put back on their summoner's initiative after each reroll. A companion's attacks in a shared turn don't count as opportunity attacks, but midi-qol's action-used marker isn't set for the companion. |
 | **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
 | **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |
@@ -907,7 +917,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Ranged Attacks in Close Combat** | **Works** with midi-qol workflows. Switched off while midi-qol's optional *Nearby Foe* rule is on, which applies the same rule. midi-qol's `flags.midi-qol.ignoreNearbyFoes` is honoured when set to true. |
 | **Long Range Disadvantage** | **Works** with midi-qol workflows while midi-qol's *Check Range* is set to *None*. With any other setting midi-qol checks the range itself, and this feature is switched off. **Thrown Attack Mode** keeps working either way. midi-qol's `sharpShooter` flags are honoured when set to true. |
 | **Indomitable Might Automation** | **Works** with midi-qol saves and checks: the raised total decides whether the save succeeds. |
-| **Magic Resistance Automation** | **Works** with midi-qol save requests, covering Spell Resistance, Gnome Cunning and the Mantle of Spell Resistance, which midi-qol doesn't recognise. |
+| **Magic Resistance Automation** | **Works** with midi-qol save requests, covering Spell Resistance, Gnome Cunning and the Mantle of Spell Resistance, which midi-qol doesn't recognise. **Spell Resistance Damage** steps aside: use midi-qol's spell damage resistance (damage resistance *Spell*) instead. |
 | **Circle of Power Automation** | **Works** with midi-qol: Advantage on save requests, and midi-qol's *Semi Super Saver* flag on the aura effect, so a successful save means no damage and a failed save still deals full damage. |
 | **Holy Aura Automation** | **Works** with midi-qol attacks and save requests. The Fiend/Undead save is started as a midi-qol workflow targeting the attacker. |
 | **Undead Fortitude Automation** | **Works** with midi-qol damage application, which has no Undead Fortitude handling of its own. Critical hits come from the midi-qol workflow. midi-qol's damage card may still show 0 HP for the creature while it is held at 1 HP. |

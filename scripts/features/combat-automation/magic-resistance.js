@@ -5,9 +5,11 @@
  *
  * @introduced v14.50.0
  * @updated v14.105.0 (Source helpers shared with Circle of Power; German name fallbacks removed)
+ * @updated v14.139.0 (Spell Resistance: resistance to the damage of spells)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
-import { getMidiSourceItem } from "../../utils/module-compat.js";
+import { getMidiSourceItem, isMidiActive } from "../../utils/module-compat.js";
+import { patchMethod } from "../../utils/patch-helper.js";
 
 /**
  * Magic Resistance
@@ -28,6 +30,15 @@ import { getMidiSourceItem } from "../../utils/module-compat.js";
  *  "Magic Resistance" and its own magicResistance flags, so this also covers Spell Resistance,
  *  Gnome Cunning and the Mantle of Spell Resistance there. Where both apply, advantage simply
  *  doesn't stack.
+ *
+ * Spell Resistance damage (the Abjurer's Spell Resistance, identifier `spell-resistance`, also "resistance to the
+ * damage of spells"): `dnd5e.calculateDamage` runs after resistances and vulnerabilities, for the damage tray preview
+ * and for applying. Its source is the roll or usage message in `options.origin` (damage tray, Player Damage Prompt) or
+ * `options.originatingMessage` (chat card context menu); the tray's preview options get it as `options.nd5tSource`
+ * from a `DamageApplicationElement#getMergedOptions` wrapper. A spell's damage (healing and temporary Hit Points
+ * excluded) is halved unless that type is already resisted or resistance is ignored; the tray shows it as resisted.
+ * midi-qol calculates damage without this source and has its own spell damage resistance (damage resistance
+ * "spell"), so this steps aside there.
  */
 
 /**
@@ -221,6 +232,91 @@ function _onPreRollSavingThrow(config, _dialog, message) {
     }
 }
 
+// ── Spell Resistance damage ───────────────────────────────────────────
+
+/**
+ * Whether an actor has the Abjurer's Spell Resistance (identifier, English name as fallback).
+ * @param {Actor5e} actor
+ * @returns {boolean}
+ */
+function _hasSpellResistance(actor) {
+    return actor?.items?.some(i => (i.type === "feat") && ((i.system?.identifier === "spell-resistance")
+        || /^spell resistance$/i.test((i.name ?? "").trim()))) ?? false;
+}
+
+/**
+ * Whether resistance to a damage type is ignored by the application options.
+ * @param {object} options
+ * @param {string} type
+ * @returns {boolean}
+ */
+function _resistanceIgnored(options, type) {
+    const ignore = options?.ignore;
+    if ((ignore === true) || (ignore?.resistance === true)) return true;
+    return Boolean(ignore?.resistance?.has?.(type) || ignore?.resistance?.has?.("ALL"));
+}
+
+/**
+ * Whether a damage description was already resisted (by type, by "all damage" or by a special resistance).
+ * @param {object} d
+ * @returns {boolean}
+ */
+function _alreadyResisted(d) {
+    const active = d.active ?? {};
+    if (active.type?.resistance || active.all?.resistance) return true;
+    return Object.values(active.special ?? {}).some(s => s?.resistance);
+}
+
+/**
+ * dnd5e.calculateDamage — halve the damage of spells for creatures with Spell Resistance.
+ * @param {Actor5e} actor
+ * @param {object} damages  Damage descriptions, with the summed `amount`.
+ * @param {object} options  Damage application options.
+ */
+function _onCalculateDamage(actor, damages, options) {
+    try {
+        if (!getSetting("enableMagicResistance") || !getSetting("magicResistanceSpellDamage") || isMidiActive()) return;
+        if (!_hasSpellResistance(actor)) return;
+        const message = options?.nd5tSource ?? options?.origin ?? options?.originatingMessage;
+        const item = message?.getAssociatedItem?.() ?? null;
+        if (item?.type !== "spell") return;
+
+        let reduced = 0;
+        for (const d of damages) {
+            if (!(d.type in CONFIG.DND5E.damageTypes) || !(d.value > 0)) continue;
+            if (_alreadyResisted(d) || _resistanceIgnored(options, d.type)) continue;
+            // dnd5e halves before doubling for vulnerability: trunc(raw / 2) * 2
+            const vulnerable = Boolean(d.active?.type?.vulnerability || d.active?.all?.vulnerability
+                || Object.values(d.active?.special ?? {}).some(s => s?.vulnerability));
+            const value = vulnerable ? Math.trunc(d.value / 4) * 2 : Math.trunc(d.value / 2);
+            reduced += d.value - value;
+            d.value = value;
+            d.active ??= {};
+            d.active.type ??= {};
+            d.active.type.resistance = true;
+            d.active.multiplier = (d.active.multiplier ?? 1) / 2;
+        }
+        if (!reduced) return;
+        damages.amount = Math.max(0, damages.amount - reduced);
+        debug(`Magic Resistance | Spell Resistance: ${actor.name} resists ${reduced} damage of ${item.name}`);
+    } catch (err) {
+        console.error(`${MODULE_ID} | Magic Resistance: Spell Resistance damage failed`, err);
+    }
+}
+
+/**
+ * Wrapper for DamageApplicationElement#getMergedOptions: the damage tray's preview gets its roll message, so Spell
+ * Resistance shows there too.
+ * @param {Function} wrapped
+ * @param {...any} args
+ * @returns {object}
+ */
+function _wrapGetMergedOptions(wrapped, ...args) {
+    const options = wrapped(...args);
+    if (options && this.chatMessage) options.nd5tSource ??= this.chatMessage;
+    return options;
+}
+
 // ── Init ──────────────────────────────────────────────────────────────
 
 /**
@@ -229,5 +325,8 @@ function _onPreRollSavingThrow(config, _dialog, message) {
  */
 export function initMagicResistance() {
     Hooks.on("dnd5e.preRollSavingThrow", _onPreRollSavingThrow);
+    Hooks.on("dnd5e.calculateDamage", _onCalculateDamage);
+    patchMethod("dnd5e.applications.components.DamageApplicationElement.prototype.getMergedOptions",
+        _wrapGetMergedOptions, "WRAPPER");
     debug("Magic Resistance | Initialized");
 }
