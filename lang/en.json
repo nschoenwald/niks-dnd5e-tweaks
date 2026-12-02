@@ -424,5 +424,8 @@
   "ND5T.AttackEffectsOnDamage.Skipped.crit": "Not applied: only on a Critical Hit",
   "ND5T.AttackEffectsOnDamage.Skipped.zeroHp": "Not applied: the target still has Hit Points",
   "ND5T.AttackEffectsOnDamage.Skipped.type": "Not applied: doesn't affect this creature type",
-  "ND5T.AttackEffectsOnDamage.Skipped.status": "Not applied: the target lacks the required condition"
+  "ND5T.AttackEffectsOnDamage.Skipped.status": "Not applied: the target lacks the required condition",
+
+  "ND5T.TemplateTargeting.SculptSpells": "Sculpt Spells: {names} not targeted.",
+  "ND5T.TemplateTargeting.SculptSpellsOverflow": "Sculpt Spells: {names} not targeted. {count} more allies in the area are still targeted."
 }

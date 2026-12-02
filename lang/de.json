@@ -410,5 +410,8 @@
   "ND5T.AttackEffectsOnDamage.Skipped.crit": "Nicht angewendet: nur bei kritischem Treffer",
   "ND5T.AttackEffectsOnDamage.Skipped.zeroHp": "Nicht angewendet: Ziel hat noch Trefferpunkte",
   "ND5T.AttackEffectsOnDamage.Skipped.type": "Nicht angewendet: wirkt nicht auf diesen Kreaturentyp",
-  "ND5T.AttackEffectsOnDamage.Skipped.status": "Nicht angewendet: Ziel hat den nötigen Zustand nicht"
+  "ND5T.AttackEffectsOnDamage.Skipped.status": "Nicht angewendet: Ziel hat den nötigen Zustand nicht",
+
+  "ND5T.TemplateTargeting.SculptSpells": "Zauber formen: {names} nicht anvisiert.",
+  "ND5T.TemplateTargeting.SculptSpellsOverflow": "Zauber formen: {names} nicht anvisiert. {count} weitere Verbündete im Bereich bleiben anvisiert."
 }

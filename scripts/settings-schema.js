@@ -900,6 +900,17 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "templateTargetingSculptSpells",
+                            introduced: "14.135.0",
+                            keywords: ["evoker", "evocation", "wizard", "sculpt spells", "allies"],
+                            name: "Sculpt Spells",
+                            hint: "When a wizard with Sculpt Spells casts an Evocation spell with a saving throw, up to 1 + the spell's level of their allies in the area are not targeted: player characters first, then those closest to the caster. A notification names them.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableTemplateTargeting"
+                        },
+                        {
                             key: "enableTemplateGridSnap",
                             introduced: "14.4.0",
                             docs: "snap-templates-to-grid-intersections",

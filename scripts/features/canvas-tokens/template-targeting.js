@@ -7,8 +7,9 @@
  * @updated v14.48.4 (Heal activities target allies only, "Choose Targets" damage activities target opponents only)
  * @updated v14.62.0 (Respect the activity's Affects type, skip dead, non-creature and GM-hidden tokens, Secret tokens always targeted, "Choose Targets" saves target opponents, GM selection no longer treated as caster, per-placement caching, no duplicate final targeting)
  * @updated v14.117.0 (Hook `niks-dnd5e-tweaks.templateTargetFilter` lets other modules adjust whom an area targets)
+ * @updated v14.135.0 (Sculpt Spells: an Evoker's evocation saves leave up to 1 + the spell's level allies untargeted)
  */
-import { MODULE_ID, debug, log, isFeatureActive } from "../../context.js";
+import { MODULE_ID, debug, log, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 
@@ -81,7 +82,7 @@ export function initTemplateTargeting() {
             if (r?.id) activePlacementBatchRegionIds.add(r.id);
         }
 
-        const targetIds = _getTargetsForRegions(created);
+        const targetIds = _getTargetsForRegions(created, { final: true });
         _setTargetsIfChanged(targetIds);
         for (const r of created) {
             if (r?.id) _finalizedRegionIds.add(r.id);
@@ -567,7 +568,7 @@ function _getSourceTokenDocument(activity) {
  * - Otherwise heal activities only target allies, and damage or save activities with "Choose Targets"
  *   only target opponents. Neutral casters have no opponents; secret casters get no side filtering at all.
  * @param {RegionDocument[]} regionDocs
- * @returns {{side: number|null, selfOnly: boolean, creaturesOnly: boolean, sourceToken: TokenDocument|null}}
+ * @returns {{side: number|null, selfOnly: boolean, creaturesOnly: boolean, sourceToken: TokenDocument|null, sculpt: {limit: number, side: number}|null}}
  */
 function _getTemplateTargetFilter(regionDocs) {
     const activity = _getPlacementActivity(regionDocs);
@@ -577,8 +578,9 @@ function _getTemplateTargetFilter(regionDocs) {
      * everyone in range (only the caster is targeted). Called once per placement and for the final regions.
      * @function niks-dnd5e-tweaks.templateTargetFilter
      * @param {Activity|null} activity  The activity placing the area, if known.
-     * @param {{side: number|null, selfOnly: boolean, creaturesOnly: boolean, sourceToken: TokenDocument|null}} filter
-     *   Modify in place: `selfOnly` targets only `sourceToken`, `side` limits to a token disposition.
+     * @param {{side: number|null, selfOnly: boolean, creaturesOnly: boolean, sourceToken: TokenDocument|null, sculpt: {limit: number, side: number}|null}} filter
+     *   Modify in place: `selfOnly` targets only `sourceToken`, `side` limits to a token disposition, `sculpt`
+     *   leaves up to `limit` tokens on the `side` disposition inside the area untargeted (Sculpt Spells).
      */
     Hooks.callAll(`${MODULE_ID}.templateTargetFilter`, activity, filter);
     return filter;
@@ -587,10 +589,10 @@ function _getTemplateTargetFilter(regionDocs) {
 /**
  * The target filter from the activity's Affects type, healing and "Choose Targets".
  * @param {Activity|null} activity
- * @returns {{side: number|null, selfOnly: boolean, creaturesOnly: boolean, sourceToken: TokenDocument|null}}
+ * @returns {{side: number|null, selfOnly: boolean, creaturesOnly: boolean, sourceToken: TokenDocument|null, sculpt: {limit: number, side: number}|null}}
  */
 function _computeTemplateTargetFilter(activity) {
-    const filter = { side: null, selfOnly: false, creaturesOnly: false, sourceToken: null };
+    const filter = { side: null, selfOnly: false, creaturesOnly: false, sourceToken: null, sculpt: null };
     if (!activity) return filter;
 
     const actor = activity.actor ?? activity.item?.actor;
@@ -618,7 +620,59 @@ function _computeTemplateTargetFilter(activity) {
         const isHarmful = !!activity.damage?.parts?.length || activity.type === "save";
         if (choosesTargets && isHarmful) filter.side = opponentSide;
     }
+    // Sculpt Spells only matters while the caster's allies can still be caught in the area
+    if ((filter.side === null) && (casterSide !== null)) filter.sculpt = _getSculptSpells(activity, actor, casterSide);
     return filter;
+}
+
+/**
+ * Sculpt Spells (School of Evocation wizard, 2014 and 2024): when the wizard casts an Evocation spell that affects
+ * other creatures they can see, they choose 1 + the spell's level of them. Those automatically succeed on their
+ * saves and take no damage where a successful save halves it, so they are left out of the area's targets.
+ * Only for spells with a saving throw, as the feature does nothing for the others.
+ * @param {Activity} activity
+ * @param {Actor5e} actor
+ * @param {number} casterSide  The caster's token disposition for allies.
+ * @returns {{limit: number, side: number}|null}
+ */
+function _getSculptSpells(activity, actor, casterSide) {
+    const item = activity.item;
+    if ((item?.type !== "spell") || (item.system?.school !== "evo")) return null;
+    if (!getSetting("templateTargetingSculptSpells")) return null;
+    const hasSave = (activity.type === "save") || item.system.activities?.some?.(a => a.type === "save");
+    if (!hasSave) return null;
+    const sculpt = actor.items?.find(i => (i.type === "feat")
+        && ((i.identifier ?? i.system?.identifier) === "sculpt-spells"
+            || /^sculpt spells$/i.test((i.name || "").trim())));
+    if (!sculpt) return null;
+    let level = Number(item.system.level) || 0;
+    try {
+        // The item is scaled to the slot it is cast with: the roll data has the slot's level
+        const rollLevel = Number(activity.getRollData?.()?.item?.level);
+        if (Number.isFinite(rollLevel)) level = rollLevel;
+    } catch (err) {}
+    return { limit: 1 + level, side: casterSide };
+}
+
+/**
+ * Pick the allies Sculpt Spells keeps out of the area: player characters first, then the ones closest to the caster.
+ * Secret tokens are never picked, as their side is hidden.
+ * @param {Token[]} tokens         Tokens inside the area that are about to be targeted.
+ * @param {{limit: number, side: number}} sculpt
+ * @param {TokenDocument|null} sourceToken
+ * @returns {{spared: Set<string>, overflow: number}}
+ */
+function _pickSculptedAllies(tokens, sculpt, sourceToken) {
+    // Only other creatures: the caster can't sculpt itself out of its own spell
+    const allies = tokens.filter(t => (t.document !== sourceToken)
+        && (t.document.disposition !== CONST.TOKEN_DISPOSITIONS.SECRET)
+        && (_getAllyDisposition(t.document) === sculpt.side));
+    const origin = sourceToken?.object?.center;
+    const distance = (t) => origin ? Math.hypot(t.center.x - origin.x, t.center.y - origin.y) : 0;
+    const isPC = (t) => (t.actor?.type === "character") || !!t.actor?.hasPlayerOwner;
+    allies.sort((a, b) => (Number(isPC(b)) - Number(isPC(a))) || (distance(a) - distance(b)));
+    const spared = new Set(allies.slice(0, sculpt.limit).map(t => t.id));
+    return { spared, overflow: Math.max(0, allies.length - sculpt.limit) };
 }
 
 /**
@@ -651,9 +705,11 @@ function _isTargetableToken(token, filter) {
  * For cone, ray/line, and emanation templates, always excludes the originating token.
  *
  * @param {RegionDocument|RegionDocument[]} regionDocs  One or more Region documents to test against.
+ * @param {object} [options]
+ * @param {boolean} [options.final=false]               The final placement: report allies spared by Sculpt Spells.
  * @returns {string[]}                                  Array of token IDs enclosed by the regions.
  */
-function _getTargetsForRegions(regionDocs) {
+function _getTargetsForRegions(regionDocs, { final = false } = {}) {
     if (!canvas?.tokens?.placeables) return [];
     const docs = Array.isArray(regionDocs) ? regionDocs : [regionDocs];
     if (!docs.length) return [];
@@ -676,7 +732,7 @@ function _getTargetsForRegions(regionDocs) {
     const originIds = shouldExcludeOrigin ? _getOriginatingTokenIds(docs) : null;
     const casterHidden = !!filter.sourceToken?.hidden;
 
-    const targetIds = [];
+    const inside = [];
     for (const token of canvas.tokens.placeables) {
         if (!token?.document) continue;
 
@@ -697,11 +753,11 @@ function _getTargetsForRegions(regionDocs) {
         // Ally / enemy filtering from the activity's Affects type, healing and "Choose Targets"
         if ((filter.side !== null) && !_isOnSide(token.document, filter.side)) continue;
 
-        let inside = false;
+        let isInside = false;
         for (const doc of docs) {
             try {
                 if (token.document.testInsideRegion(doc)) {
-                    inside = true;
+                    isInside = true;
                     break;
                 }
             } catch (err) {
@@ -709,10 +765,19 @@ function _getTargetsForRegions(regionDocs) {
             }
         }
 
-        if (inside) targetIds.push(token.id);
+        if (isInside) inside.push(token);
     }
 
-    return targetIds;
+    if (!filter.sculpt || filter.selfOnly) return inside.map(t => t.id);
+
+    // Sculpt Spells: the chosen allies automatically succeed and take no damage, so they aren't targeted
+    const { spared, overflow } = _pickSculptedAllies(inside, filter.sculpt, filter.sourceToken);
+    if (final && spared.size) {
+        const names = inside.filter(t => spared.has(t.id)).map(t => t.name).join(", ");
+        const key = overflow ? "ND5T.TemplateTargeting.SculptSpellsOverflow" : "ND5T.TemplateTargeting.SculptSpells";
+        ui.notifications.info(game.i18n.format(key, { names, count: overflow }));
+    }
+    return inside.filter(t => !spared.has(t.id)).map(t => t.id);
 }
 
 /**
@@ -755,7 +820,7 @@ function _applyTargetsFromRegion(regionDoc) {
         if (!regionsToEvaluate.length) regionsToEvaluate = [regionDoc];
     }
 
-    const targetIds = _getTargetsForRegions(regionsToEvaluate);
+    const targetIds = _getTargetsForRegions(regionsToEvaluate, { final: true });
     debug(`Template Targeting | Final placement: targeting ${targetIds.length} token(s) in region(s)`);
 
     _setTargetsIfChanged(targetIds);
