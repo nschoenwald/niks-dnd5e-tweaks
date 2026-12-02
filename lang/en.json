@@ -478,5 +478,10 @@
   "ND5T.ConcentrationAreas.Restore": "Restore",
   "ND5T.ConcentrationAreas.RestoreHint": "Brings back the areas, the concentration and the effects that ended with it.",
   "ND5T.ConcentrationAreas.Restored": "Restored",
-  "ND5T.ConcentrationAreas.NoGM": "A GM must be online to restore the areas."
+  "ND5T.ConcentrationAreas.NoGM": "A GM must be online to restore the areas.",
+  "ND5T.ConditionalDamage.CunningStrike.Label": "Cunning Strike",
+  "ND5T.ConditionalDamage.CunningStrike.LabelSecond": "Second Cunning Strike",
+  "ND5T.ConditionalDamage.CunningStrike.None": "None",
+  "ND5T.ConditionalDamage.CunningStrike.Save": "{ability} save",
+  "ND5T.ConditionalDamage.CunningStrike.NoKit": "no Poisoner's Kit"
 }

@@ -38,12 +38,14 @@
  *   natural 20, Charger movement, target conditions; Divine Fury needs a weapon or Unarmed Strike)
  * @updated v14.130.0 (Cleave for NPCs with masteries from Nik's NPC Weapon Masteries)
  * @updated v14.138.0 (Disciple of Life: + 2 + slot level to healing spells cast with a slot, 2024 only on the casting turn)
+ * @updated v14.143.0 (Cunning Strike: one or two dropdowns under Sneak Attack take the option's dice off and post its card)
  */
 import { log, debug } from "../../../context.js";
 import { lastAttackRollsByActor, meleeHits, pruneStaleAttackRolls, recordAttackRoll, recordMeleeHit } from "./attack-cache.js";
 import { clearCombatTurnUsage, recordSpellCastTurn } from "./combat-turn.js";
 import { patchDamageRollConfigurationDialog } from "./dialog.js";
 import { applyPerfectPoisoner, onEntropicEmbraceCast, onPreRollDamage } from "./roll-hooks.js";
+import { onRollDamageCunningStrike } from "./cunning-strike.js";
 
 // Used by other features
 export { isModernRules, getBrutalStrikeFormula } from "./core-bonuses.js";
@@ -62,6 +64,7 @@ export { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedT
  *  - collect.js          which bonuses apply to a roll (Hex, Hunter's Mark and the rest), their roll configs
  *  - roll-hooks.js       the damage roll hooks, Perfect Poisoner, Entropic Embrace
  *  - dialog.js           toggles, dropdowns and tooltips in the damage roll dialog
+ *  - cunning-strike.js   Cunning Strike options under Sneak Attack, their dice cost and cards
  */
 
 let _isInitialized = false;
@@ -142,6 +145,11 @@ export function initConditionalDamage() {
         const actorKey = actor.uuid || actor.id;
         const cached = lastAttackRollsByActor.get(actorKey);
         if (cached) cached.damageRolled = true;
+    });
+
+    // Cunning Strike: post the picked options' cards after the Sneak Attack damage
+    Hooks.on("dnd5e.rollDamage", rolls => {
+        onRollDamageCunningStrike(rolls).catch(err => debug("Conditional Damage | Cunning Strike failed", err));
     });
 
     // Clean up combat turn usage tracking and combat attack cache when a combat encounter is removed

@@ -4286,6 +4286,32 @@ body.crlngn-ui.nft-crlngn-theme-active.nd5t-chat-card-styling .chat-popout .mess
 .roll-configuration .formulas > li {
     transition: opacity 0.2s ease, filter 0.2s ease;
 }
+
+/* Cunning Strike dropdowns under the Sneak Attack toggle: indented, the dropdown takes the remaining width.
+   Colours come from dnd5e's own form styles, so every theme combination works. */
+.roll-configuration .form-group.nd5t-cunning-strike {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline-start: 1em;
+}
+
+.roll-configuration .form-group.nd5t-cunning-strike > label {
+    flex: 0 0 auto;
+}
+
+.roll-configuration .form-group.nd5t-cunning-strike > .form-fields {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.roll-configuration .form-group.nd5t-cunning-strike select {
+    width: 100%;
+}
+
+.roll-configuration .form-group.nd5t-cunning-strike.nd5t-inactive-roll {
+    opacity: 0.45;
+}
 /* ==========================================================================
    Readable Text Size
    Enlarges description body text and loosens its line spacing. Nik's Foundry Tweaks sets the body classes

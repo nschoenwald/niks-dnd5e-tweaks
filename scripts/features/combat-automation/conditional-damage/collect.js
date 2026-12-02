@@ -10,6 +10,7 @@ import { GENIES_WRATH_DAMAGE_TYPES, actorHasBoonOfIrresistibleOffense, actorHasB
 import { addFeatureAttackBonuses } from "./feature-bonuses.js";
 import { BLOCKED_REASON_FALLBACKS, findFeature, isAttackActivity } from "./feature-helpers.js";
 import { addSpellBonuses } from "./spell-bonuses.js";
+import { getCunningStrike } from "./cunning-strike.js";
 
 /**
  * Registry of static conditional damage bonus definitions.
@@ -190,10 +191,21 @@ export function getActiveConditionalBonuses(actor, { item = null, activity = nul
         // Rogue level
         let formula = `${rogueData.formula}[Sneak Attack]`;
         let formulaDisplay = rogueData.formula;
+        let extra = "";
         if (inCombat && (combat.round === 1) && (rogueData.levels > 0)
             && findFeature(actor, ["assassinate"], /^assassinate$/i)) {
-            formula += ` + ${rogueData.levels}[Assassinate]`;
+            extra = ` + ${rogueData.levels}[Assassinate]`;
+            formula += extra;
             formulaDisplay += ` + ${rogueData.levels}`;
+        }
+
+        // Cunning Strike (2024): dropdowns below the toggle, starting at none
+        let cunningStrike = null;
+        try {
+            cunningStrike = getCunningStrike(actor, rogueData.formula);
+            if (cunningStrike) cunningStrike.extra = extra;
+        } catch (err) {
+            debug("Conditional Damage | Cunning Strike options could not be read:", err);
         }
 
         activeBonuses.push({
@@ -207,6 +219,7 @@ export function getActiveConditionalBonuses(actor, { item = null, activity = nul
             defaultLabel: `Sneak Attack (+${formulaDisplay})`,
             turnKey,
             eligibility,
+            cunningStrike,
             defaultActive: eligibility.state === "unknown" ? !usedThisTurn : (eligibility.state === "eligible" && !usedThisTurn)
         });
     }

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.143.0] - 2026-12-02
+### Added
+- **Conditional Damage Bonuses**: *Cunning Strike* for 2024 Rogues. A dropdown under the Sneak Attack toggle in the damage roll dialog lists the character's Cunning Strike options with their cost and save, starting at *None*. A picked option takes its dice off Sneak Attack, and after the roll its card is posted with the save button (or a reminder for options without a save). *Improved Cunning Strike* adds a second dropdown. Covers *Devious Strikes*, *Supreme Sneak*, *Envenom Weapons* and the options from Heroes of Faerûn and World of Warcraft.
+
 ## [14.142.0] - 2026-12-02
 ### Added
 - **Remove Areas When Concentration Ends**: When a creature stops concentrating on a spell, the spell's placed areas (*Fog Cloud*, *Darkness*, *Silence*, *Moonbeam*…) are removed from every scene too. A card whispered to the caster's owners and the GM has a **Restore** button that brings back the areas, the concentration and the effects that ended with it, in case concentration was ended by accident.

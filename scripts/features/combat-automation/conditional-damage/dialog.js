@@ -10,6 +10,7 @@ import { applySavageAttackerToParts, removeAbilityModifierFromParts } from "./co
 import { consumeBonusResource, matchesWeaponType, usesText } from "./feature-helpers.js";
 import { setActorBonusType, setActorConditionalPreference } from "./preferences.js";
 import { ensureAllConditionalRollsInConfig } from "./roll-hooks.js";
+import { applyCunningStrikeToRoll, cunningStrikeFields, readCunningStrikePicks } from "./cunning-strike.js";
 
 /**
  * Safely extract the boolean state of a conditional bonus toggle from the DOM form and FormDataExtended.
@@ -170,6 +171,19 @@ function _applyBonusTooltips(app) {
     }
 }
 
+/**
+ * Cunning Strike: read the dropdowns under Sneak Attack and take the picked options' dice off its roll.
+ *
+ * @param {DamageRollConfigurationDialog} app
+ */
+function _syncCunningStrike(app) {
+    const bonus = app?.config?._nd5tConditionalBonuses?.find(b => b.id === "sneakAttack");
+    if (!bonus?.cunningStrike || !app.form) return;
+    const roll = (app.config.rolls ?? []).find(r => r.options?._nd5tConditionalId === "sneakAttack");
+    const active = Boolean(roll) && !roll.options?._nd5tInactive;
+    applyCunningStrikeToRoll(bonus, roll, readCunningStrikePicks(app.form, bonus, active));
+}
+
 let _isDialogPatched = false;
 
 /**
@@ -302,7 +316,7 @@ export function patchDamageRollConfigurationDialog() {
 
             context.fields ??= [];
 
-            const bonusFields = bonuses.map(bonus => {
+            const bonusFields = bonuses.flatMap(bonus => {
                 let label = bonus.defaultLabel;
                 if (bonus.labelKey && game.i18n?.has(bonus.labelKey)) {
                     label = game.i18n.format(bonus.labelKey, { formula: bonus.formulaDisplay ?? "", uses: usesText(bonus) });
@@ -327,7 +341,7 @@ export function patchDamageRollConfigurationDialog() {
                         r => r.options?._nd5tConditionalId === bonus.id && !r.options?._nd5tInactive
                     );
 
-                return {
+                return [{
                     field: new foundry.data.fields.BooleanField({
                         label,
                         required: false,
@@ -338,7 +352,7 @@ export function patchDamageRollConfigurationDialog() {
                     options: {
                         classes: "checkbox nd5t-conditional-group"
                     }
-                };
+                }, ...cunningStrikeFields(bonus)];
             });
 
             // Prepend bonus fields while maintaining their stable definition order
@@ -359,6 +373,7 @@ export function patchDamageRollConfigurationDialog() {
             if (this.constructor.rollType && this.constructor.rollType !== CONFIG.Dice.DamageRoll) return;
 
             _updateFormulaRowStates(this);
+            _syncCunningStrike(this);
             _applySneakAttackTooltip(this);
             _applyGeniesWrathTooltip(this);
             _applyBonusTooltips(this);
@@ -461,6 +476,7 @@ export function patchDamageRollConfigurationDialog() {
                         }
                     }
 
+                    _syncCunningStrike(this);
                     _updateFormulaRowStates(this);
                 }
             }
@@ -596,6 +612,8 @@ export function patchDamageRollConfigurationDialog() {
                             }
                         }
                     }
+
+                    _syncCunningStrike(this);
 
                     // Mark cached attack roll as rolled
                     const primaryActor = this.config.rolls?.[0]?.data?.actor

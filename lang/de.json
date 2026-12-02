@@ -464,5 +464,10 @@
   "ND5T.ConcentrationAreas.Restore": "Wiederherstellen",
   "ND5T.ConcentrationAreas.RestoreHint": "Stellt die Bereiche, die Konzentration und die damit beendeten Effekte wieder her.",
   "ND5T.ConcentrationAreas.Restored": "Wiederhergestellt",
-  "ND5T.ConcentrationAreas.NoGM": "Zum Wiederherstellen muss eine Spielleitung online sein."
+  "ND5T.ConcentrationAreas.NoGM": "Zum Wiederherstellen muss eine Spielleitung online sein.",
+  "ND5T.ConditionalDamage.CunningStrike.Label": "Raffinierter Schlag",
+  "ND5T.ConditionalDamage.CunningStrike.LabelSecond": "Zweiter Raffinierter Schlag",
+  "ND5T.ConditionalDamage.CunningStrike.None": "Keiner",
+  "ND5T.ConditionalDamage.CunningStrike.Save": "RW {ability}",
+  "ND5T.ConditionalDamage.CunningStrike.NoKit": "kein Giftmischerwerkzeug"
 }
