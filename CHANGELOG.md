@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.143.1] - 2026-12-02
+### Fixed
+- **Healer Feat Automation**: Turning off **Healing Rerolls for Spells** now really stops healing spells from rerolling 1s. Characters with the 2014 *Healer* feat, which has no such reroll, no longer get it.
+- **Conditional Damage Bonuses**: Characters with the 2014 *Tavern Brawler* feat no longer reroll 1s on their Unarmed Strike damage; that reroll is only part of the 2024 feat. Their Unarmed Strike still deals `1d4`.
+
 ## [14.143.0] - 2026-12-02
 ### Added
 - **Conditional Damage Bonuses**: *Cunning Strike* for 2024 Rogues. A dropdown under the Sneak Attack toggle in the damage roll dialog lists the character's Cunning Strike options with their cost and save, starting at *None*. A picked option takes its dice off Sneak Attack, and after the roll its card is posted with the save button (or a reminder for options without a save). *Improved Cunning Strike* adds a second dropdown. Covers *Devious Strikes*, *Supreme Sneak*, *Envenom Weapons* and the options from Heroes of Faerûn and World of Warcraft.

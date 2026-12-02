@@ -3,12 +3,13 @@
  * Description: Feats and spells that change how damage or healing dice roll, applied automatically like Great Weapon
  *              Fighting (part of Conditional Damage Bonuses, no toggle):
  *              - Tavern Brawler (PHB 2024): Unarmed Strikes deal 1d4 instead of 1 and reroll 1s.
- *              - Healer (PHB 2024): healing dice of spells reroll 1s.
  *              - Fists of Fury, Clean Hits (World of Warcraft): Unarmed Strike and Light weapon damage dice treat 1s as 2s.
  *              - Metamorphosis, Devourer (World of Warcraft): force damage dice treat 1s and 2s as 3s.
  *              - Unholy Rune (World of Warcraft): its extra necrotic damage only on the first hit each turn.
  *
  * @introduced v14.104.0
+ * @updated v14.143.1 (Healer's reroll on healing spells removed: Healer Feat Automation does it, behind its own
+ *   sub-setting and only for the 2024 feat; Tavern Brawler's reroll only for the 2024 feat, the 2014 feat keeps the d4)
  */
 import { MODULE_ID, isFeatureActive, log, debug } from "../../context.js";
 import { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedThisTurn } from "./conditional-damage/index.js";
@@ -16,14 +17,15 @@ import { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedT
 /**
  * Automatic Damage Rules
  * ---------------------------------------------------------------------------
- * The official items handle these only for their own activities: Tavern Brawler's "Enhanced Unarmed Strike"
- * (`1d4r1 + @abilities.str.mod`) and Healer's "Heal d6…d12" (`1d6r1 + @prof`). The character's regular Unarmed
- * Strike (also a Monk's Martial Arts die) and healing spells don't get them, so they're applied here:
+ * The official item handles this only for its own activity: Tavern Brawler's "Enhanced Unarmed Strike"
+ * (`1d4r1 + @abilities.str.mod`). The character's regular Unarmed Strike (also a Monk's Martial Arts die) doesn't get
+ * it, so it's applied here. (Healer's reroll on healing spells is in `healer-feat.js`.)
  *
  *  - dnd5e.preRollDamage (before the dialog builds the rolls; registered before Conditional Damage so Savage Attacker
  *    copies the changed dice, like Great Weapon Fighting):
  *    - Tavern Brawler: an Unarmed Strike whose base damage has no dice (PHB item: bonus "1 + @mod") gets "1d4"
- *      instead of the flat 1 (Enhanced Unarmed Strike), and its dice get "r1" (Damage Rerolls: reroll a 1 once).
+ *      instead of the flat 1 (2024 Enhanced Unarmed Strike, 2014 "uses a d4"), and with the 2024 feat (its
+ *      `source.rules`, else the world's rules version) its dice get "r1" (Damage Rerolls: reroll a 1 once).
  *      The feat is found by identifier `tavern-brawler`; dnd5e also sets `flags.dnd5e.tavernBrawlerFeat`.
  *    - Unholy Rune: the rune's enchantment adds its bonus (a `dnd5e.bonus` rule on "damage", value
  *      "max(1, @abilities.cha.mod)[necrotic]", Heavy weapons only) to every hit through dnd5e's `@ruleBonus`. The rule
@@ -34,7 +36,6 @@ import { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedT
  *    rolls, then `resetFormula()`.
  *    - Clean Hits (`fists-of-fury`): attack damage with an Unarmed Strike or a Light weapon, every die "min2".
  *    - Devourer (Metamorphosis, effect "Devourer" from the spell): rolls of type force, every die "min3".
- *    - Healer (`healer`): healing rolls (type "healing") of spells, every die "r1".
  * Built-roll dice that already have the same kind of modifier are left alone; a reroll and a minimum combine.
  */
 
@@ -49,8 +50,34 @@ const DICE_PATTERN = /\b(\d+d\d+)((?:[a-z]+[<>=]*\d*)*)/gi;
  * @returns {boolean}
  */
 function _hasFeat(actor, identifier, namePattern) {
-    return Boolean(actor?.items?.some(item => (item.type === "feat")
-        && ((item.system?.identifier === identifier) || namePattern.test(item.name?.trim() ?? ""))));
+    return Boolean(_findFeat(actor, identifier, namePattern));
+}
+
+/**
+ * The actor's feat with this identifier (or a matching name).
+ * @param {Actor5e} actor
+ * @param {string} identifier
+ * @param {RegExp} namePattern
+ * @returns {Item5e|null}
+ */
+function _findFeat(actor, identifier, namePattern) {
+    return actor?.items?.find(item => (item.type === "feat")
+        && ((item.system?.identifier === identifier) || namePattern.test(item.name?.trim() ?? ""))) ?? null;
+}
+
+/**
+ * Whether an item follows the 2024 rules: its own rules version, else the world's rules setting.
+ * @param {Item5e} item
+ * @returns {boolean}
+ */
+function _isModernItem(item) {
+    const rules = item?.system?.source?.rules;
+    if (rules) return String(rules) === "2024";
+    try {
+        return game.settings.get("dnd5e", "rulesVersion") === "modern";
+    } catch {
+        return false;
+    }
 }
 
 /**
@@ -141,21 +168,23 @@ function _onPreRollDamage(config) {
 }
 
 /**
- * Tavern Brawler: 1d4 instead of a flat 1 for the Unarmed Strike, and its damage dice reroll 1s.
+ * Tavern Brawler: 1d4 instead of a flat 1 for the Unarmed Strike (2014 and 2024), and its damage dice reroll 1s
+ * (2024 only).
  * @param {object} config
  * @param {Activity} activity
  * @param {Actor5e} actor
  */
 function _applyTavernBrawler(config, activity, actor) {
     if ((activity.item?.type !== "weapon") || !_isUnarmedStrike(activity)) return;
-    if (!_hasFeat(actor, "tavern-brawler", /^tavern brawler$/i)) return;
+    const feat = _findFeat(actor, "tavern-brawler", /^tavern brawler$/i);
+    if (!feat) return;
     const baseRoll = config.rolls?.find(r => r.base) ?? config.rolls?.[0];
     if (!baseRoll?.parts?.length || baseRoll.options?.nd5tTavernBrawler) return;
 
     let first = baseRoll.parts[0];
     // Enhanced Unarmed Strike: "1 + @mod" → "1d4 + @mod" (only when the strike has no damage die of its own)
     if ((typeof first === "string") && !/\d+d\d+/i.test(first)) first = first.replace(/^\s*1(?=\s*(?:[+-]|$))/, "1d4");
-    first = _modifyDice(first, "r1");
+    if (_isModernItem(feat)) first = _modifyDice(first, "r1");
     if (first === baseRoll.parts[0]) return;
     baseRoll.parts = [first, ...baseRoll.parts.slice(1)];
     baseRoll.options ??= {};
@@ -211,7 +240,7 @@ function _onPostBuildDamageRollConfig(process, config) {
 // ── After the dialog ─────────────────────────────────────────────────
 
 /**
- * dnd5e.postDamageRollConfiguration: Clean Hits, Devourer and Healer on the built rolls.
+ * dnd5e.postDamageRollConfiguration: Clean Hits and Devourer on the built rolls.
  * @param {Roll[]} rolls
  * @param {object} config
  */
@@ -240,14 +269,6 @@ function _onPostDamageRollConfiguration(rolls, config) {
                 if (_modifyRollDice(roll, "min3")) debug(`Automatic Damage Rules | Devourer: ${roll.formula}`);
             }
         }
-
-        // Healer: healing dice of spells
-        if ((item?.type === "spell") && _hasFeat(actor, "healer", /^healer$/i)) {
-            for (const roll of rolls) {
-                if (roll.options?.type !== "healing") continue;
-                if (_modifyRollDice(roll, "r1", 1)) debug(`Automatic Damage Rules | Healer: ${roll.formula}`);
-            }
-        }
     } catch (err) {
         console.error(`${MODULE_ID} | Automatic Damage Rules failed`, err);
     }
@@ -258,5 +279,5 @@ export function initAutomaticDamageRules() {
     Hooks.on("dnd5e.preRollDamage", _onPreRollDamage);
     Hooks.on("dnd5e.postDamageRollConfiguration", _onPostDamageRollConfiguration);
     Hooks.on("dnd5e.postBuildDamageRollConfig", _onPostBuildDamageRollConfig);
-    log("Automatic Damage Rules | Hooked damage rolls (Tavern Brawler, Healer, Clean Hits, Devourer, Unholy Rune).");
+    log("Automatic Damage Rules | Hooked damage rolls (Tavern Brawler, Clean Hits, Devourer, Unholy Rune).");
 }
