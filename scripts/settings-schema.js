@@ -116,6 +116,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableAutoThrownMode",
+                            introduced: "14.134.0",
+                            pairedWith: "enableAutoThrownMode",
+                            name: "Thrown Attack Mode",
+                            hint: "Preselects the Thrown attack mode when your target is out of melee reach (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableNoTargetWarning",
                             introduced: "14.115.0",
                             pairedWith: "enableNoTargetWarning",
@@ -1562,6 +1572,17 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableAutoThrownMode",
+                            introduced: "14.134.0",
+                            docs: "thrown-attack-mode",
+                            keywords: ["thrown", "attack mode", "javelin", "dagger", "handaxe", "spear", "reach", "melee"],
+                            name: "Thrown Attack Mode",
+                            hint: "A weapon with the Thrown property starts in the Thrown attack mode when its target is out of melee reach, and in a melee mode when the target is within reach. You can still change the mode in the roll dialog. Single target only.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         }
                     ]
                 },
@@ -1909,6 +1930,18 @@ export function getSettingsSchema() {
                             unavailableWith: "nearbyFoe",
                             name: "Ranged Attacks in Close Combat",
                             hint: "A ranged attack roll (weapon, thrown weapon or spell) has Disadvantage while the attacker is within 5 feet of an enemy who can see it and isn't Incapacitated. Enemies are tokens with the opposite disposition; hidden tokens don't count. Crossbow Expert, Sharpshooter, Spell Sniper (2024) and Gunner lift it where they apply. Works with midi-qol. Disabled while Automated Conditions 5e or midi-qol's optional Nearby Foe rule are active.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableLongRangeDisadvantage",
+                            introduced: "14.134.0",
+                            docs: "long-range-disadvantage",
+                            keywords: ["ranged", "thrown", "long range", "normal range", "distance", "disadvantage", "sharpshooter", "bow"],
+                            unavailableWith: "longRange",
+                            name: "Long Range Disadvantage",
+                            hint: "An attack with a ranged weapon or in the Thrown attack mode has Disadvantage when its target is beyond the weapon's normal range but within its long range. Single target only. Sharpshooter lifts it. Works with midi-qol. Disabled while Automated Conditions 5e or midi-qol's range check are active.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

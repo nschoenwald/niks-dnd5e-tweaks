@@ -15,7 +15,7 @@
  */
 import { MODULE_ID } from "./context.js";
 import { getSettingsSchema } from "./settings-schema.js";
-import { isAc5eActive, isMidiActive, isWm5eActive, midiHandlesCantSee, midiHandlesConditionRules, midiHandlesNearbyFoe } from "./utils/module-compat.js";
+import { isAc5eActive, isMidiActive, isWm5eActive, midiHandlesCantSee, midiHandlesConditionRules, midiHandlesNearbyFoe, midiHandlesRangeCheck } from "./utils/module-compat.js";
 
 /** Package id of Nik's Foundry Tweaks. */
 export const CORE_ID = "niks-foundry-tweaks";
@@ -85,6 +85,11 @@ export function registerWithCore() {
             nearbyFoe: {
                 get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Nearby Foe)"; },
                 isActive: () => isAc5eActive() || midiHandlesNearbyFoe()
+            },
+            // Long Range Disadvantage: AC5e, or midi-qol's "Check range" mechanic
+            longRange: {
+                get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Check Range)"; },
+                isActive: () => isAc5eActive() || midiHandlesRangeCheck()
             }
         });
         api.registerSettings(MODULE_ID, getSettingsSchema());

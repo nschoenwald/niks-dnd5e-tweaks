@@ -96,11 +96,13 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Weapon Mastery Automation (Slow, Sap, Topple & Vex)](#weapon-mastery-automation)** | Rolls & Damage | ✅ Enabled | No |
 | **[Prevent Rolling as Group Actors](#prevent-rolling-as-group-actors)** | Rolls & Damage | ✅ Enabled | No |
 | **[Player Damage Prompt](#player-damage-prompt)** | Rolls & Damage | ❌ Disabled | Yes |
+| **[Thrown Attack Mode](#thrown-attack-mode)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Healing Roll Context Menu](#healing-roll-context-menu)** | Rolls & Damage | ✅ Enabled | No |
 | **[Auto-Rotate Prone / Unconscious / Dead Tokens](#auto-rotate-prone--unconscious--dead-tokens)** | Conditions & Effects | ✅ Enabled | No |
 | **[Prone Rules (Crawling, Standing Up & Attacks)](#prone-rules)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Condition Advantage & Disadvantage](#condition-advantage--disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Ranged Attacks in Close Combat](#ranged-attacks-in-close-combat)** | Conditions & Effects | ✅ Enabled | Yes |
+| **[Long Range Disadvantage](#long-range-disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Auto-Roll / Prompt Concentration Saves](#auto-roll--prompt-concentration-saves)** | Conditions & Effects | ✅ NPCs Only | No |
 | **[Mage Slayer: Concentration Disadvantage](#mage-slayer-concentration-disadvantage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Magic Resistance Automation](#magic-resistance-automation)** | Conditions & Effects | ✅ Enabled | No |
@@ -585,6 +587,11 @@ Prevents players controlling group or exploration party tokens from accidentally
 ### Player Damage Prompt
 Whispers a breakdown of damage resistance, vulnerability, and immunity per 2024 rules with an interactive Apply button. Supports Graze weapon mastery, saving throw half-damage, healing, and temp HP. The breakdown uses the system's own damage calculation, so it matches what is applied, including magical weapons bypassing resistance. The attack total and critical hit come from the attack rolled from the same card; a damage roll that isn't linked to an attack (rolled from the sheet, for example) shows no attack. On D&D 5e 6.1, effects that let an attack ignore resistance, immunity or vulnerability (or turn immunity into resistance) are respected by both the breakdown and the Apply button.
 
+### Thrown Attack Mode
+When you attack with a weapon that has the Thrown property (*Dagger*, *Handaxe*, *Javelin*, *Spear*…), the roll dialog starts in the attack mode that fits the distance to your target: *Thrown* when the target is out of the weapon's melee reach (5 feet, 10 feet with Reach), and the melee mode when it is within reach. An *Off-Hand* attack becomes an *Off-Hand Throw* and back. You can still change the mode in the dialog, and when the dialog is skipped the attack is rolled in that mode.
+* Only checked when the attack has exactly one target.
+* With midi-qol, a mode a macro hands to the workflow is kept.
+
 ### Healing Roll Context Menu
 Adds **Apply Damage**, **Apply Healing** and **Apply Temp HP** to the right-click menu of healing roll chat cards. Takes effect after reloading.
 
@@ -629,9 +636,19 @@ When you make a ranged attack roll (with a ranged or thrown weapon, a spell, or 
 * **Enemies**: Tokens with the opposite disposition: Hostile and Secret tokens are enemies of Friendly and Neutral ones, Friendly tokens are enemies of Hostile ones. Tokens hidden by the GM, objects such as vehicles, and creatures at 0 HP don't count.
 * **Can see you, not Incapacitated**: An enemy who is Blinded (without Blindsight), can't see you because you are Invisible, or stands behind a wall doesn't count. Neither does one that is Incapacitated, Paralyzed, Petrified, Stunned, Unconscious or Dead. Light isn't checked.
 * **Feats**: *Crossbow Expert* lifts it for crossbows (the 2014 version for all ranged attacks), *Sharpshooter* (2024) for Ranged weapons, *Spell Sniper* (2024) for spell attacks, and *Gunner* for firearms.
-* **Thrown weapons**: The check uses the attack mode the roll starts with (the one used last). If you switch a weapon from *Thrown* to a melee mode in the roll dialog, set the mode back to Normal by hand.
+* **Thrown weapons**: The check uses the attack mode the roll starts with (the one used last, or the one [Thrown Attack Mode](#thrown-attack-mode) picks). If you switch a weapon from *Thrown* to a melee mode in the roll dialog, set the mode back to Normal by hand.
 
 Switched off while Automated Conditions 5e or midi-qol's optional *Nearby Foe* rule are active, which apply the same rule.
+
+### Long Range Disadvantage
+When you attack with a ranged weapon, or with a thrown weapon in the *Thrown* attack mode, and your target is beyond the weapon's normal range but still within its long range (e.g. 25 to 60 feet for a *Dagger*, 20/60), the roll has Disadvantage, so the roll dialog opens with it already selected. Targets beyond long range get nothing extra. Melee attack modes are never affected; [Thrown Attack Mode](#thrown-attack-mode) picks *Thrown* for you when the target is out of reach.
+* **Distance**: Measured between the closest spaces of the two tokens, including elevation, in the scene's grid units.
+* **Single target**: Only checked when the attack has exactly one target.
+* **Sharpshooter**: The 2024 feat lifts it for Ranged weapons, the 2014 feat for all ranged weapon attacks, thrown ones included.
+* Weapons without a long range, and attacks whose activity overrides the weapon's range, aren't affected.
+* **Attack mode**: The check uses the mode the roll starts with. If you change the mode in the roll dialog, adjust Disadvantage by hand.
+
+Switched off while Automated Conditions 5e or midi-qol's *Check Range* mechanic are active, which handle long range themselves.
 
 ### Auto-Rotate Prone / Unconscious / Dead Tokens
 Automatically tilts tokens 90° clockwise when given the Prone or Unconscious condition (90° counter-clockwise for Dead), and restores them to 0° on recovery. Fully compatible with locked rotation and unlinked tokens.
@@ -818,7 +835,7 @@ All features are managed in the shared **Settings Dashboard** of [Nik's Foundry 
 * **Personal settings that override the GM's**: For Chat Card Styling Improvements, Item Sheet Attunement Tag, Item / Spell Add: Choice Dialog, Spell Slots Expend Left to Right, Hidden Column Indicator, Roll Mode Highlight, Cursor Keyboard Hints, Template Placement Controls HUD, Enhanced Summoning Placement HUD and Token HUD Condition Palette, each player chooses **Use World Setting** (default), **On** or **Off**, so they can also turn these on when the GM left them off. All other personal settings only turn a feature off for that player, because the GM's choice matters for the whole table (rules, automation, shared templates, or what players learn about NPCs).
 * **Search, filters, New badges, personal choices, Export / Import**: see the dashboard description in Nik's Foundry Tweaks. Exports made before 14.70.0 can still be imported; the settings that moved are restored in Nik's Foundry Tweaks.
 * **Deep links**: Some features link straight to their settings, e.g. the gear in the Token HUD's status palette. Macros can do the same with `game.modules.get("niks-dnd5e-tweaks").api.openSettings("settingKey")`.
-* **Unavailable Settings**: Features that turn themselves off because another module handles the job are greyed out and locked, with a badge naming that module. This covers midi-qol (template auto-targeting, template grid snapping, attack damage prompts / auto-rolls, auto-open damage for saves), Automated Masteries 5e (Weapon Mastery Automation), Automated Conditions 5e or midi-qol's Condition Rules (Prone Attack Rolls, Condition Advantage & Disadvantage), and Automated Conditions 5e or midi-qol's Nearby Foe rule (Ranged Attacks in Close Combat). Your stored choice is kept for when that module is turned off.
+* **Unavailable Settings**: Features that turn themselves off because another module handles the job are greyed out and locked, with a badge naming that module. This covers midi-qol (template auto-targeting, template grid snapping, attack damage prompts / auto-rolls, auto-open damage for saves), Automated Masteries 5e (Weapon Mastery Automation), Automated Conditions 5e or midi-qol's Condition Rules (Prone Attack Rolls, Condition Advantage & Disadvantage), Automated Conditions 5e or midi-qol's Nearby Foe rule (Ranged Attacks in Close Combat), and Automated Conditions 5e or midi-qol's Check Range mechanic (Long Range Disadvantage). Your stored choice is kept for when that module is turned off.
 * **Debug Mode**: One switch in Nik's Foundry Tweaks (Utilities & Debug) turns on diagnostic logging for both modules.
 
 ---
@@ -856,6 +873,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Prone Rules** | **Works** with midi-qol: attack rolls in midi-qol workflows get the same Advantage / Disadvantage, using the workflow's targets. Movement isn't affected by midi-qol. **Prone Attack Rolls** is switched off while midi-qol's optional *Condition Rules* are on. |
 | **Condition Advantage & Disadvantage** | **Works** with midi-qol workflows, using the workflow's targets. Critical hits within 5 feet follow midi-qol's hit check and make the workflow critical; failed saves count as 0 in midi-qol's save check. Switched off while midi-qol's optional *Condition Rules* are on, which apply the same rules. **Blinded & Invisible** is also switched off while midi-qol's *Invisible Advantage* rule is on (its default), which checks token vision instead. |
 | **Ranged Attacks in Close Combat** | **Works** with midi-qol workflows. Switched off while midi-qol's optional *Nearby Foe* rule is on, which applies the same rule. midi-qol's `flags.midi-qol.ignoreNearbyFoes` is honoured when set to true. |
+| **Long Range Disadvantage** | **Works** with midi-qol workflows while midi-qol's *Check Range* is set to *None*. With any other setting midi-qol checks the range itself, and this feature is switched off. **Thrown Attack Mode** keeps working either way. midi-qol's `sharpShooter` flags are honoured when set to true. |
 | **Indomitable Might Automation** | **Works** with midi-qol saves and checks: the raised total decides whether the save succeeds. |
 | **Magic Resistance Automation** | **Works** with midi-qol save requests, covering Spell Resistance, Gnome Cunning and the Mantle of Spell Resistance, which midi-qol doesn't recognise. |
 | **Circle of Power Automation** | **Works** with midi-qol: Advantage on save requests, and midi-qol's *Semi Super Saver* flag on the aura effect, so a successful save means no damage and a failed save still deals full damage. |
@@ -869,7 +887,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Detailed Roll Breakdown Overlay** | **Works** on midi-qol's combined card: the attack and damage totals show the detailed breakdown, with midi-qol's advantage and bonus notes kept at the top, and the formula shows the short labels (STR, PB, MGC). Rolls midi-qol hides from players stay hidden. |
 
 ### Automated Conditions 5e & Automated Masteries 5e
-* **[Automated Conditions 5e](https://github.com/thatlonelybugbear/automated-conditions-5e)**: Advantage from Magic Resistance, Mage Slayer and Sap is picked up by AC5e's own calculation. AC5e handles Advantage and Disadvantage for Prone and the other conditions itself, so **Prone Attack Rolls**, **Condition Advantage & Disadvantage** and **Ranged Attacks in Close Combat** are switched off; crawling and the cost of standing up keep working. **Roll Mode Highlight** follows the button AC5e recommends, so both modules highlight the same choice.
+* **[Automated Conditions 5e](https://github.com/thatlonelybugbear/automated-conditions-5e)**: Advantage from Magic Resistance, Mage Slayer and Sap is picked up by AC5e's own calculation. AC5e handles Advantage and Disadvantage for Prone and the other conditions itself, so **Prone Attack Rolls**, **Condition Advantage & Disadvantage**, **Ranged Attacks in Close Combat** and **Long Range Disadvantage** are switched off; crawling and the cost of standing up keep working. **Roll Mode Highlight** follows the button AC5e recommends, so both modules highlight the same choice.
 * **[Automated Masteries 5e](https://github.com/thatlonelybugbear/wm5e)**: wm5e automates all weapon masteries, so **Weapon Mastery Automation** (Sap, Slow, Topple & Vex) and the **Graze** damage prompt are switched off, and the **Cleave** toggle is removed from damage dialogs (wm5e already rolls the Cleave attack without the ability modifier).
 
 ### Other Supported Modules

@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.134.0] - 2026-12-02
+### Added
+- **Long Range Disadvantage**: Attacks with a ranged weapon, or a thrown weapon in the *Thrown* attack mode, have Disadvantage when the target is beyond the weapon's normal range but within its long range. Sharpshooter lifts it. Switched off while Automated Conditions 5e or midi-qol's range check are active.
+- **Thrown Attack Mode**: Weapons with the Thrown property, such as a *Javelin* or *Dagger*, start in the *Thrown* attack mode when the target is out of melee reach, and back in the melee mode when it is within reach. You can still change it in the roll dialog.
+
 ## [14.133.0] - 2026-12-02
 ### Added
 - **Armor Class on Hover**: Hovering a token shows its Armor Class in a label above it, in the style of the ruler's distance labels. The GM always sees it, and players see the AC of their own tokens; whether they see other creatures' AC follows D&D 5e's *Attack Roll Visibility* by default. Each player can move the label below or onto the token, or turn it off. With Simple Cover 5e, its cover icon appears in the AC label right after the number, and its distance label sits next to the AC label when both are on the same side.

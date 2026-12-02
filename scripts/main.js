@@ -57,6 +57,7 @@ import { initUndeadFortitude } from "./features/combat-automation/undead-fortitu
 import { initProneRules } from "./features/combat-automation/prone-rules.js";
 import { initConditionRollModes } from "./features/combat-automation/condition-roll-modes.js";
 import { initRangedCloseCombat } from "./features/combat-automation/ranged-close-combat.js";
+import { initLongRangeDisadvantage } from "./features/combat-automation/long-range-disadvantage.js";
 import { initRecklessAttack } from "./features/combat-automation/reckless-attack.js";
 import { initBrutalStrike } from "./features/combat-automation/brutal-strike.js";
 import { initNoTargetWarning } from "./features/combat-automation/no-target-warning.js";
@@ -230,6 +231,8 @@ Hooks.once("setup", () => {
     initProneRules();
     initFastestMovementAction();
     initConditionRollModes();
+    // Before Ranged Attacks in Close Combat: it may switch a thrown weapon's attack mode, which that check reads
+    initLongRangeDisadvantage();
     initRangedCloseCombat();
     initRecklessAttack();
     // After Reckless Attack: its hooks must run first, and Brutal Strike plugs into its dialog and prompt

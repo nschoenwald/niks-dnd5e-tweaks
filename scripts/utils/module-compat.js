@@ -6,6 +6,7 @@
  *
  * @introduced v14.51.0
  * @updated v14.130.0 (canUseWeaponMasteries: NPCs through Nik's NPC Weapon Masteries)
+ * @updated v14.134.0 (midiHandlesRangeCheck)
  */
 
 const MIDI_ID = "midi-qol";
@@ -114,6 +115,19 @@ export function midiHandlesCantSee() {
 export function midiHandlesNearbyFoe() {
     const value = midiCheckRule("nearbyFoe");
     return (value === true) || (Number(value) > 0);
+}
+
+/**
+ * Whether midi-qol's "Check range" mechanic is on ("longfail" or "longdisadv"). Either applies Disadvantage at long
+ * range, including thrown weapons rolled in a melee mode. It's a mechanic, not an optional rule: midi reads it
+ * unless the GM's "toggle optional rules" switch is on (`checkMechanic`).
+ * @returns {boolean}
+ */
+export function midiHandlesRangeCheck() {
+    const settings = getMidiSettings();
+    if (!settings || settings.toggleOptionalRules) return false;
+    const value = settings.optionalRules?.checkRange;
+    return Boolean(value) && (value !== "none");
 }
 
 /**
