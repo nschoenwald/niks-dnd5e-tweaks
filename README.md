@@ -110,6 +110,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Auto-Roll / Prompt Concentration Saves](#auto-roll--prompt-concentration-saves)** | Conditions & Effects | ✅ NPCs Only | No |
 | **[Mage Slayer: Concentration Disadvantage](#mage-slayer-concentration-disadvantage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Magic Resistance Automation](#magic-resistance-automation)** | Conditions & Effects | ✅ Enabled | No |
+| **[Guiding Bolt Automation](#guiding-bolt-automation)** | Conditions & Effects | ✅ Enabled | No |
 | **[Circle of Power Automation](#circle-of-power-automation)** | Conditions & Effects | ✅ Enabled | No |
 | **[Holy Aura Automation](#holy-aura-automation)** | Conditions & Effects | ✅ Enabled | No |
 | **[Evasion Automation](#evasion-automation)** | Conditions & Effects | ✅ Enabled | No |
@@ -714,6 +715,12 @@ Creatures with **Magic Resistance** automatically roll saving throws against spe
 * **Not Affected**: Concentration saves, death saves, and saves rolled from the character sheet without a source. Use the Retroactive Advantage buttons for edge cases.
 * *Sub-settings*: **What Counts as Magical** (Spells Only, Spells & Magic Items, Spells, Magic Items & Magical Features).
 
+### Guiding Bolt Automation
+A creature hit by *Guiding Bolt* is marked until the end of the caster's next turn, and the next attack roll against it has Advantage.
+* **Advantage**: An attack roll against a single creature with the Guiding Bolt effect, by anyone, has Advantage: the roll dialog opens with Advantage selected, and Disadvantage still cancels it out. That attack uses up the effect, hit or miss.
+* **Marking**: The spell's own effect (Player's Handbook) is applied with the damage by [Apply Attack Effects with Damage](#apply-attack-effects-with-damage) or midi-qol, or by hand from the effect tray. When neither applies it (both off, or a Guiding Bolt without an effect), this feature puts the effect on the creature when the damage is applied, not on a recorded miss. A new Guiding Bolt from the same caster replaces the old mark.
+* The effect ends at the end of the caster's next turn (dnd5e's own expiry), or when time passes outside combat.
+
 ### Circle of Power Automation
 While inside a **Circle of Power** aura, the caster and their allies roll saving throws against spells and magical effects with Advantage. When they succeed on such a save against damage that a save halves, they take no damage instead of half.
 * **The Aura**: The 2024 Player's Handbook spell already gives creatures inside the aura a "Circle's Power" effect, and removes it when they leave. Other versions of the spell (homebrew or imported, with the identifier `circle-of-power` and a 30-foot area) get the same aura from this module.
@@ -918,6 +925,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Long Range Disadvantage** | **Works** with midi-qol workflows while midi-qol's *Check Range* is set to *None*. With any other setting midi-qol checks the range itself, and this feature is switched off. **Thrown Attack Mode** keeps working either way. midi-qol's `sharpShooter` flags are honoured when set to true. |
 | **Indomitable Might Automation** | **Works** with midi-qol saves and checks: the raised total decides whether the save succeeds. |
 | **Magic Resistance Automation** | **Works** with midi-qol save requests, covering Spell Resistance, Gnome Cunning and the Mantle of Spell Resistance, which midi-qol doesn't recognise. **Spell Resistance Damage** steps aside: use midi-qol's spell damage resistance (damage resistance *Spell*) instead. |
+| **Guiding Bolt Automation** | **Compatible**. midi-qol attacks against a marked creature get Advantage and use the mark up. The mark comes from midi-qol's own effect application when it's on, otherwise from this feature. |
 | **Circle of Power Automation** | **Works** with midi-qol: Advantage on save requests, and midi-qol's *Semi Super Saver* flag on the aura effect, so a successful save means no damage and a failed save still deals full damage. |
 | **Holy Aura Automation** | **Works** with midi-qol attacks and save requests. The Fiend/Undead save is started as a midi-qol workflow targeting the attacker. |
 | **Undead Fortitude Automation** | **Works** with midi-qol damage application, which has no Undead Fortitude handling of its own. Critical hits come from the midi-qol workflow. midi-qol's damage card may still show 0 HP for the creature while it is held at 1 HP. |

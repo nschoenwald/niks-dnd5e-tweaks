@@ -49,6 +49,7 @@ import { initRemoveInstantaneousTemplates, TEMPLATE_EXCEPTIONS_SNAPSHOT } from "
 import { initAutoRollConcentration } from "./features/combat-automation/auto-roll-concentration.js";
 import { initMageSlayerConcentration } from "./features/combat-automation/mage-slayer-concentration.js";
 import { initMagicResistance } from "./features/combat-automation/magic-resistance.js";
+import { initGuidingBolt } from "./features/combat-automation/guiding-bolt.js";
 import { initCircleOfPower, registerCircleOfPowerTypes } from "./features/combat-automation/circle-of-power.js";
 import { initHolyAura } from "./features/combat-automation/holy-aura.js";
 import { initEvasion } from "./features/combat-automation/evasion.js";
@@ -184,6 +185,7 @@ Hooks.once("setup", () => {
     initAutoRollConcentration();
     initMageSlayerConcentration();
     initMagicResistance();
+    initGuidingBolt();
     initCircleOfPower();
     initHolyAura();
     initEvasion();

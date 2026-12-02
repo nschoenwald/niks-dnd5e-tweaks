@@ -450,5 +450,7 @@
   "ND5T.ArcaneWard.ProjectUnavailable": "Die Abwehr kann gerade nicht projiziert werden.",
   "ND5T.ArcaneWard.ReactionUsed": "Reaktion bis zum Beginn deines nächsten Zuges bereits verbraucht.",
   "ND5T.ArcaneWard.ProjectGone": "Die Kreatur oder der Magier ist nicht mehr da.",
-  "ND5T.ArcaneWard.NoGM": "Projizierte Abwehr braucht eine anwesende SL."
+  "ND5T.ArcaneWard.NoGM": "Projizierte Abwehr braucht eine anwesende SL.",
+
+  "ND5T.GuidingBolt.EffectDescription": "Der nächste Angriffswurf gegen diese Kreatur vor dem Ende des nächsten Zuges des Zaubernden ist im Vorteil."
 }

@@ -2207,6 +2207,17 @@ export function getSettingsSchema() {
                             parentKey: "enableMagicResistance"
                         },
                         {
+                            key: "enableGuidingBolt",
+                            introduced: "14.140.0",
+                            docs: "guiding-bolt-automation",
+                            keywords: ["Guiding Bolt", "Cleric", "Advantage", "next attack", "Marked"],
+                            name: "Guiding Bolt Automation",
+                            hint: "The next attack roll against a creature hit by Guiding Bolt has Advantage and uses up the effect, until the end of the caster's next turn. The target gets the spell's effect when its damage is applied, if Apply Attack Effects with Damage or midi-qol doesn't apply it already.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableCircleOfPower",
                             introduced: "14.105.0",
                             docs: "circle-of-power-automation",

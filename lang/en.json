@@ -464,5 +464,7 @@
   "ND5T.ArcaneWard.ProjectUnavailable": "The ward can't be projected now.",
   "ND5T.ArcaneWard.ReactionUsed": "Reaction already used until the start of your next turn.",
   "ND5T.ArcaneWard.ProjectGone": "The creature or the wizard is no longer there.",
-  "ND5T.ArcaneWard.NoGM": "Projected Ward needs a connected GM."
+  "ND5T.ArcaneWard.NoGM": "Projected Ward needs a connected GM.",
+
+  "ND5T.GuidingBolt.EffectDescription": "On a hit, the next attack roll made against this creature before the end of the caster's next turn has Advantage."
 }
