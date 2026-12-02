@@ -77,6 +77,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Prompt for Initiative](#prompt--auto-roll-initiative)** | Combat Flow | ✅ Players | Yes |
 | **[Auto-Roll Initiative](#prompt--auto-roll-initiative)** | Combat Flow | ❌ Disabled | Yes |
 | **[Summon Initiative](#summon-initiative)** | Combat Flow | ✅ Enabled | No |
+| **[Alert Initiative Swap](#alert-initiative-swap)** | Combat Flow | ✅ Enabled | Yes |
 | **[Prompt for Death Saves](#prompt-for-death-saves)** | Combat Flow | ✅ Enabled | Yes |
 | **[Legendary Action Placeholders](#legendary-action-placeholders)** | Combat Flow | ✅ Enabled | No |
 | **[Undead Fortitude Automation](#undead-fortitude-automation)** | Combat Flow | ✅ Enabled | No |
@@ -400,6 +401,15 @@ The D&D 5e side of Nik's Foundry Tweaks' *Hide NPC Damage & Healing Numbers*. Wh
 ### Prompt / Auto-Roll Initiative
 * **Prompt for Initiative**: Prompts players with initiative dialogs when added to combat (with whispered cards for offline players).
 * **Auto-Roll Initiative**: Automatically rolls initiative immediately on combat join.
+
+### Alert Initiative Swap
+Supports the *Initiative Swap* of the 2024 *Alert* feat: after a creature with the feat rolls initiative, it can swap its initiative with a willing ally in the same combat.
+* **Swap card**: Right after the roll, a card is whispered to the creature's owners and the GM, with a button for each ally to swap with. Allies who roll later are added while the card is open. Clicking a button swaps the two initiatives, and the card shows who swapped with whom. A GM must be connected.
+* **When**: Until the next turn starts. Initiative rolled before the combat begins can be swapped until the GM begins it. Rolling again opens a new swap.
+* **Who**: Allies on the same side (player characters and player-owned creatures count as friendly, others by token disposition) who have rolled and aren't defeated. Neither creature may be Incapacitated, or have a condition that includes it (Paralyzed, Petrified, Stunned, Unconscious). Creatures that follow their summoner's initiative move along with the summoner and aren't offered themselves. Willingness isn't asked: agree on it at the table.
+* **Turn order**: During a running combat, the creature whose turn it is keeps its turn. On the first turn of a combat, the new order decides who goes first.
+* **Combat tracker**: Right-click the creature in the combat tracker and pick **Swap Initiative (Alert)** while the swap is possible, for example after the card was deleted.
+* Only the 2024 feat counts (by its source rules, or by the world's rules when the feat has none): the 2014 *Alert* has no swap.
 
 ### Summon Initiative
 Summons and companions that act with their summoner use the summoner's initiative and take their turn directly after them, whether they were summoned during combat or were already on the scene.
@@ -851,6 +861,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | Feature | Behavior with midi-qol |
 |---|---|
 | **Auto-Open Damage for Saves** | **Disabled** (midi-qol handles save damage workflows). |
+| **Alert Initiative Swap** | **Compatible**. midi-qol's *Auto Reroll Initiative* each round doesn't offer a swap; rolls made through the tracker or sheet do. |
 | **Summon Initiative** | **Compatible**. With midi-qol's *Auto Reroll Initiative*, followers are put back on their summoner's initiative after each reroll. A companion's attacks in a shared turn don't count as opportunity attacks, but midi-qol's action-used marker isn't set for the companion. |
 | **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
 | **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |

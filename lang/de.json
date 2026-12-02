@@ -413,5 +413,16 @@
   "ND5T.AttackEffectsOnDamage.Skipped.status": "Nicht angewendet: Ziel hat den nötigen Zustand nicht",
 
   "ND5T.TemplateTargeting.SculptSpells": "Zauber formen: {names} nicht anvisiert.",
-  "ND5T.TemplateTargeting.SculptSpellsOverflow": "Zauber formen: {names} nicht anvisiert. {count} weitere Verbündete im Bereich bleiben anvisiert."
+  "ND5T.TemplateTargeting.SculptSpellsOverflow": "Zauber formen: {names} nicht anvisiert. {count} weitere Verbündete im Bereich bleiben anvisiert.",
+
+  "ND5T.AlertSwap.Title": "Wachsam: Initiative tauschen",
+  "ND5T.AlertSwap.Intro": "{name} hat {value} gewürfelt und kann die Initiative mit einem willigen Verbündeten tauschen, der nicht kampfunfähig ist.",
+  "ND5T.AlertSwap.NoAllies": "Noch kein Verbündeter in diesem Kampf kommt für einen Tausch infrage: Verbündete erscheinen hier, sobald sie gewürfelt haben.",
+  "ND5T.AlertSwap.Swapped": "{name} hat die Initiative mit {ally} getauscht und handelt jetzt bei {value}.",
+  "ND5T.AlertSwap.Expired": "Der Tausch ist nicht mehr möglich: Der nächste Zug hat begonnen oder die Initiative hat sich geändert.",
+  "ND5T.AlertSwap.Incapacitated": "{name} ist kampfunfähig und kann nicht tauschen.",
+  "ND5T.AlertSwap.Gone": "Dieser Kampfteilnehmer ist nicht mehr im Kampf.",
+  "ND5T.AlertSwap.NotPossible": "Dieser Initiativetausch ist nicht mehr möglich.",
+  "ND5T.AlertSwap.NoGM": "Zum Tauschen der Initiative muss ein SL verbunden sein.",
+  "ND5T.AlertSwap.ContextMenu": "Initiative tauschen (Wachsam)"
 }

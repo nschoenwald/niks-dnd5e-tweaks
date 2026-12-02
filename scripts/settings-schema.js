@@ -191,6 +191,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableAlertInitiativeSwap",
+                            introduced: "14.136.0",
+                            pairedWith: "enableAlertInitiativeSwap",
+                            name: "Alert Initiative Swap",
+                            hint: "After your creature with the Alert feat rolls initiative, whispers a card for swapping with an ally (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableSelfEffectApplication",
                             introduced: "14.28.5",
                             pairedWith: "enableSelfEffectApplication",
@@ -1172,6 +1182,17 @@ export function getSettingsSchema() {
                             default: DEFAULT_SHARED_TURN_ITEMS,
                             scope: "world",
                             parentKey: "enableSharedCompanionTurns"
+                        },
+                        {
+                            key: "enableAlertInitiativeSwap",
+                            introduced: "14.136.0",
+                            docs: "alert-initiative-swap",
+                            keywords: ["Alert", "feat", "swap", "initiative", "combat tracker"],
+                            name: "Alert Initiative Swap",
+                            hint: "After a creature with the 2024 Alert feat rolls initiative, a card whispered to its owners lets it swap initiative with an ally in the same combat who isn't Incapacitated, until the next turn starts (rolled before combat: until it begins). Also in the combat tracker's right-click menu.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         },
                         {
                             key: "enableLegendaryActionPlaceholders",

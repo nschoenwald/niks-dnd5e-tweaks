@@ -52,6 +52,7 @@ import { initEvasion } from "./features/combat-automation/evasion.js";
 import { initDeathWard } from "./features/combat-automation/death-ward.js";
 import { initCompanionLevelSync } from "./features/combat-automation/companion-level-sync.js";
 import { initSummonInitiative } from "./features/combat-automation/summon-initiative.js";
+import { initAlertInitiativeSwap } from "./features/combat-automation/alert-initiative-swap.js";
 import { initLevelChangeResources } from "./features/utilities/level-change-resources.js";
 import { initUndeadFortitude } from "./features/combat-automation/undead-fortitude.js";
 import { initProneRules } from "./features/combat-automation/prone-rules.js";
@@ -157,6 +158,7 @@ Hooks.once("setup", () => {
     // Register settings for features that manage their own state
     initAutoRollInitiative();
     initSummonInitiative();
+    initAlertInitiativeSwap();
     initDeathSavePrompt();
     initAutoStatusZeroHP();
     initLegendaryActionPlaceholders();

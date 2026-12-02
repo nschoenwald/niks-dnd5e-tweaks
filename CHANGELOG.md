@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.136.0] - 2026-12-02
+### Added
+- **Alert Initiative Swap**: After a creature with the 2024 *Alert* feat rolls initiative, a card whispered to its owners lets it swap initiative with an ally in the same combat, until the next turn starts. Allies who roll later are added to the card, and neither creature may be Incapacitated. The swap is also in the combat tracker's right-click menu.
+
 ## [14.135.0] - 2026-12-02
 ### Added
 - **Auto-Target Tokens in Spell Templates**: Supports the Evoker's *Sculpt Spells*. When a wizard with the feature casts an Evocation spell with a saving throw, such as *Fireball*, up to 1 + the spell's level of their allies in the area are not targeted, player characters first. A notification names them. Can be turned off with the new **Sculpt Spells** sub-setting.

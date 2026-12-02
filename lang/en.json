@@ -427,5 +427,16 @@
   "ND5T.AttackEffectsOnDamage.Skipped.status": "Not applied: the target lacks the required condition",
 
   "ND5T.TemplateTargeting.SculptSpells": "Sculpt Spells: {names} not targeted.",
-  "ND5T.TemplateTargeting.SculptSpellsOverflow": "Sculpt Spells: {names} not targeted. {count} more allies in the area are still targeted."
+  "ND5T.TemplateTargeting.SculptSpellsOverflow": "Sculpt Spells: {names} not targeted. {count} more allies in the area are still targeted.",
+
+  "ND5T.AlertSwap.Title": "Alert: Initiative Swap",
+  "ND5T.AlertSwap.Intro": "{name} rolled {value} and can swap initiative with a willing ally who isn't Incapacitated.",
+  "ND5T.AlertSwap.NoAllies": "No ally in this combat can be swapped with yet: allies appear here once they have rolled.",
+  "ND5T.AlertSwap.Swapped": "{name} swapped initiative with {ally} and now acts on {value}.",
+  "ND5T.AlertSwap.Expired": "The swap is no longer possible: the next turn has started or the initiative changed.",
+  "ND5T.AlertSwap.Incapacitated": "{name} is Incapacitated and can't swap.",
+  "ND5T.AlertSwap.Gone": "This combatant is no longer in combat.",
+  "ND5T.AlertSwap.NotPossible": "This initiative swap is no longer possible.",
+  "ND5T.AlertSwap.NoGM": "A GM must be connected to swap initiative.",
+  "ND5T.AlertSwap.ContextMenu": "Swap Initiative (Alert)"
 }
