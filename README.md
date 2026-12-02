@@ -123,6 +123,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Auto-End Class Features (Rage, etc.)](#auto-end-concentration--class-features)** | Conditions & Effects | ✅ Enabled | No |
 | **[Effects Only on Failed Saves](#effects-only-on-failed-saves)** | Conditions & Effects | ✅ Enabled | No |
 | **[Apply Attack Effects with Damage](#apply-attack-effects-with-damage)** | Conditions & Effects | ✅ Enabled | No |
+| **[Repeat Saves at End of Turn](#repeat-saves-at-end-of-turn)** | Conditions & Effects | ✅ Enabled | No |
 | **[Self Effect Application Prompt](#self-effect-application-prompt)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Self-Targeted Activities Target Self](#self-targeted-activities-target-self)** | Conditions & Effects | ✅ Enabled | No |
 | **[Disable Active Effect Expiry](#disable-active-effect-expiry)** | Conditions & Effects | ❌ Disabled | No |
@@ -815,6 +816,14 @@ D&D 5e lets each effect of a Save activity be set to **Always Apply** (Activity 
 * A notification lists who didn't get an effect.
 * Disabled while midi-qol is active (midi-qol applies save effects only on failed saves itself).
 
+### Repeat Saves at End of Turn
+When a creature's turn ends in combat, each effect on it that it repeats a save against gets a saving throw prompt: *Hold Person*, *Hold Monster*, *Slow*, *Confusion*, *Blindness/Deafness*, *Crown of Madness*, *Tasha's Hideous Laughter*, *Eyebite*, *Sunburst*, *Power Word Stun*, *Ray of Enfeeblement*, *Synaptic Static*, *Wrathful Smite* and *Blinding Smite* (2014 and 2024), and creature abilities, magic items and spells from other books worded the same way (for example a Gelatinous Cube's Engulf, Paralyzing Breath, Spores, Scare, Rod of Lordly Might, Pipes of Haunting, Yellow Mold, or World of Warcraft's *Shadow Word: Pain* and *Curse of Agony*).
+* **The Save**: The card, whispered to the creature's owners, has a save button with the effect's ability and DC (the caster's current save DC). By default the roll dialog also opens for the creature's player, or for the GM when no player owner is online, as with concentration saves. The GM can switch to the card only, or to rolling automatically.
+* **The Result**: A success ends the effect on that creature (together with the other effects of the same casting on it); the card shows the result. A Legendary Resistance spent on a failed save ends it too.
+* **When Taking Damage**: A creature under *Tasha's Hideous Laughter* (2014 and 2024) also gets the prompt each time it takes damage, with Advantage on that save.
+* **Not Included**: Repeated saves that do something else on a failure: *Phantasmal Killer* and *Weird* (damage), *Vision of Elapsing Eons* (Exhaustion), and *Contagion*, *Flesh to Stone* and *Prismatic Spray / Wall* (three successes or failures). Effects that end on their own at the start or end of a turn are skipped, and so are dead creatures.
+* Effects are recognized by the spell, or by the English wording of the ability's description ("repeats the save at the end of each of its turns"); content in other languages isn't recognized unless it's one of the spells above.
+
 ### Apply Attack Effects with Damage
 Some attacks come with an effect that happens on a hit: the *Giant Centipede*'s Bite poisons, the *Wolf*'s Bite knocks the target Prone. D&D 5e lists these effects in a separate effect tray on the attack's chat card, to be applied with its own **Apply** button. With this feature on, applying the attack's damage also applies its effect to the same creatures, so one click does both.
 * Works however the damage is applied: the damage tray's **Apply** button, the chat card's right-click menu, or the **Player Damage Prompt**.
@@ -903,6 +912,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
 | **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |
 | **Effects Only on Failed Saves** | **Disabled** (midi-qol applies save effects only to creatures that failed). |
+| **Repeat Saves at End of Turn** | **Compatible**. Effects with a midi-qol *OverTime* change are left to midi-qol, which rolls those saves itself. |
 | **Apply Attack Effects with Damage** | **Disabled** (midi-qol applies an attack's effects to the creatures it hits). |
 | **Players Roll Their Own Saves** | **Disabled** (midi-qol's *Player Roll Saves* and *Roll NPC Saves* decide who rolls). |
 | **Self Effect Application** | **Bypassed** if midi-qol auto-applies item effects. |

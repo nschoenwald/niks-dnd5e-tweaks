@@ -2469,6 +2469,32 @@ export function getSettingsSchema() {
                             parentKey: "enableAttackEffectsOnDamage"
                         },
                         {
+                            key: "enableRepeatSaves",
+                            introduced: "14.141.0",
+                            docs: "repeat-saves-at-end-of-turn",
+                            keywords: ["Hold Person", "Hold Monster", "Slow", "Confusion", "Blindness/Deafness", "Tasha's Hideous Laughter", "repeat save", "end of turn", "saving throw"],
+                            name: "Repeat Saves at End of Turn",
+                            hint: "At the end of a creature's turn in combat, each effect it repeats a save against (Hold Person, Slow, Confusion, Blindness/Deafness, monster abilities worded the same way…) gets a save prompt with the effect's DC. A success, or a Legendary Resistance, ends the effect.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "repeatSavesMode",
+                            introduced: "14.141.0",
+                            name: "Repeated Saving Throw",
+                            hint: "How the repeated save is made: a prompt card whispered to the creature's owners that also opens the roll dialog for its player (or the GM if no owner is online), the prompt card only, or rolled automatically.",
+                            type: "Select",
+                            default: "promptDialog",
+                            choices: [
+                                { value: "promptDialog", label: "Prompt and Open the Roll Dialog" },
+                                { value: "prompt", label: "Prompt Card Only" },
+                                { value: "auto", label: "Roll Automatically" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableRepeatSaves"
+                        },
+                        {
                             key: "enableSelfTargetCorrection",
                             introduced: "14.73.0",
                             docs: "self-targeted-activities-target-self",

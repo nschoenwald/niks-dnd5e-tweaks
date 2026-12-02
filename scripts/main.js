@@ -42,6 +42,7 @@ import { initPlayerDamagePrompt } from "./features/combat-automation/player-dama
 import { initHealingContextMenu } from "./features/combat-automation/healing-context-menu.js";
 import { initSaveGatedEffects } from "./features/combat-automation/save-gated-effects.js";
 import { initAttackEffectsOnDamage } from "./features/combat-automation/attack-effects-on-damage.js";
+import { initRepeatSaves } from "./features/combat-automation/repeat-saves.js";
 import { initPlayersRollOwnSaves } from "./features/combat-automation/players-roll-own-saves.js";
 import { initSelfEffectApplication } from "./features/combat-automation/self-effect-application.js";
 import { initSelfTargetCorrection } from "./features/combat-automation/self-target-correction.js";
@@ -197,6 +198,7 @@ Hooks.once("setup", () => {
     initSelfEffectApplication();
     initSaveGatedEffects();
     initAttackEffectsOnDamage();
+    initRepeatSaves();
     initPlayersRollOwnSaves();
     initSelfTargetCorrection();
     initRemoveInstantaneousTemplates();

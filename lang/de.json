@@ -452,5 +452,12 @@
   "ND5T.ArcaneWard.ProjectGone": "Die Kreatur oder der Magier ist nicht mehr da.",
   "ND5T.ArcaneWard.NoGM": "Projizierte Abwehr braucht eine anwesende SL.",
 
-  "ND5T.GuidingBolt.EffectDescription": "Der nächste Angriffswurf gegen diese Kreatur vor dem Ende des nächsten Zuges des Zaubernden ist im Vorteil."
+  "ND5T.GuidingBolt.EffectDescription": "Der nächste Angriffswurf gegen diese Kreatur vor dem Ende des nächsten Zuges des Zaubernden ist im Vorteil.",
+
+  "ND5T.RepeatSaves.Prompt": "<strong>{spell}</strong>: {name} wiederholt am Ende des Zuges den Rettungswurf auf {ability}. Bei einem Erfolg endet der Effekt.",
+  "ND5T.RepeatSaves.Saved": "Erfolg: {spell} endet",
+  "ND5T.RepeatSaves.Failed": "Fehlschlag: {spell} hält an",
+  "ND5T.RepeatSaves.Resisted": "Legendäre Resistenz: {spell} endet",
+  "ND5T.RepeatSaves.PromptDamage": "<strong>{spell}</strong>: {name} hat Schaden erlitten und wiederholt den Rettungswurf auf {ability}. Bei einem Erfolg endet der Effekt.",
+  "ND5T.RepeatSaves.PromptDamageAdvantage": "<strong>{spell}</strong>: {name} hat Schaden erlitten und wiederholt den Rettungswurf auf {ability} im Vorteil. Bei einem Erfolg endet der Effekt."
 }

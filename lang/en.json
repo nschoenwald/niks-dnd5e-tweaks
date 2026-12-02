@@ -466,5 +466,12 @@
   "ND5T.ArcaneWard.ProjectGone": "The creature or the wizard is no longer there.",
   "ND5T.ArcaneWard.NoGM": "Projected Ward needs a connected GM.",
 
-  "ND5T.GuidingBolt.EffectDescription": "On a hit, the next attack roll made against this creature before the end of the caster's next turn has Advantage."
+  "ND5T.GuidingBolt.EffectDescription": "On a hit, the next attack roll made against this creature before the end of the caster's next turn has Advantage.",
+
+  "ND5T.RepeatSaves.Prompt": "<strong>{spell}</strong>: {name} repeats the {ability} save at the end of its turn. A success ends it.",
+  "ND5T.RepeatSaves.Saved": "Succeeded: {spell} ends",
+  "ND5T.RepeatSaves.Failed": "Failed: {spell} continues",
+  "ND5T.RepeatSaves.Resisted": "Legendary Resistance: {spell} ends",
+  "ND5T.RepeatSaves.PromptDamage": "<strong>{spell}</strong>: {name} took damage and repeats the {ability} save. A success ends it.",
+  "ND5T.RepeatSaves.PromptDamageAdvantage": "<strong>{spell}</strong>: {name} took damage and repeats the {ability} save with Advantage. A success ends it."
 }

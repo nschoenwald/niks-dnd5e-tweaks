@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.141.0] - 2026-12-02
+### Added
+- **Repeat Saves at End of Turn**: At the end of a creature's turn, effects it repeats a save against, such as *Hold Person*, *Slow*, *Confusion* or *Blindness/Deafness*, and monster abilities worded the same way, get a save prompt with the right ability and DC. The roll dialog opens for the creature's player (or the GM), and a success or a Legendary Resistance ends the effect. A creature under *Tasha's Hideous Laughter* also repeats the save with Advantage each time it takes damage. Also covers magic items and creature abilities from the other official books worded the same way. The GM can switch to the prompt card only or to rolling automatically.
+
 ## [14.140.0] - 2026-12-02
 ### Added
 - **Guiding Bolt Automation**: The next attack roll against a creature hit by *Guiding Bolt* has Advantage and uses up the effect, until the end of the caster's next turn. The creature gets the spell's effect when the damage is applied, if nothing else applies it.
