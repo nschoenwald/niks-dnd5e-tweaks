@@ -424,5 +424,15 @@
   "ND5T.AlertSwap.Gone": "Dieser Kampfteilnehmer ist nicht mehr im Kampf.",
   "ND5T.AlertSwap.NotPossible": "Dieser Initiativetausch ist nicht mehr möglich.",
   "ND5T.AlertSwap.NoGM": "Zum Tauschen der Initiative muss ein SL verbunden sein.",
-  "ND5T.AlertSwap.ContextMenu": "Initiative tauschen (Wachsam)"
+  "ND5T.AlertSwap.ContextMenu": "Initiative tauschen (Wachsam)",
+
+  "ND5T.HealerFeat.NoKit": "{name} hat keine Heilerausrüstung mit verbleibenden Anwendungen. Kampfsanitäter benötigt eine.",
+  "ND5T.HealerFeat.OneTarget": "Kampfsanitäter: Visiere genau eine Kreatur an, um ihren Trefferpunktwürfel zu verwenden. Ohne Verbrauch gewürfelt.",
+  "ND5T.HealerFeat.NoHitDice": "{name} hat keine Trefferpunktwürfel mehr für Kampfsanitäter.",
+  "ND5T.HealerFeat.NoGM": "Ein SL muss verbunden sein, damit Kampfsanitäter den Trefferpunktwürfel und die Anwendung der Heilerausrüstung verbraucht.",
+  "ND5T.HealerFeat.WillSpend": "Kampfsanitäter: Das Anwenden der Heilung verbraucht einen {die}-Trefferpunktwürfel von {name} und eine Anwendung der Heilerausrüstung.",
+  "ND5T.HealerFeat.SpentDie": "Kampfsanitäter: {name} hat einen {die}-Trefferpunktwürfel verbraucht.",
+  "ND5T.HealerFeat.NoDieLeft": "Kampfsanitäter: {name} hatte keinen Trefferpunktwürfel mehr.",
+  "ND5T.HealerFeat.KitLeft": "Heilerausrüstung: noch {uses} Anwendungen.",
+  "ND5T.HealerFeat.NoKitSpent": "Es wurde keine Anwendung einer Heilerausrüstung verbraucht."
 }

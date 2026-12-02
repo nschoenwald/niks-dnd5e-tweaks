@@ -211,6 +211,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableHealerFeat",
+                            introduced: "14.137.0",
+                            pairedWith: "enableHealerFeat",
+                            name: "Healer Feat Automation",
+                            hint: "Battle Medic uses your target's Hit Point Die, and Healing Rerolls reroll 1s on your healing spells (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableDeathSavePrompt",
                             introduced: "14.28.5",
                             pairedWith: "enableDeathSavePrompt",
@@ -1705,6 +1715,27 @@ export function getSettingsSchema() {
                             default: false,
                             scope: "world",
                             parentKey: "enablePlayerDamagePrompt"
+                        },
+                        {
+                            key: "enableHealerFeat",
+                            introduced: "14.137.0",
+                            docs: "healer-feat-automation",
+                            keywords: ["Healer", "feat", "Battle Medic", "Healer's Kit", "Hit Point Dice", "Hit Dice", "reroll"],
+                            name: "Healer Feat Automation",
+                            hint: "Battle Medic of the 2024 Healer feat is a single entry that rolls the target's largest Hit Point Die. Applying the healing spends that die and a use of the Healer's Kit (a warning shows when there is no kit with uses).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "healerFeatHealingRerolls",
+                            introduced: "14.137.0",
+                            name: "Healing Rerolls for Spells",
+                            hint: "Healing spells cast by a creature with the 2024 Healer feat reroll 1s on their healing dice.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableHealerFeat"
                         },
                         {
                             key: "enableHealingContextMenu",

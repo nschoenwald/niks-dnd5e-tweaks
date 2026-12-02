@@ -438,5 +438,15 @@
   "ND5T.AlertSwap.Gone": "This combatant is no longer in combat.",
   "ND5T.AlertSwap.NotPossible": "This initiative swap is no longer possible.",
   "ND5T.AlertSwap.NoGM": "A GM must be connected to swap initiative.",
-  "ND5T.AlertSwap.ContextMenu": "Swap Initiative (Alert)"
+  "ND5T.AlertSwap.ContextMenu": "Swap Initiative (Alert)",
+
+  "ND5T.HealerFeat.NoKit": "{name} has no Healer's Kit with uses left. Battle Medic needs one.",
+  "ND5T.HealerFeat.OneTarget": "Battle Medic: target exactly one creature to use its Hit Point Die. Rolled without spending one.",
+  "ND5T.HealerFeat.NoHitDice": "{name} has no Hit Point Dice left to spend for Battle Medic.",
+  "ND5T.HealerFeat.NoGM": "A GM must be connected to spend the Hit Point Die and the Healer's Kit use for Battle Medic.",
+  "ND5T.HealerFeat.WillSpend": "Battle Medic: applying the healing spends a {die} Hit Point Die of {name} and a use of the Healer's Kit.",
+  "ND5T.HealerFeat.SpentDie": "Battle Medic: {name} spent a {die} Hit Point Die.",
+  "ND5T.HealerFeat.NoDieLeft": "Battle Medic: {name} had no Hit Point Die left to spend.",
+  "ND5T.HealerFeat.KitLeft": "Healer's Kit: {uses} uses left.",
+  "ND5T.HealerFeat.NoKitSpent": "No Healer's Kit use was spent."
 }

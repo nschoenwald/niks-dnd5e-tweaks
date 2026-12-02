@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.137.0] - 2026-12-02
+### Added
+- **Healer Feat Automation**: The 2024 *Healer* feat's Battle Medic is a single entry that heals with the target's largest remaining Hit Point Die. Applying the healing spends that Hit Point Die and a use of the Healer's Kit, and the card shows what was spent. A warning shows when there is no Healer's Kit with uses left. Healing spells cast by a creature with the feat also reroll 1s (*Healing Rerolls*).
+
 ## [14.136.0] - 2026-12-02
 ### Added
 - **Alert Initiative Swap**: After a creature with the 2024 *Alert* feat rolls initiative, a card whispered to its owners lets it swap initiative with an ally in the same combat, until the next turn starts. Allies who roll later are added to the card, and neither creature may be Incapacitated. The swap is also in the combat tracker's right-click menu.

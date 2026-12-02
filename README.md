@@ -99,6 +99,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Player Damage Prompt](#player-damage-prompt)** | Rolls & Damage | ❌ Disabled | Yes |
 | **[Thrown Attack Mode](#thrown-attack-mode)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Healing Roll Context Menu](#healing-roll-context-menu)** | Rolls & Damage | ✅ Enabled | No |
+| **[Healer Feat Automation](#healer-feat-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Auto-Rotate Prone / Unconscious / Dead Tokens](#auto-rotate-prone--unconscious--dead-tokens)** | Conditions & Effects | ✅ Enabled | No |
 | **[Prone Rules (Crawling, Standing Up & Attacks)](#prone-rules)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Condition Advantage & Disadvantage](#condition-advantage--disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
@@ -603,6 +604,15 @@ When you attack with a weapon that has the Thrown property (*Dagger*, *Handaxe*,
 * Only checked when the attack has exactly one target.
 * With midi-qol, a mode a macro hands to the workflow is kept.
 
+### Healer Feat Automation
+Automates the 2024 *Healer* feat from the Player's Handbook.
+* **One Battle Medic entry**: Using the feat no longer asks for the die size. With one creature targeted, it uses the healing activity matching that creature's largest remaining Hit Point Die, so a Fighter is healed with a d10.
+* **The target's die**: The healing roll always uses the target's largest remaining Hit Point Die and rerolls 1s, whichever die the activity names. A target without Hit Point Dice left can't be healed this way. Without exactly one target, the activity's own die is rolled and nothing is spent.
+* **Spent when applied**: Applying the healing (from the card's damage tray, the right-click menu or midi-qol) spends one of the target's Hit Point Dice of that size and one use of the healer's Healer's Kit. An empty kit is used up as usual. Each roll spends only once, and the card shows what was spent. A GM must be connected.
+* **Healer's Kit**: A warning shows when the healer has no Healer's Kit with uses left. The healing can still be rolled and applied.
+* **Healing Rerolls for Spells**: Healing spells cast by a creature with the feat reroll 1s on their healing dice (sub-setting). Temporary Hit Points aren't affected.
+* Only the 2024 feat counts (by its source rules, or by the world's rules when the feat has none).
+
 ### Healing Roll Context Menu
 Adds **Apply Damage**, **Apply Healing** and **Apply Temp HP** to the right-click menu of healing roll chat cards. Takes effect after reloading.
 
@@ -862,6 +872,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 |---|---|
 | **Auto-Open Damage for Saves** | **Disabled** (midi-qol handles save damage workflows). |
 | **Alert Initiative Swap** | **Compatible**. midi-qol's *Auto Reroll Initiative* each round doesn't offer a swap; rolls made through the tracker or sheet do. |
+| **Healer Feat Automation** | **Compatible**. Healing that midi-qol applies spends the Hit Point Die and the kit use, like healing applied from the card. |
 | **Summon Initiative** | **Compatible**. With midi-qol's *Auto Reroll Initiative*, followers are put back on their summoner's initiative after each reroll. A companion's attacks in a shared turn don't count as opportunity attacks, but midi-qol's action-used marker isn't set for the companion. |
 | **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
 | **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |

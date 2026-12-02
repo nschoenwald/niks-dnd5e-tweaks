@@ -4983,3 +4983,16 @@ body.nd5t-no-target-warning .nd5t-no-target-banner > i {
     font-weight: bold;
     letter-spacing: 0.05em;
 }
+
+/* ── Healer Feat Automation ─────────────────────────────────────────── */
+/* What a Battle Medic roll spends, below the healing roll. Inherits the card's text color (light and dark chat). */
+
+.chat-message .nd5t-battle-medic {
+    margin-top: 0.25rem;
+    font-size: var(--font-size-12);
+    opacity: 0.85;
+}
+
+.chat-message .nd5t-battle-medic i {
+    margin-right: 0.25rem;
+}
