@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.134.1] - 2026-12-02
+### Fixed
+- **Armor Class on Hover**: The settings dashboard (Configure Settings → Nik's Tweaks) failed to open since 14.133.0 because of how the *Armor Class Label Position* and *Who Sees Other Creatures' AC* options were described. It opens again.
+
 ## [14.134.0] - 2026-12-02
 ### Added
 - **Long Range Disadvantage**: Attacks with a ranged weapon, or a thrown weapon in the *Thrown* attack mode, have Disadvantage when the target is beyond the weapon's normal range but within its long range. Sharpshooter lifts it. Switched off while Automated Conditions 5e or midi-qol's range check are active.

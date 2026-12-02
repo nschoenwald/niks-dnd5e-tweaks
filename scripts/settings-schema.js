@@ -409,7 +409,11 @@ export function getSettingsSchema() {
                             hint: "Where the Armor Class label appears. Pick the same side as Simple Cover 5e's Hover Label Position to show both labels next to each other.",
                             type: "Select",
                             default: "above",
-                            choices: { above: "Above the token", on: "Centered on the token", below: "Below the token" },
+                            choices: [
+                                { value: "above", label: "Above the token" },
+                                { value: "on", label: "Centered on the token" },
+                                { value: "below", label: "Below the token" }
+                            ],
                             scope: "client",
                             parentKey: "clientEnableHoverArmorClass"
                         },
@@ -856,12 +860,12 @@ export function getSettingsSchema() {
                             hint: "The GM always sees every AC, and players always see the AC of their own tokens. This decides whether players also see the AC of other creatures. Follow D&D 5e uses the system's Attack Roll Visibility setting: only when it shows everything, including the target's AC.",
                             type: "Select",
                             default: "system",
-                            choices: {
-                                system: "Follow D&D 5e (Attack Roll Visibility)",
-                                all: "Players see every AC",
-                                owned: "Players see only their own tokens",
-                                gm: "Only the GM"
-                            },
+                            choices: [
+                                { value: "system", label: "Follow D&D 5e (Attack Roll Visibility)" },
+                                { value: "all", label: "Players see every AC" },
+                                { value: "owned", label: "Players see only their own tokens" },
+                                { value: "gm", label: "Only the GM" }
+                            ],
                             scope: "world",
                             parentKey: "enableHoverArmorClass"
                         },
