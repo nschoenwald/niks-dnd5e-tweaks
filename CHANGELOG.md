@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.144.0] - 2026-12-03
+### Added
+- **Conditional Damage Bonuses**: Vorpal weapons (*Vorpal Sword*, and the SRD's *Vorpal Longsword*, *Greatsword* and *Scimitar*) ignore Resistance to Slashing damage. The damage tray and **Apply Damage** take it into account automatically. Not with midi-qol, where the weapon's *Ignore Traits* setting does it.
+
+### Fixed
+- **Legendary Action Placeholders**: Creatures added to a combat after it started now get placeholders too. A legendary creature joining a running combat gets placeholders after the other creatures' turns, and any newcomer gets one after its own turn once it rolls initiative. Placeholders for turns already taken this round are added when the next round begins.
+- **Detailed Roll Breakdown Overlay**: Rolls with many dice (e.g. *Meteor Swarm*) wrap onto several lines instead of running out of the popover, and the die label stays visible.
+- **Remove Areas When Concentration Ends**: No more "Region … does not exist" error when concentration ends on a spell whose area another module (such as midi-qol) had linked to the concentration.
+
 ## [14.143.1] - 2026-12-02
 ### Fixed
 - **Healer Feat Automation**: Turning off **Healing Rerolls for Spells** now really stops healing spells from rerolling 1s. Characters with the 2014 *Healer* feat, which has no such reroll, no longer get it.

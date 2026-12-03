@@ -3885,19 +3885,28 @@ body.crlngn-ui.nft-crlngn-theme-active.nd5t-chat-card-styling .chat-popout .mess
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    flex: 1;
+    /* Content width: the right side takes the rest and wraps long dice lists (a basis of 0 here let them squeeze
+       the label away and overflow the popover) */
+    flex: 0 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.nd5t-roll-breakdown .nd5t-row-left > .nd5t-die-badge {
+    flex-shrink: 0;
+}
+
 .nd5t-roll-breakdown .nd5t-row-right {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     margin-inline-start: 12px;
     font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
+    flex: 1 1 0;
+    min-width: min-content;
 }
 
 /* Base Die Row & Formula Elements */
@@ -3923,8 +3932,12 @@ body.crlngn-ui.nft-crlngn-theme-active.nd5t-chat-card-styling .chat-popout .mess
 .nd5t-roll-breakdown .nd5t-dice-rolls,
 .nd5t-roll-breakdown .nd5t-dice-formula {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 3px;
+    justify-content: flex-end;
+    gap: 2px 3px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .nd5t-roll-breakdown .nd5t-formula-op {

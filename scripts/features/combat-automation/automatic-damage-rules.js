@@ -6,10 +6,12 @@
  *              - Fists of Fury, Clean Hits (World of Warcraft): Unarmed Strike and Light weapon damage dice treat 1s as 2s.
  *              - Metamorphosis, Devourer (World of Warcraft): force damage dice treat 1s and 2s as 3s.
  *              - Unholy Rune (World of Warcraft): its extra necrotic damage only on the first hit each turn.
+ *              - Vorpal weapons (DMG): their damage ignores Resistance to Slashing damage.
  *
  * @introduced v14.104.0
  * @updated v14.143.1 (Healer's reroll on healing spells removed: Healer Feat Automation does it, behind its own
  *   sub-setting and only for the 2024 feat; Tavern Brawler's reroll only for the 2024 feat, the 2014 feat keeps the d4)
+ * @updated v14.144.0 (Vorpal weapons ignore Resistance to Slashing damage)
  */
 import { MODULE_ID, isFeatureActive, log, debug } from "../../context.js";
 import { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedThisTurn } from "./conditional-damage/index.js";
@@ -32,6 +34,14 @@ import { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedT
  *      text limits it to the first creature hit each turn. preRollDamage decides whether this is a later hit in the
  *      combat turn; dnd5e then rebuilds `ruleBonus` for every roll in `_buildDamageConfig` (dialog and fast-forward,
  *      6.1.0 and 6.1.1), so the rune's value is removed afterwards, in `dnd5e.postBuildDamageRollConfig`.
+ *    - Vorpal weapons: "slashing" is added to the roll process's `applicationOptions.ignore.resistance`, the same
+ *      option dnd5e's own "Ignore Resistance" effect rule (`dnd5e.damage.ignore.resistance`) fills in
+ *      `getDamageConfig`. `DamageRoll.buildPost` stores it on the damage message (`system.applicationOptions`), and
+ *      the damage tray and the "Apply Damage" context menu honour it for every target. A weapon counts as vorpal if
+ *      its identifier contains "vorpal" (SRD 2014: `vorpal-longsword` …), or an applied enchantment comes from an
+ *      item with such an identifier (DMG 2024: the "Vorpal Sword" enchantment on a base weapon, which keeps the base
+ *      weapon's identifier); the English names are the fallback. midi-qol applies damage itself and doesn't read
+ *      this option (there: the activity's Ignore Traits, Resistance: Slashing).
  *  - dnd5e.postDamageRollConfiguration (final damage types, e.g. picked in the dialog): Die modifiers on the built
  *    rolls, then `resetFormula()`.
  *    - Clean Hits (`fists-of-fury`): attack damage with an Unarmed Strike or a Light weapon, every die "min2".
@@ -150,7 +160,7 @@ function _hasMetamorphosisForm(actor, pattern) {
 // ── Before the dialog ────────────────────────────────────────────────
 
 /**
- * dnd5e.preRollDamage: Tavern Brawler and the Unholy Rune limit.
+ * dnd5e.preRollDamage: Tavern Brawler, the Unholy Rune limit and vorpal weapons.
  * @param {object} config
  */
 function _onPreRollDamage(config) {
@@ -158,6 +168,7 @@ function _onPreRollDamage(config) {
         if (config?.hookNames && !config.hookNames.includes("damage")) return;
         if (!isFeatureActive("enableConditionalDamage", "clientEnableConditionalDamage")) return;
         const activity = config?.subject;
+        _applyVorpal(config, activity);
         const actor = activity?.actor;
         if (!actor || (activity.type !== "attack")) return;
         _applyTavernBrawler(config, activity, actor);
@@ -190,6 +201,62 @@ function _applyTavernBrawler(config, activity, actor) {
     baseRoll.options ??= {};
     baseRoll.options.nd5tTavernBrawler = true;
     debug(`Automatic Damage Rules | Tavern Brawler: ${actor.name}'s Unarmed Strike rolls ${first}`);
+}
+
+/** Identifier part and English name fallback of vorpal weapons. */
+const VORPAL_IDENTIFIER = "vorpal";
+const VORPAL_NAME_PATTERN = /\bvorpal\b/i;
+
+/**
+ * Whether an item's identifier marks it as vorpal.
+ * @param {Item5e|object} item
+ * @returns {boolean}
+ */
+function _hasVorpalIdentifier(item) {
+    const identifier = item?.system?.identifier;
+    return (typeof identifier === "string") && identifier.toLowerCase().includes(VORPAL_IDENTIFIER);
+}
+
+/**
+ * Whether a weapon is vorpal: by its own identifier, by an applied enchantment from a vorpal item (DMG 2024), or by
+ * its English name.
+ * @param {Item5e} item
+ * @returns {boolean}
+ */
+function _isVorpalWeapon(item) {
+    if (item?.type !== "weapon") return false;
+    if (_hasVorpalIdentifier(item)) return true;
+    for (const effect of item.effects ?? []) {
+        if (!effect.isAppliedEnchantment || !effect.active) continue;
+        let source = null;
+        try {
+            const origin = effect.origin ? fromUuidSync(effect.origin, { strict: false }) : null;
+            source = (origin instanceof Item) ? origin : (origin?.item ?? null);
+        } catch {
+            source = null;
+        }
+        if (source ? _hasVorpalIdentifier(source) : VORPAL_NAME_PATTERN.test(effect.name ?? "")) return true;
+    }
+    return VORPAL_NAME_PATTERN.test(item.name ?? "");
+}
+
+/**
+ * Vorpal weapons: the damage message ignores Resistance to Slashing damage.
+ * @param {object} config
+ * @param {Activity} activity
+ */
+function _applyVorpal(config, activity) {
+    const item = activity?.item;
+    if (!_isVorpalWeapon(item)) return;
+    config.applicationOptions ??= {};
+    const options = config.applicationOptions;
+    if (options.ignore === true) return;
+    options.ignore ??= {};
+    if (options.ignore.resistance === true) return;
+    if (!(options.ignore.resistance instanceof Set)) options.ignore.resistance = new Set(options.ignore.resistance ?? []);
+    if (options.ignore.resistance.has("slashing")) return;
+    options.ignore.resistance.add("slashing");
+    debug(`Automatic Damage Rules | Vorpal: ${item.name}'s damage ignores Resistance to Slashing damage`);
 }
 
 /**
@@ -279,5 +346,5 @@ export function initAutomaticDamageRules() {
     Hooks.on("dnd5e.preRollDamage", _onPreRollDamage);
     Hooks.on("dnd5e.postDamageRollConfiguration", _onPostDamageRollConfiguration);
     Hooks.on("dnd5e.postBuildDamageRollConfig", _onPostBuildDamageRollConfig);
-    log("Automatic Damage Rules | Hooked damage rolls (Tavern Brawler, Clean Hits, Devourer, Unholy Rune).");
+    log("Automatic Damage Rules | Hooked damage rolls (Tavern Brawler, Clean Hits, Devourer, Unholy Rune, Vorpal).");
 }

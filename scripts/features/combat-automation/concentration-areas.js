@@ -5,6 +5,8 @@
  *              concentration and the effects that depended on it, in case concentration was ended by accident.
  *
  * @introduced v14.142.0
+ * @updated v14.144.0 (Regions dnd5e deletes as dependents are recognised by id: no "Region … does not exist" error
+ *   when one is linked under its MeasuredTemplate uuid, e.g. by midi-qol)
  *
  * dnd5e (6.1) deletes a concentration effect's dependents (effects, activities, items, actors) when it ends, but its
  * placed areas are Regions, which it never links to the effect. They carry `flags.dnd5e.item` (the item's UUID) and
@@ -64,7 +66,10 @@ function _onDeleteActiveEffect(effect, options) {
     let linked = new Set();
     try {
         const docs = effect.getDependents();
-        linked = new Set(docs.map(d => d?.uuid));
+        // By id, not uuid: V14's MeasuredTemplate compatibility layer shares the region's id but has its own uuid
+        // (`Scene.x.MeasuredTemplate.y`), and dependents can be linked under either. Deleting such a region here
+        // too made dnd5e's own batch delete fail with "Region … does not exist"
+        linked = new Set(docs.map(d => d?.id).filter(Boolean));
         dependents = docs.filter(d => d instanceof ActiveEffect && d.parent)
             .map(d => ({ parentUuid: d.parent.uuid, data: d.toObject() }));
     } catch (err) {
@@ -79,7 +84,7 @@ function _onDeleteActiveEffect(effect, options) {
         restored: false
     };
     // Regions linked as dependents (midi-qol's addDependent) are deleted by dnd5e itself
-    _remove(actor, regions.filter(r => !linked.has(r.uuid)), saved).catch(err => console.error(`${MODULE_ID} | Concentration Areas: could not remove the areas`, err));
+    _remove(actor, regions.filter(r => !linked.has(r.id)), saved).catch(err => console.error(`${MODULE_ID} | Concentration Areas: could not remove the areas`, err));
 }
 
 /**

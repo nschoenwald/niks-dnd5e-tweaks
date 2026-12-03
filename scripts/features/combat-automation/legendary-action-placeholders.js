@@ -36,6 +36,18 @@
  * shared initiative is changed on the CombatantGroup, not on its members.
  * @updated v14.110.0 (A summon following its summoner shares the summoner's tie breaker)
  * @updated v14.118.1 (Placeholders are created when any GM starts the combat, not only the active GM)
+ * @updated v14.144.0 (Creatures added after the combat started get placeholders too)
+ *
+ * Later additions (`_syncPlaceholders`, active GM only): when a creature joins a started combat, or one of them gets
+ * its initiative changed (usually the newcomer rolling it), the turn order is checked again. Creatures are grouped as
+ * above, but existing placeholders and creatures without initiative split groups. A group that needs a placeholder
+ * and isn't directly followed by one gets a new one; a group directly followed by one adds its new members to that
+ * placeholder's flags. Nothing is moved or removed. When the next creature ties with the group (initiative within
+ * PLACEHOLDER_OFFSET), it and everything right behind it that would tie in turn is lowered by TIE_BREAKER_STEP, so
+ * the new placeholder fits in between without changing the creatures' order. Foundry keeps the current turn by
+ * index, so a placeholder inserted before it would move the turn to another combatant (and correcting `turn`
+ * afterwards would fire every updateCombat handler, e.g. midi-qol untargets all tokens). So groups that already had
+ * their turn this round wait: the sync runs again when the round changes and adds theirs then.
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -635,6 +647,157 @@ function _handleActiveEffectChange(effect, changed = null) {
     }
 }
 
+/** Pending placeholder syncs, by combat id. */
+const _pendingSyncs = new Map();
+
+/** Combats whose placeholders are being synced right now, by id. */
+const _runningSyncs = new Set();
+
+/** Combats whose start placeholders this client is creating right now, by id. */
+const _startingCombats = new Set();
+
+/**
+ * Queue a placeholder sync for a started combat (on the active GM), once for several changes in a row.
+ * @param {Combat} [combat]
+ */
+function _queuePlaceholderSync(combat) {
+    if (!combat?.started || !game.users.activeGM?.isSelf) return;
+    if (!getSetting("enableLegendaryActionPlaceholders")) return;
+    clearTimeout(_pendingSyncs.get(combat.id));
+    _pendingSyncs.set(combat.id, setTimeout(() => {
+        _pendingSyncs.delete(combat.id);
+        if (_runningSyncs.has(combat.id) || _startingCombats.has(combat.id)) {
+            _queuePlaceholderSync(combat);
+            return;
+        }
+        _runningSyncs.add(combat.id);
+        _syncPlaceholders(combat)
+            .catch(err => console.error(`${MODULE_ID} | Failed to add legendary action placeholders:`, err))
+            .finally(() => _runningSyncs.delete(combat.id));
+    }, 250));
+}
+
+/**
+ * Add the placeholders a started combat is missing, e.g. after a legendary creature (or any creature after whose turn
+ * one may act) joined it. See "Later additions" in the header.
+ * @param {Combat} combat
+ * @returns {Promise<void>}
+ */
+async function _syncPlaceholders(combat) {
+    if (!combat?.started || combat.destroyed || !game.combats?.has(combat.id)) return;
+    if (!getSetting("enableLegendaryActionPlaceholders")) return;
+    _invalidateLegendaryCache(combat);
+    const turns = combat.turns ?? [];
+    const legendary = turns.filter(c => !_isPlaceholder(c) && isLegendaryCombatant(c));
+    if (!legendary.length) return;
+    const mode = _getPlacementMode();
+
+    // Groups acting together; placeholders and creatures without initiative split them
+    const groups = [];
+    let run = [];
+    const flush = () => {
+        if (run.length) groups.push(..._groupCreatures(run));
+        run = [];
+    };
+    for (const c of turns) {
+        if (_isPlaceholder(c) || !Number.isNumeric(c.initiative)) flush();
+        else run.push(c);
+    }
+    flush();
+
+    // Initiatives after the pending tie breakers. A core combatant group's members share the group's initiative
+    const groupUpdates = new Map();
+    const combatantUpdates = new Map();
+    const initiativeOf = c => {
+        const group = _coreGroup(c);
+        if (group && groupUpdates.has(group.id)) return groupUpdates.get(group.id);
+        return combatantUpdates.get(c.id) ?? c.initiative;
+    };
+    const lower = (c, value) => {
+        const group = _coreGroup(c);
+        if (group) groupUpdates.set(group.id, value);
+        else combatantUpdates.set(c.id, value);
+    };
+
+    const flagUpdates = [];
+    const placements = [];
+    for (const group of groups) {
+        if (!legendary.some(l => group.some(c => _canActAfter(l, c, mode)))) continue;
+        const last = group.at(-1);
+        const index = turns.indexOf(last);
+        // Already acted this round: inserting before the current turn would move it. Added at the next round
+        if (index < (combat.turn ?? 0)) continue;
+        const next = turns[index + 1];
+
+        // Already followed by a placeholder: it covers new members of the group too
+        if (_isPlaceholder(next)) {
+            const ids = next.flags?.[MODULE_ID]?.afterCombatantIds ?? [];
+            if (group.some(c => !ids.includes(c.id))) {
+                flagUpdates.push({
+                    _id: next.id,
+                    [`flags.${MODULE_ID}.afterCombatantId`]: last.id,
+                    [`flags.${MODULE_ID}.afterCombatantIds`]: group.map(c => c.id)
+                });
+            }
+            continue;
+        }
+
+        const initiative = Number((initiativeOf(last) - PLACEHOLDER_OFFSET).toFixed(5));
+        // Lower the creatures right behind that would tie with the new placeholder (each below the one before it)
+        let floor = initiative;
+        const loweredGroups = new Set();
+        for (let i = index + 1; i < turns.length; i++) {
+            const c = turns[i];
+            // Members of one core group share its initiative: the group is lowered once
+            const coreGroup = _coreGroup(c);
+            if (coreGroup && loweredGroups.has(coreGroup.id)) continue;
+            const current = initiativeOf(c);
+            if (!Number.isNumeric(current) || (current < floor)) break;
+            lower(c, Number((current - TIE_BREAKER_STEP).toFixed(5)));
+            if (coreGroup) loweredGroups.add(coreGroup.id);
+            floor = initiativeOf(c);
+        }
+        placements.push({ group, last, initiative });
+    }
+
+    if (!flagUpdates.length && !placements.length) return;
+    if (!game.combats?.has(combat.id)) return;
+    const syncOptions = { nd5tPlaceholderSync: true, turnEvents: false };
+
+    if (flagUpdates.length) await combat.updateEmbeddedDocuments("Combatant", flagUpdates, syncOptions);
+    if (groupUpdates.size) {
+        await combat.updateEmbeddedDocuments("CombatantGroup",
+            Array.from(groupUpdates, ([_id, initiative]) => ({ _id, initiative })), syncOptions);
+    }
+    if (combatantUpdates.size) {
+        // Lowering keeps the turn order, so the current turn stays where it is
+        await combat.updateEmbeddedDocuments("Combatant",
+            Array.from(combatantUpdates, ([_id, initiative]) => ({ _id, initiative })), syncOptions);
+    }
+    if (!placements.length) return;
+
+    const img = await _resolveIcon(getSetting("legendaryActionPlaceholderIcon"));
+    const showToPlayers = getSetting("showLegendaryActionPlaceholders");
+    const newCombatants = placements.map(({ group, last, initiative }) => ({
+        name: game.i18n.localize("ND5T.LegendaryActionPlaceholder") || "Legendary Action Placeholder",
+        // A visible placeholder after a hidden group would give its position away
+        hidden: !showToPlayers || group.every(c => c.hidden),
+        img,
+        initiative,
+        flags: {
+            [MODULE_ID]: {
+                isLegendaryPlaceholder: true,
+                afterCombatantId: last.id,
+                afterCombatantIds: group.map(c => c.id)
+            }
+        }
+    }));
+
+    // All after the current turn, so its index stays the same
+    debug(`Legendary Action Placeholders | Adding ${newCombatants.length} placeholders to combat ${combat.id} after it started.`);
+    await combat.createEmbeddedDocuments("Combatant", newCombatants, syncOptions);
+}
+
 /**
  * Preloads an image path using HTMLImageElement to test whether it can be loaded.
  * @param {string} src
@@ -762,12 +925,14 @@ export function initLegendaryActionPlaceholders() {
     Hooks.on("createCombatant", c => {
         _invalidateLegendaryCache(c.combat);
         if (c.combat?.isView && isLegendaryPlaceholderTurn(c.combat)) c.combat._updateTurnMarkers();
+        if (!_isPlaceholder(c)) _queuePlaceholderSync(c.combat);
     });
     Hooks.on("deleteCombatant", c => {
         _invalidateLegendaryCache(c.combat);
         if (c.combat?.isView && isLegendaryPlaceholderTurn(c.combat)) c.combat._updateTurnMarkers();
     });
-    Hooks.on("updateCombatant", (c, changed) => {
+    Hooks.on("updateCombatant", (c, changed, options) => {
+        if (("initiative" in changed) && !options?.nd5tPlaceholderSync && !_isPlaceholder(c)) _queuePlaceholderSync(c.combat);
         if ("actorId" in changed || changed.system?.resources?.legact?.max !== undefined) {
             _invalidateLegendaryCache(c.combat);
         }
@@ -775,6 +940,10 @@ export function initLegendaryActionPlaceholders() {
             && c.combat?.isView && isLegendaryPlaceholderTurn(c.combat)) {
             c.combat._updateTurnMarkers();
         }
+    });
+    // Groups that had already acted when a creature joined get their placeholder at the next round
+    Hooks.on("updateCombat", (combat, changed) => {
+        if ("round" in changed) _queuePlaceholderSync(combat);
     });
     Hooks.on("updateToken", (tokenDoc, changed) => {
         if (("hidden" in changed || "disposition" in changed) && game.combat?.isView && isLegendaryPlaceholderTurn(game.combat)) {
@@ -855,11 +1024,14 @@ export function initLegendaryActionPlaceholders() {
     });
 
     Hooks.on("combatStart", async (combat) => {
+        let scheduled = false;
         try {
             _invalidateLegendaryCache(combat);
             // combatStart only runs on the client that started the combat (Combat#startCombat), which isn't
             // necessarily the active GM, so any GM may create the placeholders here
             if (!game.user.isGM) return;
+            // Later syncs on this client wait until the start placeholders exist
+            _startingCombats.add(combat.id);
 
             // Check if the setting is enabled
             if (!getSetting("enableLegendaryActionPlaceholders")) return;
@@ -961,6 +1133,7 @@ export function initLegendaryActionPlaceholders() {
                 };
             });
 
+            scheduled = true;
             queueMicrotask(async () => {
                 try {
                     if (!combat || combat.destroyed || !game.combats?.has(combat.id)) return;
@@ -968,11 +1141,11 @@ export function initLegendaryActionPlaceholders() {
                     // First give an additional minimal tie breaker to their initiative if needed
                     if (groupUpdates.length > 0) {
                         debug(`Legendary Action Placeholders | Applying minimal initiative tie breakers to ${groupUpdates.length} combatant groups in combat ${combat.id}.`);
-                        await combat.updateEmbeddedDocuments("CombatantGroup", groupUpdates);
+                        await combat.updateEmbeddedDocuments("CombatantGroup", groupUpdates, { nd5tPlaceholderSync: true });
                     }
                     if (combatantUpdates.length > 0) {
                         debug(`Legendary Action Placeholders | Applying minimal initiative tie breakers to ${combatantUpdates.length} combatants in combat ${combat.id}.`);
-                        await combat.updateEmbeddedDocuments("Combatant", combatantUpdates);
+                        await combat.updateEmbeddedDocuments("Combatant", combatantUpdates, { nd5tPlaceholderSync: true });
                     }
 
                     // Then place the legendary action placeholders
@@ -980,10 +1153,14 @@ export function initLegendaryActionPlaceholders() {
                     await combat.createEmbeddedDocuments("Combatant", newCombatants);
                 } catch (err) {
                     console.error(`Nik's DnD5e Tweaks | Failed to process legendary action placeholders:`, err);
+                } finally {
+                    _startingCombats.delete(combat.id);
                 }
             });
         } catch (err) {
             console.error(`Nik's DnD5e Tweaks | Error in combatStart hook for Legendary Action Placeholders:`, err);
+        } finally {
+            if (!scheduled) _startingCombats.delete(combat.id);
         }
     });
 }
