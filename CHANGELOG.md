@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.145.1] - 2026-12-05
+### Fixed
+- **Thrown Weapon Removal Choice**: The *Remove Thrown Weapon* label in the attack roll dialog no longer breaks onto two lines.
+
 ## [14.145.0] - 2026-12-05
 ### Added
 - **Combat Marks**: Effects in the official books that only mark a creature now apply their Advantage and Disadvantage. Faerie Fire gives Advantage on attacks against outlined creatures and cancels Invisible, Vicious Mockery gives Disadvantage on the next attack, Goading Attack and Compelled Duel give Disadvantage on attacks against anyone else, and Blur and Protection from Evil and Good give Disadvantage on attacks against the protected creature. Also covers Vow of Enmity, Distracting Strike, Feinting Attack, Protection, Eldritch Strike, Elder Champion, Crusher, Clairvoyant Combatant, Staff of Withering, the Fool card and more from the other official books. Marks that last for one roll are removed by it.

@@ -4238,7 +4238,8 @@ body.crlngn-ui.nft-crlngn-theme-active.nd5t-chat-card-styling .chat-popout .mess
 .dnd5e2.application.roll-configuration .form-group:has(input[name*="nd5t.conditional"]) > label,
 .roll-configuration .form-group:has(input[name*="nd5t.conditional"]) > label,
 .dnd5e2.application.roll-configuration .form-group.nd5t-conditional-group > label,
-.roll-configuration .form-group.nd5t-conditional-group > label {
+.roll-configuration .form-group.nd5t-conditional-group > label,
+.roll-configuration .form-group:has(input[name="nd5tRemoveThrown"]) > label {
     flex: 1 1 auto !important;
     max-width: calc(100% - 36px);
     line-height: 1.25;
@@ -4248,7 +4249,8 @@ body.crlngn-ui.nft-crlngn-theme-active.nd5t-chat-card-styling .chat-popout .mess
 .dnd5e2.application.roll-configuration .form-group:has(input[name*="nd5t.conditional"]) > .form-fields,
 .roll-configuration .form-group:has(input[name*="nd5t.conditional"]) > .form-fields,
 .dnd5e2.application.roll-configuration .form-group.nd5t-conditional-group > .form-fields,
-.roll-configuration .form-group.nd5t-conditional-group > .form-fields {
+.roll-configuration .form-group.nd5t-conditional-group > .form-fields,
+.roll-configuration .form-group:has(input[name="nd5tRemoveThrown"]) > .form-fields {
     flex: 0 0 auto !important;
     width: auto;
     display: flex;

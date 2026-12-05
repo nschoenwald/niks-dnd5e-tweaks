@@ -5,6 +5,7 @@
  *              the weapon stays unless it is ticked.
  *
  * @introduced v14.145.0
+ * @updated v14.145.1 (label no longer wraps)
  *
  * How it works
  *  - `AttackRollConfigurationDialog#_prepareConfigurationContext` is wrapped: for a weapon that offers a Thrown
