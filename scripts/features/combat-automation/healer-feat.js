@@ -4,6 +4,7 @@
  * use of the Healer's Kit, when the healing is applied. Healing Rerolls also reroll 1s on healing spells.
  *
  * @introduced v14.137.0
+ * @updated v14.147.0 (Chat scan capped at the last 100 messages)
  *
  * Healer (PHB 2024), Battle Medic: "If you have a Healer's Kit, you can expend one use of it and tend to a creature
  * within 5 feet of yourself as a Utilize action. That creature can expend one of its Hit Point Dice, and you then roll
@@ -42,6 +43,9 @@ const DIE_PATTERN = /(?<![\w@.])(\d*)d(\d+)((?:[a-z]+[<>=]*\d*)*)/gi;
 
 /** Roll messages whose spending is in progress on this (GM) client. */
 const _spending = new Set();
+
+/** How many of the newest chat messages are searched for a Battle Medic roll card. */
+const MAX_SCAN = 100;
 
 // ── Recognition ───────────────────────────────────────────────────────
 
@@ -297,8 +301,9 @@ function _rollCardFor(origin, actor) {
     if (matches(origin)) return origin;
     const rolls = origin.getAssociatedRolls?.("healing") ?? [];
     for (let i = rolls.length - 1; i >= 0; i--) if (matches(rolls[i])) return rolls[i];
+    // The roll card follows its usage card closely: look through the newest messages only
     const messages = game.messages.contents;
-    for (let i = messages.length - 1; i >= 0; i--) {
+    for (let i = messages.length - 1, checked = 0; (i >= 0) && (checked < MAX_SCAN); i--, checked++) {
         const m = messages[i];
         if ((m.getFlag(MODULE_ID, FLAG)?.usage === origin.id) && matches(m)) return m;
     }

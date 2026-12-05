@@ -6,6 +6,7 @@
  *
  * @introduced v14.141.0
  * @updated v14.146.0 (saves only on damage: Dominate Person, Dominate Beast, Dominate Monster, Enslave…)
+ * @updated v14.147.0 (Shared responsible-user rule)
  *
  * Which effects (`_repeatSaveFor`): active effects on the creature whose source activity or item says the target
  * repeats the save at the end of each of its turns and a success ends it. Known spells by identifier (2014 and 2024),
@@ -44,6 +45,7 @@ import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { deleteEffects } from "../../utils/effect-deletion.js";
 import { addRollModes } from "../../utils/attack-context.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { getResponsiblePlayer } from "../../utils/responsible-user.js";
 
 const CARD_FLAG = "repeatSave";
 const SAVE_FLAG = "repeatSaveRoll";
@@ -288,9 +290,7 @@ async function _prompt(actor, effect, save, { damage = false } = {}) {
  * @param {Actor5e} actor
  */
 function _requestDialog(message, actor) {
-    const player = game.users
-        .filter(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"))
-        .sort((a, b) => a.id.localeCompare(b.id))[0];
+    const player = getResponsiblePlayer(actor);
     if (!player) {
         _rollSave(message.id);
         return;

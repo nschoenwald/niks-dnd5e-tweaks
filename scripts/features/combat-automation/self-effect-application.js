@@ -12,6 +12,7 @@
  * @updated v14.118.1 (socket requests are checked against the sender)
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.121.1 (Undo of one of several effects stays undone after a re-render; flag sync reads V14 deletions)
+ * @updated v14.147.0 (Dropped pre-6.0 flag reads and 5.x / 6.0 fallbacks)
  */
 import { MODULE_ID, getSetting, debug, isFeatureActive } from "../../context.js";
 import { midiAppliesItemEffects } from "../../utils/module-compat.js";
@@ -144,9 +145,7 @@ function _hasManualSelfTarget(actor, results) {
     const activeTokenIds = new Set(activeTokens.map(t => t.id || t.document?.id));
 
     // 1. Check chat message flags / system targets from the activity usage
-    const msgTargets = results?.message?.system?.targets
-        || results?.message?.getFlag?.("dnd5e", "targets")
-        || results?.message?.flags?.dnd5e?.targets;
+    const msgTargets = results?.message?.system?.targets;
     if (Array.isArray(msgTargets) && msgTargets.length > 0) {
         const isSelfInMsg = msgTargets.some(t => {
             const targetActorUuid = t.actor ?? t.uuid;
@@ -223,15 +222,11 @@ async function _getApplicableEffects(activity) {
     const item = activity.item;
     const itemName = item?.name || "Effect";
 
-    // 1. Primary: DnD5e 6.0.0+ activity.getApplicableEffects()
-    if (typeof activity.getApplicableEffects === "function") {
-        const actEffects = await activity.getApplicableEffects();
-        if (actEffects && actEffects.length > 0) {
-            effects = Array.from(actEffects).filter(Boolean);
-        }
-    }
+    // 1. Primary: activity.getApplicableEffects()
+    const actEffects = await activity.getApplicableEffects();
+    if (actEffects?.length) effects = Array.from(actEffects).filter(Boolean);
 
-    // 2. Secondary: If getApplicableEffects() wasn't present or returned nothing,
+    // 2. Secondary: If getApplicableEffects() returned nothing,
     // resolve explicitly assigned effects from activity.applicableEffects or activity.effects.
     if (!effects.length) {
         const assignedEntries = activity.applicableEffects ?? activity.effects;
@@ -242,18 +237,10 @@ async function _getApplicableEffects(activity) {
         if (entryList.length > 0) {
             for (const entry of entryList) {
                 if (!entry) continue;
-                // Direct ActiveEffect document (DnD5e 5.x)
-                if (entry instanceof foundry.abstract.Document || entry.statuses || entry.changes) {
-                    effects.push(entry);
-                    continue;
-                }
                 // AppliedEffectField / EffectApplicationData
                 let doc = null;
                 if (typeof entry.getEffect === "function") {
                     try { doc = await entry.getEffect(); } catch (_) {}
-                }
-                if (!doc && entry.effect) {
-                    doc = entry.effect;
                 }
                 if (!doc && entry._id && item?.effects) {
                     doc = item.effects.get(entry._id);
@@ -307,11 +294,7 @@ function _isBlacklisted(activity, results) {
         activity.item?.identifier,
         activity.item?.system?.identifier,
         results?.message?.flavor,
-        results?.message?.system?.title,
-        results?.message?.flags?.dnd5e?.item?.name,
-        results?.message?.flags?.dnd5e?.item?.identifier,
-        results?.message?.flags?.dnd5e?.activity?.name,
-        results?.message?.flags?.dnd5e?.activity?.identifier
+        results?.message?.system?.title
     ];
 
     const rollCollections = [results?.rolls, results?.message?.rolls, results?.updates?.rolls];
@@ -958,7 +941,7 @@ async function _createEffectOnActor(actor, {
             if (effectData.img) updateData.img = effectData.img;
             if (effectData.name) updateData.name = effectData.name;
 
-            // Properly handle changes in both DnD5e 6.x (system.changes) and legacy (changes).
+            // The effect's changes live in `system.changes`.
             // Read the source data, not the prepared data: prepared conditions are Filter instances
             // whose definition is a private field, so they would be saved as an empty "{}" filter.
             const baseSystem = sourceEffect?.toObject ? sourceEffect.toObject().system : effectData.system;

@@ -5,6 +5,7 @@
  *              is active. Rolls 3D dice locally for the triggering player on each click without chat spam.
  *
  * @introduced v14.41.0
+ * @updated v14.147.0 (Dropped the pre-6.0 message flag read)
  */
 import { MODULE_ID, log, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -669,7 +670,7 @@ export function initAggregateShortRestRolls() {
         }
 
         // 2. Safety net: Suppress stray individual hitDie roll chat cards during an active rest session
-        const isHitDieMsg = (message.type === "hitDie" || data?.type === "hitDie" || message.flags?.dnd5e?.roll?.type === "hitDie");
+        const isHitDieMsg = (message.type === "hitDie" || data?.type === "hitDie");
         if (isHitDieMsg) {
             for (const session of activeSessions.values()) {
                 if (session.isFinalized) continue;

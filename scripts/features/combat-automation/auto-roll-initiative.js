@@ -5,8 +5,10 @@
  * @introduced v14.17.0
  * @updated v14.57.0 (Active GM check uses the V14 API)
  * @updated v14.121.1 (notice localized)
+ * @updated v14.147.0 (one responsible client: player-owned NPCs were rolled twice)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
+import { getResponsibleUser } from "../../utils/responsible-user.js";
 
 /**
  * Auto-Prompt & Auto-Roll Initiative on Combat Add
@@ -104,6 +106,11 @@ function _onCreateCombatant(combatant, options, userId) {
         // Neither auto-roll nor prompt is active for this actor role
         if (!autoRoll && !prompt) return;
 
+        // One client handles the combatant: its actor's connected player owner, else the active GM. This also
+        // covers player-owned NPCs (companions, familiars), which the GM used to roll a second time.
+        const responsible = getResponsibleUser(actor);
+        if (!responsible?.isSelf) return;
+
         // Deduplicate handling for the same combatant
         if (_handledCombatantIds.has(combatant.id)) return;
         _handledCombatantIds.add(combatant.id);
@@ -114,127 +121,30 @@ function _onCreateCombatant(combatant, options, userId) {
             _handledCombatantIds.delete(first);
         }
 
-        const isCharacter = role === "players";
-
-        // ── Path 1: Connected Owning Player Client ──────────────────────────
-        if (actor.isOwner && !game.user.isGM) {
-            const connectedOwners = game.users.filter(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"));
-            const isPrimaryOwner = connectedOwners[0]?.id === game.userId;
-            if (!isPrimaryOwner) return;
-
-            debug(`Initiative | ${autoRoll ? "Auto-rolling" : "Prompting"} initiative for ${actor.name} on player client.`);
-            queueMicrotask(async () => {
-                try {
-                    if (autoRoll) {
-                        if (typeof actor.rollInitiative === "function") {
-                            await actor.rollInitiative({
-                                createCombatants: false,
-                                rerollInitiative: false,
-                                dialog: false,
-                                initiativeOptions: { dialog: false }
-                            });
-                        } else {
-                            await combatant.rollInitiative();
-                        }
-                    } else {
-                        if (typeof actor.rollInitiativeDialog === "function") {
-                            await actor.rollInitiativeDialog({
-                                createCombatants: false,
-                                rerollInitiative: false
-                            });
-                        } else if (typeof actor.rollInitiative === "function") {
-                            await actor.rollInitiative({
-                                createCombatants: false,
-                                rerollInitiative: false,
-                                dialog: true,
-                                initiativeOptions: { dialog: true, configure: true }
-                            });
-                        } else {
-                            await combatant.rollInitiative();
-                        }
-                    }
-                } catch (err) {
-                    console.error(`${MODULE_ID} | Error rolling initiative for ${actor.name}:`, err);
-                }
-            });
+        // An unattended player character (no player owner connected) gets the whispered fallback card on the GM's
+        // client instead of a dialog, so the GM can roll for the player or leave it to them.
+        if (!autoRoll && responsible.isGM && (role === "players")) {
+            debug(`Initiative | No connected owner for ${actor.name}. Sending GM fallback chat card.`);
+            queueMicrotask(() => sendInitiativePrompt(combatant, actor)
+                .catch(err => console.error(`${MODULE_ID} | Failed sending GM initiative prompt:`, err)));
             return;
         }
 
-        // ── Path 2 & 3: Primary GM Client Handling ──────────────────────────
-        if (!game.user.isActiveGM) return;
-
-        const hasConnectedOwner = game.users.some(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"));
-
-        // If player character has an active connected owner, the player client handles it via Path 1
-        if (isCharacter && hasConnectedOwner) return;
-
-        // If player character is unattended (no connected owner)
-        if (isCharacter && !hasConnectedOwner) {
-            if (autoRoll) {
-                debug(`Initiative | No connected owner for ${actor.name}. Auto-rolling initiative on GM client.`);
-                queueMicrotask(async () => {
-                    try {
-                        if (typeof actor.rollInitiative === "function") {
-                            await actor.rollInitiative({
-                                createCombatants: false,
-                                rerollInitiative: false,
-                                dialog: false,
-                                initiativeOptions: { dialog: false }
-                            });
-                        } else {
-                            await combatant.rollInitiative();
-                        }
-                    } catch (err) {
-                        console.error(`${MODULE_ID} | Failed auto-roll initiative for ${actor.name}:`, err);
-                    }
-                });
-            } else {
-                debug(`Initiative | No connected owner for ${actor.name}. Sending GM fallback chat card.`);
-                queueMicrotask(async () => {
-                    try {
-                        await sendInitiativePrompt(combatant, actor);
-                    } catch (err) {
-                        console.error(`${MODULE_ID} | Failed sending GM initiative prompt:`, err);
-                    }
-                });
-            }
-            return;
-        }
-
-        // NPC / GM-controlled combatant
-        debug(`Initiative | ${autoRoll ? "Auto-rolling" : "Prompting"} initiative for NPC ${actor.name} on GM client.`);
+        debug(`Initiative | ${autoRoll ? "Auto-rolling" : "Prompting"} initiative for ${actor.name} on ${responsible.isGM ? "GM" : "player"} client.`);
         queueMicrotask(async () => {
             try {
                 if (autoRoll) {
-                    if (typeof actor.rollInitiative === "function") {
-                        await actor.rollInitiative({
-                            createCombatants: false,
-                            rerollInitiative: false,
-                            dialog: false,
-                            initiativeOptions: { dialog: false }
-                        });
-                    } else {
-                        await combatant.rollInitiative();
-                    }
+                    await actor.rollInitiative({
+                        createCombatants: false,
+                        rerollInitiative: false,
+                        dialog: false,
+                        initiativeOptions: { dialog: false }
+                    });
                 } else {
-                    if (typeof actor.rollInitiativeDialog === "function") {
-                        await actor.rollInitiativeDialog({
-                            createCombatants: false,
-                            rerollInitiative: false
-                        });
-                    } else if (typeof actor.rollInitiative === "function") {
-                        await actor.rollInitiative({
-                            createCombatants: false,
-                            rerollInitiative: false,
-                            dialog: true,
-                            initiativeOptions: { dialog: true, configure: true }
-                        });
-                    } else {
-                        await combatant.rollInitiative();
-                    }
+                    await actor.rollInitiativeDialog({ createCombatants: false, rerollInitiative: false });
                 }
             } catch (err) {
-                console.error(`${MODULE_ID} | Error rolling initiative for NPC ${actor.name}:`, err);
+                console.error(`${MODULE_ID} | Error rolling initiative for ${actor.name}:`, err);
             }
         });
     } catch (err) {

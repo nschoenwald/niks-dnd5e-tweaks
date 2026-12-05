@@ -8,7 +8,11 @@
  * The server passes the real sender's id as the listener's second argument; handlers authorize with it, never with
  * ids in the payload.
  *
+ * Each module keeps its own copy (keep them in sync with niks-foundry-tweaks): a router listens on its own module's
+ * channel.
+ *
  * @introduced v14.120.0
+ * @updated v14.147.0 (started first in "ready", before the migrations)
  */
 import { MODULE_ID, debug } from "../context.js";
 
@@ -32,7 +36,7 @@ export function registerSocketHandlers(owner, names, handler) {
 }
 
 /**
- * Start listening on the module's socket channel. Called once from main.js in the "ready" hook.
+ * Start listening on the module's socket channel. Called once from main.js, at the start of the "ready" hook.
  */
 export function initSocketRouter() {
     if (_listening) return;

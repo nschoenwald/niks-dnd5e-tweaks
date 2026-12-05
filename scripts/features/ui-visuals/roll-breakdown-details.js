@@ -2145,7 +2145,7 @@ function _onCalculateDamage(wrapped, actor, options = {}) {
             immunity: new Set(),
             threshold: false
         });
-        // D&D 5e 6.1 also reads `potential` (the target's right-click menu); 6.0.x ignores it
+        // D&D 5e also reads `potential` (the target's right-click menu)
         return {
             active: noChanges(),
             potential: noChanges(),

@@ -6,6 +6,7 @@
  *              setting.
  *
  * @introduced v14.146.0
+ * @updated v14.147.0 (Answered-prompt lookup cached instead of scanning the chat log)
  *
  * Overview
  *  - `dnd5e.calculateDamage` (source.js): the damage per type after resistances is remembered, for rules that only

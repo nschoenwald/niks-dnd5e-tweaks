@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.147.0] - 2026-12-06
+### Changed
+- **Requirements**: Needs Nik's Foundry Tweaks 14.29.0 or newer (Foundry VTT 14.371 and D&D 5e 6.1.2 as before).
+- **Who rolls for a character**: Concentration saves, death save and repeated save prompts, initiative, weapon mastery and Brutal Strike choices, and area spell prompts all pick the same player: the player whose character it is, otherwise another connected owner, otherwise the GM.
+- **Auto-Roll Initiative**: Initiative is rolled by the character's player when they're connected, and only once even with several GMs or owners online.
+- **Summon Placement HUD**: The "In Range" and "Out of Range" labels are translated.
+- **Healer Feat**: Opening the healing dialog no longer slows down in long chat logs.
+
+### Fixed
+- **Guiding Bolt**: Players can no longer remove the Guiding Bolt mark from creatures they didn't attack.
+- **World Migration**: If a migration step fails, the GM gets an error message and it is tried again at the next start.
+
 ## [14.146.0] - 2026-12-05
 ### Added
 - **Hit Point Maximum Reduction**: Life Drain, the Vampire's Bite, the Clay Golem's Slam, Harm and the other attacks and spells that lower the target's Hit Point maximum by the damage taken now lower it when the damage is applied. A Long Rest restores it.

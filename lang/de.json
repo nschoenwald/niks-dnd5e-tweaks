@@ -375,6 +375,7 @@
   "ND5T.SpellcastingBuilder.Text.Upcast": "Version des {level}. Grades",
 
   "ND5T.CoreMissing": "Nik's DnD5e Tweaks benötigt Nik's Foundry Tweaks: Installiere und aktiviere es, um das Einstellungs-Dashboard und die dorthin verschobenen Oberflächen-Tweaks zu erhalten.",
+  "ND5T.MigrationFailed": "Nik's DnD5e Tweaks konnte eine einmalige Datenaktualisierung nicht abschließen. Beim nächsten Start versucht es das erneut; Details stehen in der Konsole (F12).",
   "ND5T.CompendiumBrowserMissing": "Der Kompendium-Browser von D&D 5e wurde nicht gefunden.",
   "ND5T.DamagePrompt.ActorNotFound": "Die Kreatur, auf die der Schaden angewendet werden soll, wurde nicht gefunden.",
   "ND5T.DamagePrompt.ApplyFailed": "Der Schaden konnte nicht angewendet werden. Details stehen in der Konsole.",
@@ -496,5 +497,7 @@
   "ND5T.DamageHooks.Rolled": "Gewürfelt",
   "ND5T.DamageHooks.HealingFlavor": "{source}: Heilung für {target}",
   "ND5T.DamageHooks.DamageFlavor": "{source}: Schaden an {target}",
-  "ND5T.DamageHooks.NoGM": "Damage Hooks: Kein SL ist verbunden, um den Wurf bei {name} anzuwenden. Wende ihn über die Leiste der Karte an."
+  "ND5T.DamageHooks.NoGM": "Damage Hooks: Kein SL ist verbunden, um den Wurf bei {name} anzuwenden. Wende ihn über die Leiste der Karte an.",
+  "ND5T.SummonHud.InRange": "In Reichweite ({distance} / {range} {units})",
+  "ND5T.SummonHud.OutOfRange": "Außer Reichweite ({distance} / {range} {units})"
 }

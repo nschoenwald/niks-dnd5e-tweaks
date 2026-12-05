@@ -5,6 +5,7 @@
  *
  * @introduced v14.73.0
  * @updated v14.121.1 (notice localized)
+ * @updated v14.147.0 (Uses dnd5e's TargetsField directly)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
@@ -132,13 +133,7 @@ function _findOwnToken(actor) {
  * @returns {object[]}
  */
 function _describe(token) {
-    const TargetsField = dnd5e.dataModels?.chatMessage?.fields?.TargetsField;
-    if (TargetsField?.getDescriptors) return TargetsField.getDescriptors([token]);
-    // Fallback with the descriptor shape of dnd5e 6.0 / 6.1.
-    const document = token.document;
-    const actor = document.actor;
-    const ac = actor.statuses.has("coverTotal") ? null : actor.system.attributes?.ac?.value;
-    return [{ actor: actor.uuid, ac: ac ?? null, img: document.texture?.src, name: document.name, token: document.uuid }];
+    return dnd5e.dataModels.chatMessage.fields.TargetsField.getDescriptors([token]);
 }
 
 /**

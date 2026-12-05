@@ -6,8 +6,10 @@
  * @updated v14.57.0 (Active GM check uses the V14 API)
  * @updated v14.118.1 (Only one connected owner gets the dialog)
  * @updated v14.121.1 (notice localized)
+ * @updated v14.147.0 (Shared responsible-user rule)
  */
 import { debug, isFeatureActive } from "../../context.js";
+import { getResponsiblePlayer } from "../../utils/responsible-user.js";
 
 /**
  * Initialize the Death Save Prompt feature.
@@ -100,12 +102,9 @@ async function handleDeathSavePrompt(combat) {
 
     debug(`Death Save Prompt | ${actor.name} needs a death save (round ${combat.round}).`);
 
-    // Connected non-GM owners. Only one of them gets the dialog: the player whose character it is, otherwise
-    // the first by id, so an actor shared by several players isn't rolled for twice.
-    const connectedOwners = game.users
-        .filter(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"))
-        .sort((a, b) => a.id.localeCompare(b.id));
-    const roller = connectedOwners.find(u => u.character?.id === actor.id) ?? connectedOwners[0] ?? null;
+    // Only one connected player owner gets the dialog (utils/responsible-user.js), so an actor shared by several
+    // players isn't rolled for twice.
+    const roller = getResponsiblePlayer(actor);
 
     // ── Path 1: the rolling player's client → open roll dialog directly ───────
     if (roller?.isSelf) {

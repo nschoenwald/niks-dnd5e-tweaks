@@ -5,6 +5,7 @@
  * @introduced v14.36.0
  * @updated v14.71.4 (Personal setting: Use World Setting / On / Off, can turn it on when the GM left it off)
  * @updated v14.99.0 (Range boundary follows the scene's grid and diagonal rule: a square on 5/5/5 square grids)
+ * @updated v14.147.0 (Range badge text is translatable)
  */
 import { debug, log } from "../../context.js";
 import { isFeatureOnForUser } from "../../utils/personal-override.js";
@@ -472,7 +473,7 @@ function _createSummonHudElement({ spellName, creatureName, img, totalCount, ran
         ? `
             <div class="nd5t-summon-status-badge in-range" id="nd5t-summon-distance-badge" title="Live distance from caster vs maximum spell range">
                 <i class="fa-solid fa-check"></i>
-                <span id="nd5t-summon-distance-text">In Range (0 / ${range.value} ${range.units})</span>
+                <span id="nd5t-summon-distance-text">${game.i18n.format("ND5T.SummonHud.InRange", { distance: 0, range: range.value, units: range.units })}</span>
             </div>
             <div class="nd5t-summon-divider" aria-hidden="true"></div>
         `
@@ -610,10 +611,10 @@ function _updateDistanceDisplay(preview, document) {
 
         if (inRange) {
             badge.className = "nd5t-summon-status-badge in-range";
-            badge.innerHTML = `<i class="fa-solid fa-check"></i> <span id="nd5t-summon-distance-text">In Range (${roundedDist} / ${range.value} ${range.units})</span>`;
+            badge.innerHTML = `<i class="fa-solid fa-check"></i> <span id="nd5t-summon-distance-text">${game.i18n.format("ND5T.SummonHud.InRange", { distance: roundedDist, range: range.value, units: range.units })}</span>`;
         } else {
             badge.className = "nd5t-summon-status-badge out-of-range";
-            badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span id="nd5t-summon-distance-text">Out of Range (${roundedDist} / ${range.value} ${range.units})</span>`;
+            badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span id="nd5t-summon-distance-text">${game.i18n.format("ND5T.SummonHud.OutOfRange", { distance: roundedDist, range: range.value, units: range.units })}</span>`;
         }
     } else {
         badge.className = "nd5t-summon-status-badge in-range";

@@ -4,7 +4,7 @@
  * and replaces the drag-to-move planning of D&D 5e's Teleport activity with core's click-to-pick HUD and ghost preview.
  *
  * Switched by core's "Enhanced Teleport Targeting UI" setting (`api.teleportTargeting.isActive()`), no setting here.
- * Needs Nik's Foundry Tweaks 14.9.0 (API_VERSION 3); with an older core nothing here runs.
+ * Uses core's `api.teleportTargeting` (API_VERSION 3).
  *
  * Range of a teleport, in this order:
  * 1. A Teleport activity's distance (`teleport.value` / `teleport.units`), from the used activity or another
@@ -21,6 +21,7 @@
  * @introduced v14.101.0
  * @updated v14.116.0 (Length conversion uses only the D&D 5e 6.1 signature)
  * @updated v14.118.1 (Unit matcher: English units only)
+ * @updated v14.147.0 (Dropped the check for cores older than 14.9.0)
  */
 import { MODULE_ID, debug } from "../../context.js";
 import { coreApi } from "../../core-integration.js";
@@ -44,13 +45,11 @@ const DESCRIPTION_PATTERNS = [
 ];
 
 /**
- * The teleport picker of Nik's Foundry Tweaks, or undefined with a core older than 14.9.0.
+ * The teleport picker of Nik's Foundry Tweaks.
  * @returns {{isActive: () => boolean, pickDestination: Function}|undefined}
  */
 function teleportApi() {
-    const api = coreApi();
-    if (!api || ((api.API_VERSION ?? 0) < 3)) return undefined;
-    return api.teleportTargeting;
+    return coreApi()?.teleportTargeting;
 }
 
 /**

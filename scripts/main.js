@@ -47,7 +47,7 @@ import { initConcentrationAreas } from "./features/combat-automation/concentrati
 import { initPlayersRollOwnSaves } from "./features/combat-automation/players-roll-own-saves.js";
 import { initSelfEffectApplication } from "./features/combat-automation/self-effect-application.js";
 import { initSelfTargetCorrection } from "./features/combat-automation/self-target-correction.js";
-import { initRemoveInstantaneousTemplates, TEMPLATE_EXCEPTIONS_SNAPSHOT } from "./features/combat-automation/remove-instantaneous-templates.js";
+import { initRemoveInstantaneousTemplates } from "./features/combat-automation/remove-instantaneous-templates.js";
 import { initAutoRollConcentration } from "./features/combat-automation/auto-roll-concentration.js";
 import { initMageSlayerConcentration } from "./features/combat-automation/mage-slayer-concentration.js";
 import { initMagicResistance } from "./features/combat-automation/magic-resistance.js";
@@ -117,6 +117,7 @@ import { coreApi, registerWithCore, warnIfCoreMissing } from "./core-integration
 import { MODULE_ID, log, debug, getSetting, isFeatureActive, clearSettingsCache } from "./context.js";
 import { registerSettings } from "./settings-registration.js";
 import { initSocketRouter } from "./utils/socket-router.js";
+import { runMigrations } from "./migration.js";
 import { isFeatureOnForUser, migratePersonalOptOuts } from "./utils/personal-override.js";
 
 // Re-exported for backwards compatibility. Feature files import these from context.js.
@@ -286,125 +287,18 @@ Hooks.once("setup", () => {
 });
 
 Hooks.once("ready", async () => {
-    warnIfCoreMissing();
+    // Socket router first: features register the messages they handle themselves (scripts/utils/socket-router.js),
+    // and nothing below may keep it from listening
+    initSocketRouter();
 
-    // One-time migrations (active GM only, so two connected GMs never run them at once)
-    if (game.user.isActiveGM) await runMigrations();
+    warnIfCoreMissing();
 
     // Features that can run at ready or need the game to be fully loaded
     if (isFeatureOnForUser("enableCursorHints", "clientCursorHints", { refresh: true })) enableCursorHints();
     if (game.settings.get(MODULE_ID, "enableProneRotation")) enableProneRotation();
     if (isFeatureOnForUser("enableChatCardStyling", "clientChatCardStyling", { refresh: true })) enableChatCardStyling();
 
-    // Socket router: features register the messages they handle themselves (scripts/utils/socket-router.js)
-    initSocketRouter();
-
+    // One-time migrations (active GM only, so two connected GMs never run them at once). Last, and they never
+    // throw, so a failing step can't keep the features above from starting.
+    if (game.user.isActiveGM) await runMigrations();
 });
-
-/**
- * Run one-time data migrations, gated by a stored version number.
- */
-async function runMigrations() {
-    const currentVersion = game.settings.get(MODULE_ID, "migrationVersion");
-
-    // Migration 1: Remove stale "originalRotation" flags from token documents
-    if (currentVersion < 1) {
-        log("Running migration 1: clearing stale originalRotation flags...");
-        for (const scene of game.scenes) {
-            const updates = [];
-            for (const token of scene.tokens) {
-                if (token.getFlag(MODULE_ID, "originalRotation") !== undefined) {
-                    updates.push({ _id: token.id, [`flags.${MODULE_ID}.originalRotation`]: _del });
-                }
-            }
-            if (updates.length) {
-                await scene.updateEmbeddedDocuments("Token", updates);
-                log(`  Cleared flags from ${updates.length} token(s) in scene "${scene.name}"`);
-            }
-        }
-        await game.settings.set(MODULE_ID, "migrationVersion", 1);
-        log("Migration 1 complete.");
-    }
-
-    // Migration 2: Migrate legacy boolean enableAutoRollInitiative & autoRollInitiativeFastForward
-    if (currentVersion < 2) {
-        log("Running migration 2: migrating initiative settings...");
-        // Only worlds that stored a legacy value need migrating. On a fresh world the legacy settings
-        // return their defaults, which would overwrite the new settings' own defaults.
-        const worldStorage = game.settings.storage.get("world");
-        const hasLegacy = ["enableAutoRollInitiative", "autoRollInitiativeFastForward"]
-            .some(key => worldStorage.getSetting(`${MODULE_ID}.${key}`));
-        if (!hasLegacy) log("  No legacy initiative settings stored, keeping defaults.");
-        else {
-            try {
-                const oldEnable = game.settings.get(MODULE_ID, "enableAutoRollInitiative");
-                const oldFastForward = game.settings.get(MODULE_ID, "autoRollInitiativeFastForward");
-
-                let newPrompt = "all";
-                let newAutoRoll = "none";
-
-                if (oldEnable === false) {
-                    newPrompt = "none";
-                } else if (oldFastForward === "all") {
-                    newAutoRoll = "all";
-                    newPrompt = "none";
-                } else if (oldFastForward === "npcsOnly" || oldFastForward === "npcs") {
-                    newAutoRoll = "npcs";
-                    newPrompt = "players";
-                } else if (oldFastForward === "playersOnly" || oldFastForward === "players") {
-                    newAutoRoll = "players";
-                    newPrompt = "npcs";
-                }
-
-                await game.settings.set(MODULE_ID, "promptForInitiative", newPrompt);
-                await game.settings.set(MODULE_ID, "autoRollInitiative", newAutoRoll);
-                log(`  Migrated initiative settings: promptForInitiative="${newPrompt}", autoRollInitiative="${newAutoRoll}"`);
-            } catch (err) {
-                log("  Could not read legacy initiative settings, using defaults.", err);
-            }
-        }
-        await game.settings.set(MODULE_ID, "migrationVersion", 2);
-        log("Migration 2 complete.");
-    }
-
-    // Migration 3: Add Moonbeam, Cloudkill and Doomtide to a stored Area Spells list
-    if (currentVersion < 3) {
-        log("Running migration 3: adding new spells to the Area Spells list...");
-        // Worlds that never saved the list use the new default already
-        const worldStorage = game.settings.storage.get("world");
-        if (worldStorage.getSetting(`${MODULE_ID}.damageEmanationSpells`)) {
-            const current = String(game.settings.get(MODULE_ID, "damageEmanationSpells") ?? "")
-                .split(",").map(s => s.trim()).filter(Boolean);
-            const known = new Set(current.map(s => s.slugify({ strict: true })));
-            const added = ["cloudkill", "doomtide", "moonbeam"].filter(id => !known.has(id));
-            if (added.length) {
-                const merged = [...current, ...added].sort((a, b) => a.localeCompare(b)).join(", ");
-                await game.settings.set(MODULE_ID, "damageEmanationSpells", merged);
-                log(`  Added ${added.join(", ")} to the Area Spells list.`);
-            }
-        }
-        await game.settings.set(MODULE_ID, "migrationVersion", 3);
-        log("Migration 3 complete.");
-    }
-
-    // Migration 4: Add the snapshot-area spells (Faerie Fire, Slow…) to a stored Template Exceptions list
-    if (currentVersion < 4) {
-        log("Running migration 4: adding snapshot-area spells to the Template Exceptions list...");
-        // Worlds that never saved the list use the new default already
-        const worldStorage = game.settings.storage.get("world");
-        if (worldStorage.getSetting(`${MODULE_ID}.removeInstantaneousTemplatesKeep`)) {
-            const current = String(game.settings.get(MODULE_ID, "removeInstantaneousTemplatesKeep") ?? "")
-                .split(",").map(s => s.trim()).filter(Boolean);
-            const nameOf = entry => entry.split("=")[0].trim().slugify({ strict: true });
-            const known = new Set(current.map(nameOf));
-            const added = TEMPLATE_EXCEPTIONS_SNAPSHOT.filter(entry => !known.has(nameOf(entry)));
-            if (added.length) {
-                const merged = [...current, ...added].sort((a, b) => a.localeCompare(b)).join(", ");
-                await game.settings.set(MODULE_ID, "removeInstantaneousTemplatesKeep", merged);
-                log(`  Added ${added.length} spell(s) to the Template Exceptions list.`);
-            }
-        }
-        await game.settings.set(MODULE_ID, "migrationVersion", 4);
-        log("Migration 4 complete.");
-    }
-}

@@ -8,6 +8,7 @@ import { activityHasDamageDice } from "../auto-roll-attack-damage.js";
 import { getBehaviorActivity, getConcentrationEffect } from "./activity.js";
 import { hasManualDamage } from "./config.js";
 import { pendingDamageTargets } from "./state.js";
+import { getResponsiblePlayer } from "../../../utils/responsible-user.js";
 
 /**
  * Use the emanation's damage activity against the given tokens without consuming resources,
@@ -141,8 +142,7 @@ async function _spendCharges(behavior, activity, count) {
 function _getDamageRoller(activity) {
     const actor = activity?.actor;
     if (!actor || isMidiActive()) return null;
-    const owners = game.users?.filter(u => u.active && !u.isGM && actor.testUserPermission(u, "OWNER")) ?? [];
-    const roller = owners.find(u => u.character?.id === actor.id) ?? owners[0] ?? null;
+    const roller = getResponsiblePlayer(actor);
     return (roller && (roller.id !== game.user.id)) ? roller : null;
 }
 

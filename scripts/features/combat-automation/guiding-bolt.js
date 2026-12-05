@@ -4,6 +4,7 @@
  *              The target is marked when the spell's damage is applied, if nothing else applies the spell's effect.
  *
  * @introduced v14.140.0
+ * @updated v14.147.0 (the GM only removes a mark for a user who targets the marked creature)
  *
  * The PHB spell (identifier `guiding-bolt`, 2014 and 2024 alike here) has an effect "Guiding Bolt" on its attack
  * activity: no changes, the Marked status, expiry `sourceEnd` (dnd5e ends it at the end of the caster's next turn, or
@@ -132,13 +133,22 @@ async function _removeMark(uuid) {
 }
 
 /**
- * Socket handler: the active GM removes a used-up mark. Only Guiding Bolt marks can be removed this way.
+ * Socket handler: the active GM removes a used-up mark. Only Guiding Bolt marks can be removed this way, and only
+ * by a user who targets the marked creature (the attack that used the mark was rolled against their target).
  * @param {object} data
+ * @param {string} senderId  Set by the server.
  */
-async function _onSocketMessage(data) {
+async function _onSocketMessage(data, senderId) {
     if ((data?.userId !== game.user.id) || !game.user.isActiveGM) return;
+    const sender = game.users.get(senderId);
     const effect = fromUuidSync(data.uuid, { strict: false });
-    if ((effect instanceof ActiveEffect) && (effect.parent instanceof Actor) && _isMark(effect)) await deleteEffect(effect);
+    if (!sender || !(effect instanceof ActiveEffect) || !(effect.parent instanceof Actor) || !_isMark(effect)) return;
+    const targetsCreature = sender.isGM || [...sender.targets].some(t => t.actor === effect.parent);
+    if (!targetsCreature) {
+        debug(`Guiding Bolt | Ignored removal of ${effect.parent.name}'s mark from ${sender.name}: not their target`);
+        return;
+    }
+    await deleteEffect(effect);
 }
 
 // ── Marking ───────────────────────────────────────────────────────────

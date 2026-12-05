@@ -7,6 +7,7 @@
  *
  * @introduced v14.31.0
  * @updated v14.46.4
+ * @updated v14.147.0 (Dropped pre-6.0 message flag reads)
  */
 import { getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -42,8 +43,6 @@ export function hasDamageApplicationTray(message, html) {
     if (!message) return false;
     if (message.type === "damage" || message.type === "healing") return true;
     if (message.system?.canApplyDamage === true || message.system?.isHealing === true) return true;
-    const rollType = message.flags?.dnd5e?.roll?.type;
-    if (rollType === "damage" || rollType === "healing") return true;
     const DamageRoll = CONFIG.Dice?.DamageRoll;
     if (DamageRoll && message.rolls?.some(r => r instanceof DamageRoll)) return true;
 
@@ -62,12 +61,7 @@ export function hasDamageApplicationTray(message, html) {
 export function isHealingOrTempHpRoll(message, html) {
     if (!message) return false;
     if (message.type === "healing" || message.system?.isHealing === true) return true;
-    if (message.flags?.dnd5e?.roll?.type === "healing") return true;
-    try {
-        if (message.getAssociatedActivity?.()?.type === "heal") return true;
-    } catch {
-        // Safe fallback in case getAssociatedActivity fails on foreign or malformed messages
-    }
+    if (message.getAssociatedActivity?.()?.type === "heal") return true;
 
     const healingTypes = new Set(
         CONFIG.DND5E?.healingTypes ? Object.keys(CONFIG.DND5E.healingTypes) : ["healing", "temphp", "maximum"]

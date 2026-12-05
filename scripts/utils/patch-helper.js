@@ -7,6 +7,7 @@
  *
  * @introduced v14.47.0
  * @updated v14.49.0 (Single-handler fast path for patched methods and getters)
+ * @updated v14.147.0 (refuses to mix OVERRIDE with wrappers on one target; keeps the first registration's options)
  */
 import { MODULE_ID, debug } from "../context.js";
 
@@ -18,6 +19,9 @@ const _registeredTypes = new Map();
 
 /** Map of target string -> original unpatched descriptor/function for manual unpatching. */
 const _originalMethods = new Map();
+
+/** Map of target string -> libWrapper options of the first registration (kept when the registration is upgraded). */
+const _registeredOptions = new Map();
 
 /**
  * Execute an array of wrappers in sequence, with each wrapper receiving a `wrapped` continuation
@@ -105,6 +109,12 @@ export function patchMethod(target, fn, type = "MIXED", options = {}) {
     // If target is already registered by our module, append to its chain
     let chain = _wrapperChains.get(target);
     if (chain) {
+        // An OVERRIDE handler takes `(...args)` and replaces the method; wrappers take `(wrapped, ...args)`. One chain
+        // can't call both kinds correctly, so a second handler of the other kind is refused.
+        if ((type === "OVERRIDE") !== (_registeredTypes.get(target) === "OVERRIDE")) {
+            console.error(`${MODULE_ID} | patchMethod: "${target}" is already patched as ${_registeredTypes.get(target)}; a ${type} handler can't join it.`);
+            return false;
+        }
         if (!chain.includes(fn)) {
             chain.push(fn);
             debug(`patchMethod | Appended additional handler to existing chain for "${target}".`);
@@ -120,7 +130,9 @@ export function patchMethod(target, fn, type = "MIXED", options = {}) {
                         const [wrapped, ...args] = dispatcherArgs;
                         return _executeChain(chain, wrapped, this, args);
                     };
-                    globalThis.libWrapper.register(MODULE_ID, libWrapperTarget, dispatcher, "MIXED", options);
+                    const merged = { ...(_registeredOptions.get(target) ?? {}), ...options };
+                    globalThis.libWrapper.register(MODULE_ID, libWrapperTarget, dispatcher, "MIXED", merged);
+                    _registeredOptions.set(target, merged);
                     debug(`patchMethod | Upgraded "${target}" registration to MIXED via libWrapper.`);
                 } catch (err) {
                     console.warn(`${MODULE_ID} | libWrapper upgrade to MIXED failed for "${target}":`, err);
@@ -133,6 +145,7 @@ export function patchMethod(target, fn, type = "MIXED", options = {}) {
     chain = [fn];
     _wrapperChains.set(target, chain);
     _registeredTypes.set(target, type);
+    _registeredOptions.set(target, options);
 
     if (isLibWrapperActive()) {
         try {
@@ -240,6 +253,7 @@ export function unpatchMethod(target, fn = null) {
 
     _wrapperChains.delete(target);
     _registeredTypes.delete(target);
+    _registeredOptions.delete(target);
 
     if (isLibWrapperActive()) {
         try {

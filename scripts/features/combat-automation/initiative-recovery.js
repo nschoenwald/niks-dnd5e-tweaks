@@ -5,6 +5,7 @@
  *              Metabolism (once per Long Rest) after asking the owner.
  *
  * @introduced v14.145.0
+ * @updated v14.147.0 (Shared responsible-user rule)
  *
  * When: a combatant's initiative is set to a number (`updateCombatant` / `createCombatant`, so rolls from the
  * sheet, the combat tracker, Roll All / Roll NPCs and Auto-Roll Initiative all count, and so does a reroll). It runs
@@ -24,6 +25,7 @@
  * A short card whispered to the creature's owners lists what was regained.
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
+import { getResponsibleUser } from "../../utils/responsible-user.js";
 
 /** Items being processed, so a quick reroll doesn't ask twice. */
 const _busy = new Set();
@@ -34,9 +36,7 @@ const _busy = new Set();
  * @returns {User|null}
  */
 function _responsibleUser(actor) {
-    const players = game.users.filter(u => u.active && !u.isGM && actor.testUserPermission(u, "OWNER"))
-        .sort((a, b) => a.id.localeCompare(b.id));
-    return players[0] ?? game.users.activeGM ?? null;
+    return getResponsibleUser(actor);
 }
 
 /**

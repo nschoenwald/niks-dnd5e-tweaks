@@ -4,6 +4,7 @@
  *
  * @introduced v14.19.0
  * @updated v14.120.2 (damage rolls belong to the usage card, like dnd5e's Damage button)
+ * @updated v14.147.0 (Dropped pre-6.0 message flag reads; simpler activity lookup)
  */
 import { getSetting, debug } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
@@ -247,13 +248,9 @@ async function _onCreateChatMessage(message, options, userId) {
         if (!isAuthor && userId !== game.user.id) return;
 
         // Only process attack rolls from attack activities
-        const rollType = message.type ?? message.getFlag("dnd5e", "roll.type");
-        let activity = null;
-        try {
-            activity = message.getAssociatedActivity?.();
-        } catch {}
-        activity ??= (message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid, { strict: false }) : null);
-        const activityType = message.system?.activity?.type ?? activity?.type ?? message.getFlag("dnd5e", "activity.type");
+        const rollType = message.type;
+        const activity = message.getAssociatedActivity?.() ?? null;
+        const activityType = message.system?.activity?.type ?? activity?.type;
         if (rollType !== "attack") return;
         if (activityType !== "attack") return;
 
@@ -298,7 +295,7 @@ async function _onCreateChatMessage(message, options, userId) {
         }
 
         // Resolve targets — attack message targets take precedence, fall back to originating message
-        const attackTargets = message.system?.targets ?? message.getFlag("dnd5e", "targets");
+        const attackTargets = message.system?.targets;
         const originatingMessage = getUsageCard(message);
         const originTargets = originatingMessage?.system?.targets ?? null;
         const targets = (attackTargets?.length ? attackTargets : null)
@@ -360,11 +357,9 @@ async function _onCreateChatMessage(message, options, userId) {
         // Resolve the item and activity
         let resolvedActivity = activity;
         if (!resolvedActivity) {
-            const activityId = message.system?.activity?.id ?? message.getFlag("dnd5e", "activity.id");
+            const activityId = message.system?.activity?.id;
             const itemUuid = message.system?.item?.uuid
-                ?? originatingMessage?.system?.item?.uuid
-                ?? message.getFlag("dnd5e", "item.uuid")
-                ?? originatingMessage?.getFlag("dnd5e", "item.uuid");
+                ?? originatingMessage?.system?.item?.uuid;
 
             if (itemUuid) {
                 const item = fromUuidSync(itemUuid, { strict: false });

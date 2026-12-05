@@ -12,6 +12,7 @@
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.120.2 (attack lookup through the shared attack-lookup helper; no guessing an attack for unlinked damage)
  * @updated v14.121.1 (Apply and Undo work only once per click; half damage rounded like dnd5e; flag sync reads V14 deletions; notices localized)
+ * @updated v14.147.0 (No longer writes or reads dnd5e message flags; dropped 6.0 fallbacks)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -182,13 +183,9 @@ async function _onCreateChatMessage(message) {
 
         // Only process damage rolls from attack activities by default,
         // unless non-attack damage prompts are enabled.
-        const rollType = message.type ?? message.getFlag("dnd5e", "roll.type");
-        let activity = null;
-        try {
-            activity = message.getAssociatedActivity?.();
-        } catch {}
-        activity ??= (message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid) : null);
-        const activityType = message.system?.activity?.type ?? activity?.type ?? message.getFlag("dnd5e", "activity.type");
+        const rollType = message.type;
+        const activity = message.getAssociatedActivity?.() ?? null;
+        const activityType = message.system?.activity?.type ?? activity?.type;
         if (rollType !== "damage" && rollType !== "healing") return;
 
         const nonAttackPromptEnabled = getSetting("enableNonAttackDamagePrompt");
@@ -210,7 +207,7 @@ async function _onCreateChatMessage(message) {
             "| Author:", messageAuthor?.name, `(${isPlayerAttack ? "player" : "GM"})`,
             "| Roll type:", rollType,
             "| Activity type:", activityType,
-            "| Activity ID:", message.system?.activity?.id ?? message.getFlag("dnd5e", "activity.id"),
+            "| Activity ID:", message.system?.activity?.id,
             "| Settings: playerPrompt=", playerPromptEnabled, "gmPrompt=", gmPromptEnabled);
 
         // The usage card the damage was rolled from (like dnd5e's getOriginatingMessage: the message itself if none)
@@ -232,9 +229,9 @@ async function _onCreateChatMessage(message) {
         }
 
         // Prefer targets from originating message, attack message, or damage message
-        const originTargets = originatingMessage?.system?.targets ?? originatingMessage?.getFlag("dnd5e", "targets");
-        const attackTargets = attackMessage?.system?.targets ?? attackMessage?.getFlag("dnd5e", "targets");
-        const damageTargets = message.system?.targets ?? message.getFlag("dnd5e", "targets");
+        const originTargets = originatingMessage?.system?.targets;
+        const attackTargets = attackMessage?.system?.targets;
+        const damageTargets = message.system?.targets;
         let targets = (originTargets?.length ? originTargets : null)
             || (attackTargets?.length ? attackTargets : null)
             || (damageTargets?.length ? damageTargets : null)
@@ -318,13 +315,9 @@ async function _onCreateChatMessage_Attack(message) {
         if (!playerPromptEnabled && !gmPromptEnabled && !grazePromptEnabled) return;
 
         // Only process attack rolls from attack activities
-        const rollType = message.type ?? message.getFlag("dnd5e", "roll.type");
-        let activity = null;
-        try {
-            activity = message.getAssociatedActivity?.();
-        } catch {}
-        activity ??= (message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid) : null);
-        const activityType = message.system?.activity?.type ?? activity?.type ?? message.getFlag("dnd5e", "activity.type");
+        const rollType = message.type;
+        const activity = message.getAssociatedActivity?.() ?? null;
+        const activityType = message.system?.activity?.type ?? activity?.type;
         if (rollType !== "attack") return;
         if (activityType !== "attack") return;
 
@@ -335,9 +328,9 @@ async function _onCreateChatMessage_Attack(message) {
             return;
         }
 
-        // The DnD5e system stores the chosen mastery in system.mastery (or flags.dnd5e.roll.mastery).
+        // The DnD5e system stores the chosen mastery in system.mastery.
         // Only proceed if this attack used the Graze mastery.
-        const rollMastery = message.system?.mastery ?? message.getFlag("dnd5e", "roll.mastery");
+        const rollMastery = message.system?.mastery;
         if (rollMastery !== "graze") return;
 
         // Automated Masteries 5e rolls Graze damage itself; that roll gets the regular damage prompt.
@@ -356,8 +349,8 @@ async function _onCreateChatMessage_Attack(message) {
         const originatingMessage = getUsageCard(message) ?? message;
 
         // Prefer targets from the originating (usage) message, fall back to the attack message
-        const originTargets = originatingMessage?.system?.targets ?? originatingMessage?.getFlag("dnd5e", "targets");
-        const attackTargets = message.system?.targets ?? message.getFlag("dnd5e", "targets");
+        const originTargets = originatingMessage?.system?.targets;
+        const attackTargets = message.system?.targets;
         let targets = (originTargets?.length ? originTargets : null)
             || (attackTargets?.length ? attackTargets : null)
             || [];
@@ -672,7 +665,7 @@ function _resolveTarget(uuidOrTarget) {
         return { tokenDoc, actor: uuidOrTarget.actor ?? tokenDoc.actor ?? null };
     }
 
-    // Support TargetDescriptor object from DnD5e 6.0.0+ TargetsField or compound objects
+    // Support TargetDescriptor object from DnD5e's TargetsField or compound objects
     if (typeof uuidOrTarget === "object") {
         let tokenDoc = null;
         let actor = null;
@@ -960,18 +953,14 @@ async function _processTarget(target, attackRoll, attackMessage, damageMessage, 
 
     const tokenName = _getTokenName(tokenDoc, target, actor);
     const sourceItem = damageMessage.getAssociatedItem?.()
-        ?? (damageMessage.system?.item?.uuid ? fromUuidSync(damageMessage.system.item.uuid) : null)
-        ?? (damageMessage.getFlag("dnd5e", "item.uuid") ? fromUuidSync(damageMessage.getFlag("dnd5e", "item.uuid")) : null);
+        ?? (damageMessage.system?.item?.uuid ? fromUuidSync(damageMessage.system.item.uuid) : null);
     
     let hasHalfDamage = false;
     let evasion = false;
     if (activityType === "save") {
-        let activity = null;
-        try {
-            activity = typeof damageMessage.getAssociatedActivity === "function" ? damageMessage.getAssociatedActivity() : null;
-        } catch {}
+        let activity = damageMessage.getAssociatedActivity?.() ?? null;
         activity ??= (() => {
-            const activityId = damageMessage.system?.activity?.id ?? damageMessage.getFlag?.("dnd5e", "activity.id");
+            const activityId = damageMessage.system?.activity?.id;
             return activityId && sourceItem?.system?.activities
                 ? (sourceItem.system.activities.get?.(activityId) ?? sourceItem.system.activities[activityId])
                 : null;
@@ -989,9 +978,9 @@ async function _processTarget(target, attackRoll, attackMessage, damageMessage, 
 // ── Damage calculation ───────────────────────────────────────────────
 
 /**
- * The damage application options a damage card carries. D&D 5e 6.1 stores options from effect rules on the
+ * The damage application options a damage card carries. D&D 5e stores options from effect rules on the
  * damage message (ignore resistance / immunity / vulnerability, downgrade immunity), and its own damage tray
- * applies them. Older versions have no such options.
+ * applies them.
  * @param {ChatMessage|null} damageMessage  The damage roll message.
  * @returns {object}  Options to merge into `calculateDamage` / `applyDamage`.
  */
@@ -1290,9 +1279,7 @@ function _formatDamageBreakdown(damageByType) {
 
 /**
  * Resolve the weapon Item from one or more chat messages.
- * In DnD5e 6.0.0, the system provides getAssociatedItem() and stores
- * item info in `system.item.uuid` / `system.origin`.
- * In DnD5e 5.2+, the system stored item info in `flags.dnd5e.item`.
+ * D&D 5e provides getAssociatedItem() and stores item info in `system.item.uuid` / `system.origin`.
  * Both the attack roll and damage roll messages carry this information.
  * @param {...ChatMessage|null} messages  Messages to search (nulls are skipped).
  * @returns {Item|null}
@@ -1306,7 +1293,7 @@ function _resolveWeaponItem(...messages) {
             if (item) return item;
         }
 
-        const itemUuid = msg.system?.item?.uuid ?? msg.system?.origin ?? msg.getFlag?.("dnd5e", "item.uuid");
+        const itemUuid = msg.system?.item?.uuid ?? msg.system?.origin;
         if (itemUuid) {
             try {
                 const item = fromUuidSync(itemUuid);
@@ -1347,12 +1334,9 @@ function _getGrazeDamage(attackRoll, attackMessage, item) {
     // Determine the damage type from the weapon
     // Try the activity's damage parts first, then the item's base damage
     let damageType = "bludgeoning"; // fallback
-    let activity = null;
-    try {
-        activity = typeof attackMessage.getAssociatedActivity === "function" ? attackMessage.getAssociatedActivity() : null;
-    } catch {}
+    let activity = attackMessage.getAssociatedActivity?.() ?? null;
     activity ??= (() => {
-        const activityId = attackMessage.system?.activity?.id ?? attackMessage.getFlag?.("dnd5e", "activity.id");
+        const activityId = attackMessage.system?.activity?.id;
         return activityId && item.system?.activities
             ? (item.system.activities.get?.(activityId) ?? item.system.activities[activityId])
             : null;
@@ -1360,18 +1344,14 @@ function _getGrazeDamage(attackRoll, attackMessage, item) {
     if (activity) {
         const firstPart = activity?.damage?.parts?.[0];
         if (firstPart) {
-            // The types field is a Set in DnD5e 5.2+ / 6.0.0
-            const types = firstPart.types;
-            if (types instanceof Set) damageType = [...types][0] ?? damageType;
-            else if (Array.isArray(types)) damageType = types[0] ?? damageType;
-            else if (typeof firstPart.type === "string") damageType = firstPart.type;
+            // The types field is a Set
+            damageType = firstPart.types?.first() ?? damageType;
         }
     }
     // Fallback: check item-level damage
     if (damageType === "bludgeoning" && item.system?.damage?.base) {
         const baseTypes = item.system.damage.base.types;
-        if (baseTypes instanceof Set) damageType = [...baseTypes][0] ?? damageType;
-        else if (Array.isArray(baseTypes)) damageType = baseTypes[0] ?? damageType;
+        damageType = baseTypes?.first() ?? damageType;
     }
 
     // Get damage properties from the item (e.g. "magical")
@@ -1408,7 +1388,7 @@ async function _handleGrazeMastery(targetActor, tokenDoc, targetName, attackRoll
     }
     debug(`Player Damage Prompt |    Resolved weapon: ${weaponItem.name} (mastery: ${weaponItem.system?.mastery || "none"})`);
 
-    // Note: mastery eligibility was already verified via flags.dnd5e.roll.mastery
+    // Note: mastery eligibility was already verified via system.mastery
     // in _onCreateChatMessage_Attack — the DnD5e system only sets this flag when
     // the actor has actually mastered the weapon.
 
@@ -1512,10 +1492,7 @@ async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCrit
         flags
     };
     if (damageMessage?.id) flags[MODULE_ID].damageMessageId = damageMessage.id;
-    if (originatingMessage?.id) {
-        flags[MODULE_ID].originatingMessageId = originatingMessage.id;
-        flags.dnd5e = { originatingMessage: originatingMessage.id };
-    }
+    if (originatingMessage?.id) flags[MODULE_ID].originatingMessageId = originatingMessage.id;
 
     await ChatMessage.create(messageData);
 }
@@ -2028,9 +2005,7 @@ function _bindApplyDamageButton(message, element) {
                 const hpBefore = actor.system.attributes.hp.value;
                 const tempBefore = actor.system.attributes.hp.temp || 0;
 
-                const origMsgId = message.system?.origin
-                    ?? message.flags?.[MODULE_ID]?.originatingMessageId
-                    ?? message.flags?.dnd5e?.originatingMessage;
+                const origMsgId = message.getFlag(MODULE_ID, "originatingMessageId");
                 const originatingMessage = origMsgId ? game.messages.get(origMsgId) : message;
 
                 const damageMessage = game.messages.get(message.getFlag(MODULE_ID, "damageMessageId"));

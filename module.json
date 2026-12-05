@@ -5,7 +5,7 @@
   "url": "https://github.com/nschoenwald/niks-dnd5e-tweaks",
   "manifest": "https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest/download/module.json",
   "download": "https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest/download/module.zip",
-  "version": "14.146.0",
+  "version": "14.147.0",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14.371",
@@ -30,7 +30,7 @@
         "type": "module",
         "manifest": "https://github.com/nschoenwald/niks-foundry-tweaks/releases/latest/download/module.json",
         "compatibility": {
-          "minimum": "14.2.2"
+          "minimum": "14.29.0"
         }
       }
     ]

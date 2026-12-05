@@ -389,6 +389,7 @@
   "ND5T.SpellcastingBuilder.Text.Upcast": "level {level} version",
 
   "ND5T.CoreMissing": "Nik's DnD5e Tweaks needs Nik's Foundry Tweaks: install and enable it to get the settings dashboard and the interface tweaks that moved there.",
+  "ND5T.MigrationFailed": "Nik's DnD5e Tweaks couldn't finish a one-time data update. It tries again at the next start; details are in the console (F12).",
   "ND5T.CompendiumBrowserMissing": "Unable to find the D&D 5e Compendium Browser.",
   "ND5T.DamagePrompt.ActorNotFound": "Could not find the creature to apply the damage to.",
   "ND5T.DamagePrompt.ApplyFailed": "Failed to apply the damage. See the console for details.",
@@ -510,5 +511,7 @@
   "ND5T.DamageHooks.Rolled": "Rolled",
   "ND5T.DamageHooks.HealingFlavor": "{source}: healing for {target}",
   "ND5T.DamageHooks.DamageFlavor": "{source}: damage to {target}",
-  "ND5T.DamageHooks.NoGM": "Damage Hooks: no GM is connected to apply the roll to {name}. Apply it from the card's tray."
+  "ND5T.DamageHooks.NoGM": "Damage Hooks: no GM is connected to apply the roll to {name}. Apply it from the card's tray.",
+  "ND5T.SummonHud.InRange": "In Range ({distance} / {range} {units})",
+  "ND5T.SummonHud.OutOfRange": "Out of Range ({distance} / {range} {units})"
 }

@@ -165,7 +165,7 @@ function _onRenderChatMessage(message, html) {
     if (!data || !(html instanceof HTMLElement)) return;
     const button = html.querySelector('button[data-action="nd5t-damage-hooks-roll"]');
     if (!button) return;
-    const rolled = game.messages.some(m => m.getFlag(MODULE_ID, ROLL_FLAG) === message.id);
+    const rolled = _answeredPrompts().has(message.id);
     if (rolled) {
         const done = document.createElement("p");
         done.innerHTML = `<i class="fa-solid fa-check" inert></i> ${foundry.utils.escapeHTML(game.i18n.localize("ND5T.DamageHooks.Rolled"))}`;
@@ -184,6 +184,23 @@ function _onRenderChatMessage(message, html) {
     });
 }
 
+/** @type {Set<string>|null} Ids of prompt cards a roll card answers; built on first use, kept up to date by hooks. */
+let _answered = null;
+
+/**
+ * Prompt cards that a roll card answers. Scans the chat log once, instead of on every render of a prompt card.
+ * @returns {Set<string>}
+ */
+function _answeredPrompts() {
+    if (_answered) return _answered;
+    _answered = new Set();
+    for (const m of game.messages) {
+        const promptId = m.getFlag(MODULE_ID, ROLL_FLAG);
+        if (typeof promptId === "string") _answered.add(promptId);
+    }
+    return _answered;
+}
+
 /**
  * createChatMessage: redraw the prompt card a new roll card answers.
  * @param {ChatMessage} message
@@ -191,6 +208,7 @@ function _onRenderChatMessage(message, html) {
 function _onCreateChatMessage(message) {
     const promptId = message.getFlag(MODULE_ID, ROLL_FLAG);
     if (typeof promptId !== "string") return;
+    _answered?.add(promptId);
     const prompt = game.messages.get(promptId);
     if (prompt) ui.chat?.updateMessage?.(prompt);
 }
@@ -201,6 +219,10 @@ function _onCreateChatMessage(message) {
 export function initRollCards() {
     Hooks.on("renderChatMessageHTML", _onRenderChatMessage);
     Hooks.on("createChatMessage", _onCreateChatMessage);
+    // A deleted roll card makes its prompt rollable again; rebuilt lazily
+    Hooks.on("deleteChatMessage", message => {
+        if (typeof message.getFlag(MODULE_ID, ROLL_FLAG) === "string") _answered = null;
+    });
 }
 
 registerSocketHandlers("Damage Hooks", [APPLY_ACTION], _onApplySocket);

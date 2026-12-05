@@ -12,6 +12,7 @@
  * @updated v14.78.0 (Apply Healing / Apply Temp HP buttons coloured like their roll results; untyped parts of healing rolls count as healing)
  * @updated v14.115.2 (Save buttons show their DC again, e.g. "DC 15 DEX Save", when the viewer may see it)
  * @updated v14.118.1 (A card from a compendium item no longer stops the styling with an error)
+ * @updated v14.147.0 (Dropped pre-6.0 message flag reads; simpler activity lookup)
  */
 import { log } from "../../context.js";
 import { isFeatureOnForUser } from "../../utils/personal-override.js";
@@ -169,7 +170,7 @@ function _patchApplyButtonLabels() {
  * @param {HTMLElement} root
  */
 function _formatDamageSubtitle(message, root) {
-    const rawRollType = message.type ?? message.flags?.dnd5e?.roll?.type;
+    const rawRollType = message.type;
     const rollType = rawRollType?.toLowerCase();
     if (rollType !== "damage") return;
     const subtitleEl = root.querySelector(".card-header .name-stacked .subtitle");
@@ -223,13 +224,7 @@ function _getHealingSubtype(message) {
     }
 
     // 2. Fallback to associated activity
-    let activity = null;
-    try {
-        activity = (typeof message.getAssociatedActivity === "function" ? message.getAssociatedActivity() : null)
-            ?? (message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid, { strict: false }) : null);
-    } catch {
-        activity = message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid, { strict: false }) : null;
-    }
+    const activity = message.getAssociatedActivity?.() ?? null;
     const healingTypes = activity?.healing?.types;
     if (healingTypes) {
         const hasType = (t) => healingTypes instanceof Set
@@ -251,7 +246,7 @@ function _getHealingSubtype(message) {
  * @param {HTMLElement} root
  */
 function _formatHealingSubtitle(message, root) {
-    const rawRollType = message.type ?? message.flags?.dnd5e?.roll?.type;
+    const rawRollType = message.type;
     const rollType = rawRollType?.toLowerCase();
     if (rollType !== "healing") return;
     if (root.dataset.nd5tCardSubtype !== "temphp") return;
@@ -282,7 +277,7 @@ function _formatHealingSubtitle(message, root) {
  * @param {HTMLElement} root
  */
 function _applyCardBorders(message, root) {
-    const rawRollType = message.type ?? message.flags?.dnd5e?.roll?.type;
+    const rawRollType = message.type;
     const rollType = rawRollType?.toLowerCase();
     const isStyledRoll = Boolean(rollType && STYLED_ROLL_TYPES.has(rollType));
     const isWhisper = Boolean(message.whisper?.length);
@@ -339,7 +334,7 @@ function _applyCardBorders(message, root) {
  */
 function _tagMessageElement(message, root) {
     if (!root) return;
-    const rawRollType = message.type ?? message.flags?.dnd5e?.roll?.type;
+    const rawRollType = message.type;
     const rollType = rawRollType?.toLowerCase();
     const isStyledRoll = Boolean(rollType && STYLED_ROLL_TYPES.has(rollType));
 
@@ -370,7 +365,6 @@ function _tagMessageElement(message, root) {
         // Tag saving throw roll cards with the rolled ability (e.g. str, dex, con, int, wis, cha)
         if (rollType === "save") {
             let ability = message.system?.ability
-                ?? message.flags?.dnd5e?.roll?.ability
                 ?? message.rolls?.[0]?.options?.ability
                 ?? message.rolls?.[0]?.data?.roll?.ability
                 ?? message.rolls?.[0]?.data?.ability;
@@ -399,13 +393,7 @@ function _tagMessageElement(message, root) {
     // Tag saving throw action buttons with ability shorthand (e.g. "con" -> "CON Save")
     const saveButtons = root.querySelectorAll('button:is([data-action="rollSave"], [data-forward-action="rollSave"])');
     if (saveButtons.length > 0) {
-        let activity = null;
-        try {
-            activity = (typeof message.getAssociatedActivity === "function" ? message.getAssociatedActivity() : null)
-                ?? (message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid, { strict: false }) : null);
-        } catch {
-            activity = message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid, { strict: false }) : null;
-        }
+        const activity = message.getAssociatedActivity?.() ?? null;
         for (const btn of saveButtons) {
             let saveAbility = btn.dataset.ability;
             // 1. Inspect message.system.buttons

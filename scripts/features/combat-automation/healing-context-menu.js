@@ -4,6 +4,7 @@
  *
  * @introduced v14.7.0
  * @updated v14.71.1 (Wrappers always call the original first, avoiding libWrapper conflict warnings with other modules)
+ * @updated v14.147.0 (Dropped pre-6.0 message flag reads)
  */
 import { getSetting, log, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -33,7 +34,7 @@ export function initHealingContextMenu() {
             const allowed = wrapped();
             if (allowed || !getSetting("enableHealingContextMenu")) return allowed;
 
-            const type = this.type ?? this.flags?.dnd5e?.roll?.type;
+            const type = this.type;
             const isHealing = type === "healing" || this.system?.isHealing;
 
             // The original getter rejects anything that isn't "damage".

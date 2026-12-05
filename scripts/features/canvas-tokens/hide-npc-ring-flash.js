@@ -6,9 +6,10 @@
  *
  * dnd5e flashes the ring from `TokenDocument5e#flashRing(type)` ("damage", "healing", "temp"), called by
  * `Actor5e#_displayTokenEffect` next to the scrolling HP text. Core decides through
- * `api.hideNpcHpNumbers.shouldHide(tokenDocument, kind)` (core API_VERSION 6); with an older core nothing is hidden.
+ * `api.hideNpcHpNumbers.shouldHide(tokenDocument, kind)` (core API_VERSION 6).
  *
  * @introduced v14.122.0
+ * @updated v14.147.0 (Needs core 14.29.0: dropped the older-core note)
  */
 import { coreApi } from "../../core-integration.js";
 import { patchMethod } from "../../utils/patch-helper.js";

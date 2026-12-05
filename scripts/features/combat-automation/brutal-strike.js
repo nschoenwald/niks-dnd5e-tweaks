@@ -21,6 +21,7 @@
  * @updated v14.118.1 (socket requests are checked against the sender; the GM builds the effects itself)
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.121.0 (the checkbox is never disabled or hidden for the turn: off-turn, after Brutal Strike was used,
+ * @updated v14.147.0 (Shared responsible-user rule)
  *   without Strength, Reckless, or with Disadvantage or several targets it stays unticked with the reason as its hint,
  *   and a tick is taken as the player's correction; Disadvantage no longer drops the choice; combats on other scenes
  *   count)
@@ -34,6 +35,7 @@ import { getActiveCombat } from "../../utils/combat-lookup.js";
 import { isSharedTurn } from "./summon-initiative.js";
 import { getBrutalStrikeFormula } from "./conditional-damage/index.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { getResponsibleUser } from "../../utils/responsible-user.js";
 
 /**
  * How it works
@@ -658,8 +660,7 @@ function _onRollDamage(rolls, { subject } = {}) {
  * @returns {User|null}
  */
 function _pickerUser(actor) {
-    const owners = game.users.filter(u => u.active && !u.isGM && actor.testUserPermission(u, "OWNER"));
-    return owners.find(u => u.character?.id === actor.id) ?? owners[0] ?? game.users.activeGM ?? null;
+    return getResponsibleUser(actor);
 }
 
 /**

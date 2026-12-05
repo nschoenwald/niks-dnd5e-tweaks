@@ -44,12 +44,14 @@
  * @updated v14.120.2 (attack lookup through the shared attack-lookup helper)
  * @updated v14.121.1 (Legendary Resistance against Topple waits for Prone instead of a fixed delay; Topple triggers forgotten when a combat ends)
  * @updated v14.130.0 (NPCs with masteries from Nik's NPC Weapon Masteries)
+ * @updated v14.147.0 (Shared responsible-user rule; dropped pre-6.0 flag reads)
  */
 import { MODULE_ID, getSetting, debug, log, isFeatureActive } from "../../context.js";
 import { isMidiActive, isMidiMessage, isWm5eActive, getMidiWorkflow, canUseWeaponMasteries } from "../../utils/module-compat.js";
 import { singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
 import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
+import { getResponsibleUser } from "../../utils/responsible-user.js";
 
 const DEFAULT_SAP_ICON = "icons/skills/melee/sword-damaged-broken-glow-red.webp";
 const DEFAULT_SLOW_ICON = "icons/creatures/invertebrates/snail-movement-green.webp";
@@ -463,7 +465,7 @@ async function _onCreateChatMessage(message, options, userId) {
         const isAuthor = message.author?.id ? message.author.id === game.user.id : (message.author === game.user || message.isAuthor);
         if (!isAuthor && userId !== game.user.id) return;
 
-        const rollType = message.type ?? message.getFlag("dnd5e", "roll.type");
+        const rollType = message.type;
         if (rollType !== "attack" && rollType !== "damage") return;
 
         // Rolls from a midi-qol workflow are handled by _onMidiDamageRollComplete
@@ -502,14 +504,10 @@ async function _onCreateChatMessage(message, options, userId) {
             return;
         }
 
-        // Check activity type with safe fallbacks (protects against DnD5e 6.0.6 private method errors)
-        let activity = null;
-        try {
-            activity = message.getAssociatedActivity?.();
-        } catch {}
-        activity ??= (message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid, { strict: false }) : null);
+        // Check activity type
+        const activity = message.getAssociatedActivity?.() ?? null;
 
-        const activityType = message.system?.activity?.type ?? activity?.type ?? message.getFlag("dnd5e", "activity.type");
+        const activityType = message.system?.activity?.type ?? activity?.type;
         if (activityType !== "attack") return;
 
         // Resolve weapon item with safe fallbacks
@@ -530,9 +528,9 @@ async function _onCreateChatMessage(message, options, userId) {
         if ((activeMastery === "vex") && !((message.rolls ?? []).reduce((sum, r) => sum + (Number(r.total) || 0), 0) > 0)) return;
 
         // Damage roll targets, falling back to the usage card's targets
-        const damageTargets = message.system?.targets ?? message.getFlag("dnd5e", "targets");
+        const damageTargets = message.system?.targets;
         const originTargets = originatingMessage
-            ? (originatingMessage.system?.targets ?? originatingMessage.getFlag("dnd5e", "targets"))
+            ? (originatingMessage.system?.targets)
             : null;
         const targets = (damageTargets?.length ? damageTargets : null)
             || (originTargets?.length ? originTargets : null)
@@ -699,11 +697,7 @@ async function _onApplyDamage(targetActor, amount, options = {}) {
         if (typeof message === "string") message = game.messages.get(message) ?? fromUuidSync(message, { strict: false });
         if (!(message instanceof ChatMessage)) return;
 
-        let activity = null;
-        try {
-            activity = message.getAssociatedActivity?.();
-        } catch {}
-        activity ??= (message.system?.activity?.uuid ? fromUuidSync(message.system.activity.uuid, { strict: false }) : null);
+        const activity = message.getAssociatedActivity?.() ?? null;
         if (activity?.type !== "attack") return;
 
         const weapon = activity.item;
@@ -814,10 +808,7 @@ async function _createTopplePrompt(targetActor, attackerActor, weapon, dc) {
  * @param {Actor5e} targetActor
  */
 function _requestToppleSaveDialog(prompt, targetActor) {
-    const playerOwner = game.users
-        .filter(u => !u.isGM && u.active && targetActor.testUserPermission(u, "OWNER"))
-        .sort((a, b) => a.id.localeCompare(b.id))[0];
-    const user = playerOwner ?? game.users.activeGM;
+    const user = getResponsibleUser(targetActor);
     if (!user) return;
     if (user.isSelf) {
         _openToppleSaveDialog(prompt.id);

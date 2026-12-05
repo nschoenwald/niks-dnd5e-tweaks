@@ -20,6 +20,9 @@ import { isAc5eActive, isMidiActive, isWm5eActive, midiHandlesCantSee, midiHandl
 /** Package id of Nik's Foundry Tweaks. */
 export const CORE_ID = "niks-foundry-tweaks";
 
+/** D&D 5e chat message types that hold a roll (Hide Private GM Rolls). */
+const ROLL_MESSAGE_TYPES = new Set(["attack", "bastionAttack", "check", "damage", "healing", "hitDie", "recharge", "save"]);
+
 /** Combatant class Carolingian UI Theme Harmony gets for legendary action placeholders (styled in style.css). */
 const LEGENDARY_PLACEHOLDER_CLASS = "nd5t-legendary-placeholder";
 
@@ -101,7 +104,7 @@ export function registerWithCore() {
             backgroundVars: ["--dnd5e-background-card"]
         });
         api.extend("hidePrivateGMRolls", {
-            isRoll: (message) => Boolean(message.flags?.dnd5e?.roll)
+            isRoll: (message) => ROLL_MESSAGE_TYPES.has(message.type)
         });
         api.extend("autoAddTokensToCombat", {
             // Summons get their own initiative handling

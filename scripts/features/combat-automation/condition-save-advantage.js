@@ -167,8 +167,8 @@ function _effectConditions(effect) {
 }
 
 /**
- * The effect of an activity's applied-effect entry, synchronously (dnd5e 6.0 deprecated `entry.effect`, and its
- * `getEffect()` may return a promise for effects stored by uuid).
+ * The effect of an activity's applied-effect entry, synchronously (`entry.effect` is deprecated, and `getEffect()`
+ * may return a promise for effects stored by uuid).
  * @param {object} entry  Applied-effect entry of an activity.
  * @param {Item5e} item   The activity's item.
  * @returns {ActiveEffect5e|null}

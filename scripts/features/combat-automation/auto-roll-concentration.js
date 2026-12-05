@@ -11,10 +11,12 @@
  * @updated v14.106.1 (Boon of the Iron Mind is only looked up for updates that change HP)
  * @updated v14.111.1 (No concentration prompt or roll when the damage leaves the creature at 0 HP)
  * @updated v14.125.1 (End Concentration button exported for Area Spell Automation's Sleet Storm saves)
+ * @updated v14.147.0 (Shared responsible-user rule; 6.1 break button selector only; dropped pre-6.0 flag reads)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { midiHandlesConcentration, midiEndsConcentrationOnFailure } from "../../utils/module-compat.js";
+import { getConnectedPlayerOwners, isResponsibleClient } from "../../utils/responsible-user.js";
 
 /**
  * Auto-Roll Concentration Saves on Damage
@@ -256,7 +258,7 @@ export function getConcentratingItems(actor) {
         }
     };
 
-    // 1. Inspect actor.concentration.effects (canonical in dnd5e 5.2+ / 6.x)
+    // 1. Inspect actor.concentration.effects
     for (const effect of act.concentration?.effects ?? []) {
         if (effect.active !== false) resolveFromEffect(effect);
     }
@@ -307,9 +309,7 @@ function _patchChallengeConcentration() {
                 return null;
             }
 
-            const connectedOwners = midiHandlesConcentration()
-                ? []
-                : game.users.filter(u => !u.isGM && u.active && this.testUserPermission(u, "OWNER"));
+            const connectedOwners = midiHandlesConcentration() ? [] : getConnectedPlayerOwners(this);
             if (connectedOwners.length > 0) {
                 const isConcentrating = this.concentration?.effects?.size > 0 || this.statuses?.has("concentrating");
                 if (!isConcentrating) return null;
@@ -494,25 +494,13 @@ async function _onDamageActor(actor, changes) {
         const damage = Math.abs(changes.total);
         if (damage <= 0) return;
 
-        // Check if actor has active concentration effects (dnd5e 5.2+ API)
+        // Check if actor has active concentration effects
         const isConcentrating = actor.concentration?.effects?.size > 0;
         if (!isConcentrating) return;
 
-        // Determine which client is responsible for rolling / prompting concentration.
-        // If the actor has any active non-GM owner connected, that player's client must handle it.
-        // Even if the GM applies damage, the prompt pops up for the player and NOT the GM.
-        // If no player owner is connected (or for NPCs), the primary active GM handles it.
-        const connectedOwners = game.users
-            .filter(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"))
-            .sort((a, b) => a.id.localeCompare(b.id));
-        const hasConnectedOwner = connectedOwners.length > 0;
-
-        if (hasConnectedOwner) {
-            const isPrimaryOwner = connectedOwners[0].id === game.userId;
-            if (!isPrimaryOwner) return;
-        } else {
-            if (!game.user.isActiveGM) return;
-        }
+        // Only the responsible client rolls or prompts: the actor's connected player owner (even when the GM
+        // applied the damage), else the active GM (utils/responsible-user.js).
+        if (!isResponsibleClient(actor)) return;
 
         const dc = typeof actor.getConcentrationDC === "function"
             ? actor.getConcentrationDC(damage)
@@ -581,8 +569,6 @@ function _onRenderChatMessage(message, html) {
 
     // Detect native DnD5e concentration save roll card
     const isNativeSaveCard = message.system?.type === "concentration"
-        || message.flags?.dnd5e?.roll?.saveType === "concentration"
-        || message.flags?.dnd5e?.roll?.isConcentration === true
         || (message.type === "save" && message.system?.type === "concentration")
         || message.rolls?.some(r => r.options?.isConcentration || r.options?.saveType === "concentration");
 
@@ -729,8 +715,8 @@ function _onRenderChatMessage(message, html) {
 
     // 2. Remove native DnD5e "Break" concentration button from save cards (so we don't have duplicate buttons)
     if (!isPromptCard) {
-        // D&D 5e 6.0 renders it as `button.icon`, 6.1 as `button.labelled` (with a short text label)
-        const nativeBreakBtn = html.querySelector("button:is(.icon, .labelled):is([data-action='breakConcentration'], [data-forward-action='breakConcentration'])");
+        // D&D 5e renders it as `button.labelled` (with a short text label)
+        const nativeBreakBtn = html.querySelector("button.labelled:is([data-action='breakConcentration'], [data-forward-action='breakConcentration'])");
         if (nativeBreakBtn) {
             const li = nativeBreakBtn.closest("li");
             const ul = li?.parentElement;

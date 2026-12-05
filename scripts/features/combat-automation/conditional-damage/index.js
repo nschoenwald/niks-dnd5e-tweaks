@@ -40,6 +40,7 @@
  * @updated v14.138.0 (Disciple of Life: + 2 + slot level to healing spells cast with a slot, 2024 only on the casting turn)
  * @updated v14.143.0 (Cunning Strike: one or two dropdowns under Sneak Attack take the option's dice off and post its card)
  * @updated v14.145.0 (Sneak Attack's ally check moved to utils/allies.js, shared with Pack Tactics)
+ * @updated v14.147.0 (Attack check by message type instead of the pre-6.0 flag)
  */
 import { log, debug } from "../../../context.js";
 import { lastAttackRollsByActor, meleeHits, pruneStaleAttackRolls, recordAttackRoll, recordMeleeHit } from "./attack-cache.js";
@@ -94,10 +95,7 @@ export function initConditionalDamage() {
     });
 
     Hooks.on("createChatMessage", (message) => {
-        const rollType = message.getFlag?.("dnd5e", "roll.type") ?? message.flags?.dnd5e?.roll?.type;
-        const isAttack = rollType === "attack"
-            || message.type === "attack"
-            || message.system?.constructor?.name === "AttackMessageData";
+        const isAttack = message.type === "attack";
         if (isAttack && message.rolls?.length) {
             const actor = (typeof message.getAssociatedActor === "function" ? message.getAssociatedActor() : null)
                 ?? (message.speaker?.actor ? game.actors?.get(message.speaker.actor) : null)
@@ -106,7 +104,6 @@ export function initConditionalDamage() {
                 const actorKey = actor.uuid || actor.id;
                 const existing = lastAttackRollsByActor.get(actorKey);
                 const activityId = message.getAssociatedActivity?.()?.id
-                    ?? message.getFlag?.("dnd5e", "activity.id")
                     ?? existing?.activityId;
                 const itemId = message.getAssociatedItem?.()?.id
                     ?? message.getFlag?.("dnd5e", "item.id")
