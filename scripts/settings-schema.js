@@ -1392,6 +1392,65 @@ export function getSettingsSchema() {
                             parentKey: "enableUndeadFortitude"
                         },
                         {
+                            key: "enableMaxHpReduction",
+                            introduced: "14.146.0",
+                            docs: "damage-hooks",
+                            keywords: ["Life Drain", "Hit Point maximum", "Wight", "Wraith", "Specter", "Vampire", "Harm", "necrotic", "tempmax"],
+                            name: "Hit Point Maximum Reduction",
+                            hint: "Damage from Life Drain, the Vampire's Bite, Harm and the other attacks and spells that lower the target's Hit Point maximum by the damage taken lowers it, in the same update as the damage. A Long Rest restores it.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableLifesteal",
+                            introduced: "14.146.0",
+                            docs: "damage-hooks",
+                            keywords: ["Vampiric Touch", "lifesteal", "regain Hit Points", "Vampire", "Enervation", "Sword of Life Stealing", "Temporary Hit Points"],
+                            name: "Lifesteal",
+                            hint: "When damage from Vampiric Touch, the Vampire's Bite or another attack or spell that heals its user by the damage dealt is applied, a healing roll for the attacker is prompted or posted (Temporary Hit Points where the rules say so), to apply from its card's tray.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableRetaliationDamage",
+                            introduced: "14.146.0",
+                            docs: "damage-hooks",
+                            keywords: ["Armor of Agathys", "Fire Shield", "retaliation", "melee", "cold", "fire"],
+                            name: "Retaliation Damage",
+                            hint: "When a melee attack hits a creature protected by Armor of Agathys (while it has the spell's Temporary Hit Points) or Fire Shield (from within 5 feet), a roll of the spell's damage against the attacker is prompted or posted, to apply from its card's tray.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "damageHooksRollMode",
+                            introduced: "14.146.0",
+                            docs: "damage-hooks",
+                            name: "Lifesteal and Retaliation Rolls",
+                            hint: "How the healing roll of Lifesteal and the damage roll of Retaliation Damage are made: a card whispered to the roller's owners with a Roll button that opens the roll dialog, rolled automatically, or rolled and applied automatically. The roll card targets the creature that gains the healing or takes the damage; unless it was applied automatically, apply it from its tray.",
+                            type: "Select",
+                            default: "prompt",
+                            choices: [
+                                { value: "prompt", label: "Prompt for the Roll" },
+                                { value: "auto", label: "Roll Automatically" },
+                                { value: "autoApply", label: "Roll and Apply Automatically" }
+                            ],
+                            scope: "world"
+                        },
+                        {
+                            key: "enableEndOnDamage",
+                            introduced: "14.146.0",
+                            docs: "damage-hooks",
+                            keywords: ["Sleep", "Hypnotic Pattern", "Catnap", "Friends", "Drow Poison", "wake up", "takes damage", "Unconscious"],
+                            name: "Effects That End on Damage",
+                            hint: "When a creature takes damage, effects that end then are removed: Sleep, Hypnotic Pattern, Catnap, Friends, Sleep Breath and similar. Poisons and abilities that only knock it out (Drow Poison, Oil of Taggit, the Pseudodragon's Sting) remove just the Unconscious condition.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableSuppressBloodiedWhileDead",
                             introduced: "14.31.0",
                             docs: "suppress-bloodied-condition-on-dead-tokens",

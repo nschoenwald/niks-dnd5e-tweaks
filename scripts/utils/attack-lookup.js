@@ -7,6 +7,7 @@
  * (`flags.dnd5e.originatingMessage`, `roll.type`, …) were migrated away in dnd5e 6.0 and aren't read here.
  *
  * @introduced v14.120.2
+ * @updated v14.146.0 (getAttackOutcome, moved here from Apply Attack Effects with Damage)
  */
 
 /**
@@ -94,4 +95,24 @@ export function getOriginForDamageRoll(config, dialog, message) {
  */
 export function getAttackD20(attackMessage) {
     return attackMessage?.rolls?.find(r => (r.dice ?? []).some(d => d.faces === 20)) ?? null;
+}
+
+/**
+ * What the attack roll behind a message says about one target: a known AC that the roll missed, and whether it was a
+ * critical hit. A target recorded without an AC never counts as a miss (dnd5e itself would treat it as one).
+ * @param {ChatMessage|null} message  Damage card, usage card or attack card.
+ * @param {Actor} actor               The target.
+ * @returns {{isCritical: boolean|null, isMiss: boolean, attack: ChatMessage|null}}
+ */
+export function getAttackOutcome(message, actor) {
+    const attack = getAttackForMessage(message);
+    const roll = attack?.rolls?.[0];
+    if (!roll) return { isCritical: null, isMiss: false, attack: null };
+    const descriptor = (attack.system?.targets ?? []).find(t => {
+        if (t.actor === actor.uuid) return true;
+        return t.token && (fromUuidSync(t.token, { strict: false })?.actor === actor);
+    });
+    const isMiss = Boolean(descriptor) && Number.isFinite(descriptor.ac) && !roll.isCritical
+        && (roll.isFumble || (roll.total < descriptor.ac));
+    return { isCritical: Boolean(roll.isCritical), isMiss, attack };
 }

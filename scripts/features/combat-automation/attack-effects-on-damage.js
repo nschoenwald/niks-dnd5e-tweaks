@@ -9,10 +9,11 @@
  * @updated v14.131.0 (notification card with Undo, Don't Apply Again / Allow Again)
  * @updated v14.132.0 (exceptions: effects for the attacker, misses, size limits, critical hits, other conditions,
  *                    random and combined effects)
+ * @updated v14.146.0 (attack result lookup moved to utils/attack-lookup.js)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
-import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
+import { getAttackOutcome, getUsageCard } from "../../utils/attack-lookup.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
 
@@ -239,26 +240,6 @@ function _checkRules(rules, actor, attack) {
 }
 
 /**
- * What the attack roll behind a damage card says about a target.
- * @param {ChatMessage} message  Damage card or usage card.
- * @param {Actor5e} actor
- * @returns {{isCritical: boolean|null, isMiss: boolean}}
- */
-function _getAttackResult(message, actor) {
-    const attack = getAttackForMessage(message);
-    const roll = attack?.rolls?.[0];
-    if (!roll) return { isCritical: null, isMiss: false };
-    const descriptor = (attack.system?.targets ?? []).find(t => {
-        if (t.actor === actor.uuid) return true;
-        return t.token && (fromUuidSync(t.token, { strict: false })?.actor === actor);
-    });
-    // Only a known AC counts: dnd5e treats a target without one as a miss
-    const isMiss = Boolean(descriptor) && Number.isFinite(descriptor.ac) && !roll.isCritical
-        && (roll.isFumble || (roll.total < descriptor.ac));
-    return { isCritical: Boolean(roll.isCritical), isMiss };
-}
-
-/**
  * The effects checked in a rendered effect tray of the usage card, or the first (dnd5e's default check).
  * @param {ChatMessage} usage
  * @param {ActiveEffect5e[]} effects  Candidates.
@@ -359,7 +340,7 @@ async function _onApplyDamage(actor, amount, options = {}) {
         const plan = _plan(usage, activity);
         if (!plan || (plan.mode === "manual")) return;
 
-        const attack = _getAttackResult(message, actor);
+        const attack = getAttackOutcome(message, actor);
         if (attack.isMiss) {
             debug(`Apply Attack Effects with Damage | The attack missed ${actor.name}`);
             return;

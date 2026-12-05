@@ -499,5 +499,16 @@
   "ND5T.AmmoRecovery.Button": "Recover Half",
   "ND5T.AmmoRecovery.Done": "Ammunition recovered.",
   "ND5T.AmmoRecovery.Gone": "The creature no longer exists.",
-  "ND5T.ThrownWeapon.Remove": "Remove Thrown Weapon"
+  "ND5T.ThrownWeapon.Remove": "Remove Thrown Weapon",
+  "ND5T.DamageHooks.Drained": "{name}'s Hit Point maximum drops by {n}.",
+  "ND5T.DamageHooks.Ended": "{name} takes damage: {effects} ends.",
+  "ND5T.DamageHooks.Woke": "{name} takes damage and wakes up.",
+  "ND5T.DamageHooks.Prompt.Lifesteal": "{source}: {roller} regains {formula} {type}.",
+  "ND5T.DamageHooks.Prompt.Retaliation": "{source}: {target} takes {formula} {type} damage.",
+  "ND5T.DamageHooks.RollHealing": "Roll Healing",
+  "ND5T.DamageHooks.RollDamage": "Roll Damage",
+  "ND5T.DamageHooks.Rolled": "Rolled",
+  "ND5T.DamageHooks.HealingFlavor": "{source}: healing for {target}",
+  "ND5T.DamageHooks.DamageFlavor": "{source}: damage to {target}",
+  "ND5T.DamageHooks.NoGM": "Damage Hooks: no GM is connected to apply the roll to {name}. Apply it from the card's tray."
 }

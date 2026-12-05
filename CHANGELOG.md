@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.146.0] - 2026-12-05
+### Added
+- **Hit Point Maximum Reduction**: Life Drain, the Vampire's Bite, the Clay Golem's Slam, Harm and the other attacks and spells that lower the target's Hit Point maximum by the damage taken now lower it when the damage is applied. A Long Rest restores it.
+- **Lifesteal**: Vampiric Touch, the Vampire's Bite, Enervation and the other attacks and spells that heal their user by the damage dealt now give the attacker a healing roll when the damage is applied (Temporary Hit Points where the rules say so), to apply from the card.
+- **Retaliation Damage**: When a melee attack hits a creature protected by Armor of Agathys or Fire Shield, the spell's Cold or Fire damage is rolled against the attacker, to apply from the card. A setting chooses whether the Lifesteal and retaliation rolls are prompted with a Roll button (default), rolled automatically, or rolled and applied automatically.
+- **Effects That End on Damage**: Sleep, Hypnotic Pattern, Catnap, Friends and similar effects end when the creature takes damage. Drow Poison, Oil of Taggit and other knock-out poisons wake the creature up.
+
+### Changed
+- **Repeat Saves at End of Turn**: Creatures under Dominate Person, Dominate Beast, Dominate Monster or a similar ability repeat the save each time they take damage.
+
 ## [14.145.1] - 2026-12-05
 ### Fixed
 - **Thrown Weapon Removal Choice**: The *Remove Thrown Weapon* label in the attack roll dialog no longer breaks onto two lines.

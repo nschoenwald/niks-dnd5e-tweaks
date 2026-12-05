@@ -485,5 +485,16 @@
   "ND5T.AmmoRecovery.Button": "Hälfte einsammeln",
   "ND5T.AmmoRecovery.Done": "Munition eingesammelt.",
   "ND5T.AmmoRecovery.Gone": "Die Kreatur existiert nicht mehr.",
-  "ND5T.ThrownWeapon.Remove": "Geworfene Waffe entfernen"
+  "ND5T.ThrownWeapon.Remove": "Geworfene Waffe entfernen",
+  "ND5T.DamageHooks.Drained": "Das Trefferpunktemaximum von {name} sinkt um {n}.",
+  "ND5T.DamageHooks.Ended": "{name} erleidet Schaden: {effects} endet.",
+  "ND5T.DamageHooks.Woke": "{name} erleidet Schaden und wacht auf.",
+  "ND5T.DamageHooks.Prompt.Lifesteal": "{source}: {roller} erhält {formula} {type}.",
+  "ND5T.DamageHooks.Prompt.Retaliation": "{source}: {target} erleidet {formula} {type}-Schaden.",
+  "ND5T.DamageHooks.RollHealing": "Heilung würfeln",
+  "ND5T.DamageHooks.RollDamage": "Schaden würfeln",
+  "ND5T.DamageHooks.Rolled": "Gewürfelt",
+  "ND5T.DamageHooks.HealingFlavor": "{source}: Heilung für {target}",
+  "ND5T.DamageHooks.DamageFlavor": "{source}: Schaden an {target}",
+  "ND5T.DamageHooks.NoGM": "Damage Hooks: Kein SL ist verbunden, um den Wurf bei {name} anzuwenden. Wende ihn über die Leiste der Karte an."
 }

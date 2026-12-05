@@ -69,6 +69,7 @@ import { initSummonInitiative } from "./features/combat-automation/summon-initia
 import { initAlertInitiativeSwap } from "./features/combat-automation/alert-initiative-swap.js";
 import { initLevelChangeResources } from "./features/utilities/level-change-resources.js";
 import { initUndeadFortitude } from "./features/combat-automation/undead-fortitude.js";
+import { initDamageHooks } from "./features/combat-automation/damage-hooks/index.js";
 import { initProneRules } from "./features/combat-automation/prone-rules.js";
 import { initConditionRollModes } from "./features/combat-automation/condition-roll-modes.js";
 import { initRangedCloseCombat } from "./features/combat-automation/ranged-close-combat.js";
@@ -208,6 +209,8 @@ Hooks.once("setup", () => {
     initCompanionLevelSync();
     initLevelChangeResources();
     initUndeadFortitude();
+    // After Death Ward and Undead Fortitude: the maximum reduction works on their changed update
+    initDamageHooks();
     initSelfEffectApplication();
     initSaveGatedEffects();
     initAttackEffectsOnDamage();

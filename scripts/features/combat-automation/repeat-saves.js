@@ -5,6 +5,7 @@
  *              A success ends the effect.
  *
  * @introduced v14.141.0
+ * @updated v14.146.0 (saves only on damage: Dominate Person, Dominate Beast, Dominate Monster, Enslave…)
  *
  * Which effects (`_repeatSaveFor`): active effects on the creature whose source activity or item says the target
  * repeats the save at the end of each of its turns and a success ends it. Known spells by identifier (2014 and 2024),
@@ -34,6 +35,10 @@
  * Hit Points or temporary Hit Points) prompts the same way, with Advantage when the description says so ("Advantage
  * on the save if it's triggered by damage"; the Hideous Laughter spells always). Advantage is added in
  * preRollSavingThrow for the matched save, so it also applies to a save started from the card's button.
+ *
+ * Saves only on damage (Dominate Person, Dominate Beast, Dominate Monster, the Aboleth's Enslave, Dominate Mind, and
+ * text saying "whenever the target takes damage, it repeats the save"): prompted after damage the same way, never at
+ * the end of a turn. Saves that only count damage from some sources (Luring Song) are left out.
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { deleteEffects } from "../../utils/effect-deletion.js";
@@ -59,6 +64,9 @@ const EXCLUDED = new Set([
 
 /** Spells that also repeat the save each time the target takes damage, with Advantage. */
 const DAMAGE_TRIGGER = new Set(["tashas-hideous-laughter", "hideous-laughter"]);
+
+/** Spells and abilities whose target repeats the save only when it takes damage. */
+const DAMAGE_ONLY = new Set(["dominate-person", "dominate-monster", "dominate-beast", "dominate-mind", "enslave"]);
 
 /** Effects already prompted for, as "<combat>.<round>.<turn>.<effect uuid>" (active GM). */
 const _prompted = new Set();
@@ -97,6 +105,16 @@ function _textRepeats(text) {
         if (/repeats the (?:saving throw|save) at the end of each of its turns/i.test(w)) return true;
         return /ending (?:the \w+ )?on (?:itself|a success)|on a success(?:ful save)?,? (?:the|this) \w+ ends|(?:the|this) \w+ ends (?:on|for) (?:it|the target|itself)|if it succeeds, (?:the|this) \w+ ends|escaping[^.]{0,40} on a success|on a successful save, (?:it|the target) is no longer/i.test(w);
     });
+}
+
+/**
+ * Whether a description says the target repeats the save whenever it takes damage (and a success ends the effect).
+ * @param {string} text
+ * @returns {boolean}
+ */
+function _textRepeatsOnDamage(text) {
+    if (/takes damage from a source other than/i.test(text)) return false;
+    return /whenever (?:the )?(?:charmed )?(?:target|it|the creature) takes damage,? (?:the target |it )?(?:can )?repeats? the sav(?:e|ing throw)|repeats the (?:save|saving throw) whenever it takes damage/i.test(text);
 }
 
 /**
@@ -149,7 +167,8 @@ function _saveOf(activity, item, text) {
 /**
  * The repeated save of an effect, or null when it has none.
  * @param {ActiveEffect} effect
- * @returns {{ability: string, dc: number, item: Item5e}|null}
+ * @returns {{ability: string, dc: number, item: Item5e, endOfTurn: boolean, onDamage: boolean,
+ *            damageAdvantage: boolean}|null}
  */
 function _repeatSaveFor(effect) {
     if (!effect.active || effect.isSuppressed || effect.transfer) return null;
@@ -161,13 +180,16 @@ function _repeatSaveFor(effect) {
     const identifier = item.system?.identifier ?? "";
     if (EXCLUDED.has(identifier)) return null;
     const text = `${_text(activity?.description?.chatFlavor)} ${_text(item.system.description?.value)}`;
-    if (!KNOWN.has(identifier) && !_textRepeats(text)) return null;
+    const endOfTurn = KNOWN.has(identifier) || _textRepeats(text);
+    const damageOnly = !endOfTurn && (DAMAGE_ONLY.has(identifier) || _textRepeatsOnDamage(text));
+    if (!endOfTurn && !damageOnly) return null;
     const save = _saveOf(activity, item, text);
     if (!save) return null;
-    const onDamage = DAMAGE_TRIGGER.has(identifier) || /each time (?:it|the target|the creature) takes damage/i.test(text);
+    const onDamage = damageOnly || DAMAGE_TRIGGER.has(identifier)
+        || /each time (?:it|the target|the creature) takes damage/i.test(text);
     const damageAdvantage = DAMAGE_TRIGGER.has(identifier)
         || /advantage on (?:the|this) sav(?:e|ing throw)[^.]{0,40}(?:triggered by|from) damage/i.test(text);
-    return { ...save, item, onDamage, damageAdvantage };
+    return { ...save, item, endOfTurn, onDamage, damageAdvantage };
 }
 
 // ── Prompting ─────────────────────────────────────────────────────────
@@ -190,7 +212,7 @@ async function _onUpdateCombat(combat, changed) {
         const seen = new Set();
         for (const effect of actor.effects) {
             const save = _repeatSaveFor(effect);
-            if (!save) continue;
+            if (!save?.endOfTurn) continue;
             const key = `${combat.id}.${previous.round}.${previous.turn}.${effect.uuid}`;
             const group = effect.system?.origin?.message ?? effect.system?.origin?.activity ?? effect.origin ?? effect.id;
             if (_prompted.has(key) || seen.has(group)) continue;
