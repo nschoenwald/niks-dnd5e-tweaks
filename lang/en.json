@@ -483,5 +483,21 @@
   "ND5T.ConditionalDamage.CunningStrike.LabelSecond": "Second Cunning Strike",
   "ND5T.ConditionalDamage.CunningStrike.None": "None",
   "ND5T.ConditionalDamage.CunningStrike.Save": "{ability} save",
-  "ND5T.ConditionalDamage.CunningStrike.NoKit": "no Poisoner's Kit"
+  "ND5T.ConditionalDamage.CunningStrike.NoKit": "no Poisoner's Kit",
+  "ND5T.InitiativeRecovery.Title": "Initiative Recovery",
+  "ND5T.InitiativeRecovery.Ask": "{actor} rolled Initiative. Use {feature}?",
+  "ND5T.InitiativeRecovery.Regained": "{feature}: regained {n} {resource}.",
+  "ND5T.LastCharge.Intro": "{item} spent its last charge.",
+  "ND5T.LastCharge.Destroyed": "On a 1: {item} is destroyed.",
+  "ND5T.LastCharge.Nonmagical": "On a 1: {item} loses its properties and becomes a nonmagical item.",
+  "ND5T.LastCharge.Power": "On a 1: {item} keeps its +2 bonus to attack and damage rolls but loses all other properties.",
+  "ND5T.LastCharge.Described": "On a 1: see the description of {item}.",
+  "ND5T.LastCharge.Regained": "On a 20: {item} regains {n} charges ({formula}).",
+  "ND5T.LastCharge.Survives": "{item} keeps its magic.",
+  "ND5T.AmmoRecovery.Title": "Recover Ammunition",
+  "ND5T.AmmoRecovery.Line": "{name}: {spent} spent, {recover} can be recovered.",
+  "ND5T.AmmoRecovery.Button": "Recover Half",
+  "ND5T.AmmoRecovery.Done": "Ammunition recovered.",
+  "ND5T.AmmoRecovery.Gone": "The creature no longer exists.",
+  "ND5T.ThrownWeapon.Remove": "Remove Thrown Weapon"
 }

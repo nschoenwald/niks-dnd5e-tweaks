@@ -18,12 +18,13 @@
  *
  * @introduced v14.80.0
  * @updated v14.106.0 (Condition and sight checks moved to utils/creature-sight.js, shared with Ranged Attacks in Close Combat)
+ * @updated v14.145.0 (Invisible attackers revealed by Combat Marks, e.g. Faerie Fire, get no Advantage)
  */
 import { getSetting, debug, MODULE_ID } from "../../context.js";
 import {
     getMidiSettings, getMidiWorkflow, isAc5eActive, midiHandlesCantSee, midiHandlesConditionRules
 } from "../../utils/module-compat.js";
-import { hasStatus as _has, canSee as _canSee } from "../../utils/creature-sight.js";
+import { hasStatus as _has, canSee as _canSee, benefitsFromInvisible } from "../../utils/creature-sight.js";
 import { tokenDistance, feetToSceneUnits } from "../../utils/token-distance.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
@@ -198,7 +199,7 @@ function _onPreRollAttack(config) {
                 if (!_canSee(target, attacker, distance)) advantage.push("target can't see the attacker");
             } else {
                 if (_has(actor, "blinded")) disadvantage.push("Blinded attacker");
-                if (_has(actor, "invisible")) advantage.push("Invisible attacker");
+                if (benefitsFromInvisible(actor)) advantage.push("Invisible attacker");
             }
         }
 

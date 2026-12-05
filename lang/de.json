@@ -469,5 +469,21 @@
   "ND5T.ConditionalDamage.CunningStrike.LabelSecond": "Zweiter Raffinierter Schlag",
   "ND5T.ConditionalDamage.CunningStrike.None": "Keiner",
   "ND5T.ConditionalDamage.CunningStrike.Save": "RW {ability}",
-  "ND5T.ConditionalDamage.CunningStrike.NoKit": "kein Giftmischerwerkzeug"
+  "ND5T.ConditionalDamage.CunningStrike.NoKit": "kein Giftmischerwerkzeug",
+  "ND5T.InitiativeRecovery.Title": "Erholung bei Initiative",
+  "ND5T.InitiativeRecovery.Ask": "{actor} hat Initiative gewürfelt. {feature} einsetzen?",
+  "ND5T.InitiativeRecovery.Regained": "{feature}: {n} {resource} zurückerhalten.",
+  "ND5T.LastCharge.Intro": "{item} hat seine letzte Ladung verbraucht.",
+  "ND5T.LastCharge.Destroyed": "Bei einer 1: {item} wird zerstört.",
+  "ND5T.LastCharge.Nonmagical": "Bei einer 1: {item} verliert seine Eigenschaften und wird nichtmagisch.",
+  "ND5T.LastCharge.Power": "Bei einer 1: {item} behält seinen Bonus von +2 auf Angriffs- und Schadenswürfe, verliert aber alle anderen Eigenschaften.",
+  "ND5T.LastCharge.Described": "Bei einer 1: siehe die Beschreibung von {item}.",
+  "ND5T.LastCharge.Regained": "Bei einer 20: {item} erhält {n} Ladungen zurück ({formula}).",
+  "ND5T.LastCharge.Survives": "{item} behält seine Magie.",
+  "ND5T.AmmoRecovery.Title": "Munition einsammeln",
+  "ND5T.AmmoRecovery.Line": "{name}: {spent} verbraucht, {recover} können eingesammelt werden.",
+  "ND5T.AmmoRecovery.Button": "Hälfte einsammeln",
+  "ND5T.AmmoRecovery.Done": "Munition eingesammelt.",
+  "ND5T.AmmoRecovery.Gone": "Die Kreatur existiert nicht mehr.",
+  "ND5T.ThrownWeapon.Remove": "Geworfene Waffe entfernen"
 }

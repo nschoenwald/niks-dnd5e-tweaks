@@ -5,6 +5,7 @@
 import { MODULE_ID, isFeatureActive } from "../../../context.js";
 import { getMidiWorkflow, canUseWeaponMasteries } from "../../../utils/module-compat.js";
 import { areTokensWithin } from "../../../utils/token-distance.js";
+import { hasAllyNear, isPresentCreature } from "../../../utils/allies.js";
 import { resolveAttackForDamage } from "./attack-cache.js";
 import { getActorBonusType, setActorBonusType } from "./preferences.js";
 
@@ -165,46 +166,6 @@ export function actorHasRakishAudacity(actor) {
 }
 
 /**
- * Side used to decide whether two tokens are allies. Player characters and player-owned actors always count
- * as friendly, regardless of token disposition (same rule as Template Targeting).
- *
- * @param {TokenDocument} tokenDoc
- * @returns {number|null}
- */
-function _sneakAttackSide(tokenDoc) {
-    const actor = tokenDoc?.actor;
-    if (actor?.type === "character" || actor?.hasPlayerOwner) return CONST.TOKEN_DISPOSITIONS.FRIENDLY;
-    return tokenDoc?.disposition ?? null;
-}
-
-/**
- * Whether a token stands for a creature that counts for Sneak Attack positioning: a character or NPC that is
- * visible on the scene and not dead.
- *
- * @param {TokenDocument} tokenDoc
- * @returns {boolean}
- */
-function _isPresentCreature(tokenDoc) {
-    const actor = tokenDoc?.actor;
-    if (!actor || tokenDoc.hidden) return false;
-    if (actor.type !== "character" && actor.type !== "npc") return false;
-    return !actor.statuses?.has("dead");
-}
-
-/**
- * Whether a creature can't help with Sneak Attack: Incapacitated (dnd5e adds that status for Unconscious,
- * Paralyzed, Petrified and Stunned too), defeated, or at 0 hit points.
- *
- * @param {Actor5e} actor
- * @returns {boolean}
- */
-function _isIncapacitated(actor) {
-    if (actor.statuses?.has("incapacitated") || actor.statuses?.has(CONFIG.specialStatusEffects?.DEFEATED)) return true;
-    const hp = actor.system?.attributes?.hp;
-    return Boolean(hp?.max > 0 && hp.value <= 0);
-}
-
-/**
  * Work out whether the current attack qualifies for Sneak Attack, beyond the weapon check:
  * the attack had Advantage, or an ally who isn't Incapacitated is within 5 feet of the target and the attack
  * didn't have Disadvantage. Swashbucklers with Rakish Audacity also qualify when they are within 5 feet of the
@@ -246,30 +207,16 @@ export function getSneakAttackEligibility(actor, attackerToken, { config, dialog
     // Rakish Audacity: within 5 ft of the target and no other creature within 5 ft of the attacker
     if (attacker?.document?.parent === canvas.scene && actorHasRakishAudacity(actor)) {
         const alone = target => sceneTokens.every(t => t === attacker || t === target
-            || !_isPresentCreature(t.document) || !areTokensWithin(attacker, t, 5));
+            || !isPresentCreature(t.document) || !areTokensWithin(attacker, t, 5));
         if (targets.some(target => areTokensWithin(attacker, target, 5) && alone(target))) {
             return { state: "eligible", reason: "RakishAudacity" };
         }
     }
 
     // Ally within 5 ft of the target. Without the attacker's token, its actor's side still tells who its allies are.
-    const side = attacker?.document
-        ? _sneakAttackSide(attacker.document)
-        : ((actor.type === "character" || actor.hasPlayerOwner) ? CONST.TOKEN_DISPOSITIONS.FRIENDLY : (actor.prototypeToken?.disposition ?? null));
-    if (side === null || side === CONST.TOKEN_DISPOSITIONS.SECRET) return { state: "unknown", reason: "NoAlly" };
-
-    const targetSet = new Set(targets);
-    const isAlly = t => t !== attacker
-        && !targetSet.has(t)
-        && t.actor !== actor
-        && _isPresentCreature(t.document)
-        && t.document.disposition !== CONST.TOKEN_DISPOSITIONS.SECRET
-        && _sneakAttackSide(t.document) === side
-        && !_isIncapacitated(t.actor);
-    const allies = sceneTokens.filter(isAlly);
-    if (targets.some(target => allies.some(ally => areTokensWithin(ally, target, 5)))) {
-        return { state: "eligible", reason: "Ally" };
-    }
+    const allyNear = hasAllyNear(actor, attacker, targets, 5);
+    if (allyNear === null) return { state: "unknown", reason: "NoAlly" };
+    if (allyNear) return { state: "eligible", reason: "Ally" };
     return { state: "ineligible", reason: "NoAlly" };
 }
 

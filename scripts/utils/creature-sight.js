@@ -5,6 +5,7 @@
  *              Close Combat.
  *
  * @introduced v14.106.0
+ * @updated v14.145.0 (an override lets Combat Marks stop a creature from benefiting from Invisible)
  */
 import { convertLength } from "./dnd5e-compat.js";
 
@@ -17,6 +18,33 @@ import { convertLength } from "./dnd5e-compat.js";
 export function hasStatus(actor, status) {
     if (!actor?.statuses?.has(status)) return false;
     return !actor.system?.traits?.ci?.value?.has(status);
+}
+
+/** @type {((actor: Actor5e) => boolean)|null} */
+let _invisibilityOverride = null;
+
+/**
+ * Register a check for creatures that can't benefit from Invisible even with the condition (Combat Marks: Faerie
+ * Fire, Starry Wisp). Kept here so the shared sight rules don't import a feature.
+ * @param {((actor: Actor5e) => boolean)|null} fn
+ */
+export function setInvisibilityOverride(fn) {
+    _invisibilityOverride = (typeof fn === "function") ? fn : null;
+}
+
+/**
+ * Whether a creature benefits from being Invisible: it has the condition, isn't immune to it, and nothing reveals it.
+ * @param {Actor5e|null} actor
+ * @returns {boolean}
+ */
+export function benefitsFromInvisible(actor) {
+    if (!hasStatus(actor, "invisible")) return false;
+    try {
+        return !_invisibilityOverride?.(actor);
+    } catch (err) {
+        console.error("niks-dnd5e-tweaks | Creature Sight: invisibility override failed", err);
+        return true;
+    }
 }
 
 /**
@@ -57,7 +85,7 @@ export function canSee(viewer, subject, distance) {
     const reaches = range => range + 1e-6 >= distance;
     if (reaches(senseRange(viewer, viewerActor, "blindsight", "blindsight"))) return true;
     if (hasStatus(viewerActor, "blinded")) return false;
-    if (!hasStatus(subject.actor, "invisible")) return true;
+    if (!benefitsFromInvisible(subject.actor)) return true;
     return reaches(Math.max(
         senseRange(viewer, viewerActor, "truesight", "seeAll"),
         senseRange(viewer, viewerActor, null, "seeInvisibility")

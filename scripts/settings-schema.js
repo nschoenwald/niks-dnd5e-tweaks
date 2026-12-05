@@ -1215,6 +1215,17 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "enableInitiativeRecovery",
+                            introduced: "14.145.0",
+                            docs: "initiative-recovery",
+                            keywords: ["Superior Inspiration", "Perfect Focus", "Perfect Self", "Persistent Rage", "Uncanny Metabolism", "Ever-Ready Shot", "initiative", "regain", "uses"],
+                            name: "Initiative Recovery",
+                            hint: "Features that give back uses when their owner rolls Initiative do so: Superior Inspiration, Perfect Self / Perfect Focus, Ever-Ready Shot and Soul Shatter automatically, Persistent Rage and Uncanny Metabolism after asking the owner. A whispered card lists what was regained.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableLegendaryActionPlaceholders",
                             introduced: "14.3.0",
                             docs: "legendary-action-placeholders",
@@ -1407,6 +1418,17 @@ export function getSettingsSchema() {
                             hint: "Whispers an encounter summary to the GM tallying hostile NPC XP with a one-click button to distribute XP evenly to participating PCs.",
                             type: "Boolean",
                             default: false,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableAmmunitionRecovery",
+                            introduced: "14.145.0",
+                            docs: "ammunition-recovery",
+                            keywords: ["ammunition", "arrows", "bolts", "recover", "half", "after combat"],
+                            name: "Ammunition Recovery",
+                            hint: "Counts the ammunition each player character spends during a combat. When the combat ends, a card whispered to its owners offers to recover half of it (rounded down).",
+                            type: "Boolean",
+                            default: true,
                             scope: "world"
                         }
                     ]
@@ -1636,6 +1658,17 @@ export function getSettingsSchema() {
                             keywords: ["thrown", "attack mode", "javelin", "dagger", "handaxe", "spear", "reach", "melee"],
                             name: "Thrown Attack Mode",
                             hint: "A weapon with the Thrown property starts in the Thrown attack mode when its target is out of melee reach, and in a melee mode when the target is within reach. You can still change the mode in the roll dialog. Single target only.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableThrownWeaponRemoval",
+                            introduced: "14.145.0",
+                            docs: "thrown-weapon-removal-choice",
+                            keywords: ["thrown", "dagger", "javelin", "handaxe", "quantity", "inventory", "remove", "checkbox"],
+                            name: "Thrown Weapon Removal Choice",
+                            hint: "dnd5e removes a thrown weapon from the inventory with every throw. With this on, the attack roll dialog has a Remove Thrown Weapon checkbox in the Thrown attack mode, off by default: the weapon stays in the inventory unless you tick it. Rolls without the dialog keep it too. Also works with midi-qol.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -1941,6 +1974,28 @@ export function getSettingsSchema() {
                             parentKey: "enableProneRules"
                         },
                         {
+                            key: "enablePackTactics",
+                            introduced: "14.145.0",
+                            docs: "pack-tactics",
+                            keywords: ["Pack Tactics", "wolf", "kobold", "advantage", "ally", "monster"],
+                            name: "Pack Tactics",
+                            hint: "Creatures with Pack Tactics have Advantage on an attack roll when one of their allies who isn't Incapacitated is within 5 feet of the target. Needs a single target. Also works with midi-qol.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableConditionSaveAdvantage",
+                            introduced: "14.145.0",
+                            docs: "condition-save-advantage",
+                            keywords: ["Brave", "Fey Ancestry", "Dwarven Resilience", "Psychic Defenses", "Antitoxin", "Protection from Poison", "Aura of Purity", "charmed", "frightened", "poisoned", "saving throw", "advantage"],
+                            name: "Condition Save Advantage",
+                            hint: "Traits, features, items and spells that give Advantage on saving throws to avoid or end a condition apply it: Brave, Fey Ancestry, Dwarven Resilience, Psychic Defenses, Beguiling Twist, Poison Tolerant, Necklace of Adaptation, Antitoxin, Protection from Poison, Aura of Purity and more. The conditions come from the effects the save's spell or feature applies. Also works with midi-qol.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableConditionRollModes",
                             introduced: "14.80.0",
                             docs: "condition-advantage--disadvantage",
@@ -2213,6 +2268,39 @@ export function getSettingsSchema() {
                             keywords: ["Guiding Bolt", "Cleric", "Advantage", "next attack", "Marked"],
                             name: "Guiding Bolt Automation",
                             hint: "The next attack roll against a creature hit by Guiding Bolt has Advantage and uses up the effect, until the end of the caster's next turn. The target gets the spell's effect when its damage is applied, if Apply Attack Effects with Damage or midi-qol doesn't apply it already.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableCombatMarks",
+                            introduced: "14.145.0",
+                            docs: "combat-marks",
+                            keywords: ["Faerie Fire", "Vow of Enmity", "Vicious Mockery", "Goading Attack", "Compelled Duel", "Blur", "Protection from Evil and Good", "Protection", "Distracting Strike", "Feinting Attack", "Eldritch Strike", "Crusher", "marker", "mark", "advantage", "disadvantage", "Outlined", "Mocked", "Goaded"],
+                            name: "Combat Marks",
+                            hint: "Effects that only mark a creature in the official content get their Advantage and Disadvantage: Faerie Fire, Vow of Enmity, Vicious Mockery, Goading Attack, Compelled Duel, Blur, Protection from Evil and Good, Protection, Distracting Strike, Feinting Attack, Eldritch Strike and more. Marks the rules use up after one roll are removed by it. Also works with midi-qol.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableTargetActivityChoice",
+                            introduced: "14.145.0",
+                            docs: "target-aware-activity-choice",
+                            keywords: ["Toll the Dead", "activity", "choice", "dialog", "damaged", "target"],
+                            name: "Target-Aware Activity Choice",
+                            hint: "Toll the Dead picks its activity from the target instead of asking: the d12 damage against a creature missing any Hit Points, the d8 damage against one at full Hit Points. Needs a single target; otherwise the choice dialog opens as usual.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableLastChargeRoll",
+                            introduced: "14.145.0",
+                            docs: "last-charge-roll",
+                            keywords: ["wand", "staff", "rod", "charges", "destroyed", "Staff of Power", "Staff of the Magi", "last charge"],
+                            name: "Last Charge Roll",
+                            hint: "When a wand, staff or rod spends its last charge, the d20 from its description is rolled and the outcome posted to chat: on a 1 it crumbles or loses its magic (left to the table to apply), and the Staff of Power and Staff of the Magi regain charges on a 20.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

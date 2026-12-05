@@ -78,12 +78,14 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Auto-Roll Initiative](#prompt--auto-roll-initiative)** | Combat Flow | ❌ Disabled | Yes |
 | **[Summon Initiative](#summon-initiative)** | Combat Flow | ✅ Enabled | No |
 | **[Alert Initiative Swap](#alert-initiative-swap)** | Combat Flow | ✅ Enabled | Yes |
+| **[Initiative Recovery](#initiative-recovery)** | Combat Flow | ✅ Enabled | No |
 | **[Prompt for Death Saves](#prompt-for-death-saves)** | Combat Flow | ✅ Enabled | Yes |
 | **[Legendary Action Placeholders](#legendary-action-placeholders)** | Combat Flow | ✅ Enabled | No |
 | **[Undead Fortitude Automation](#undead-fortitude-automation)** | Combat Flow | ✅ Enabled | No |
 | **[Suppress Bloodied Condition on Dead Tokens](#suppress-bloodied-condition-on-dead-tokens)** | Combat Flow | ✅ Enabled | No |
 | **[Auto-Apply Status at 0 HP](#auto-apply-status-at-0-hp)** | Combat Flow | ❌ Disabled | No |
 | **[Combat Experience Tracker](#combat-experience-tracker)** | Combat Flow | ❌ Disabled | No |
+| **[Ammunition Recovery](#ammunition-recovery)** | Combat Flow | ✅ Enabled | No |
 | **[Prompt for Attack Damage](#prompt--auto-roll-attack-damage)** | Rolls & Damage | ✅ For All | Yes |
 | **[Auto-Roll Attack Damage](#prompt--auto-roll-attack-damage)** | Rolls & Damage | ❌ Disabled | Yes |
 | **[Auto-Open Damage Dialog for Saves](#auto-open-damage-dialog-for-saves)** | Rolls & Damage | ✅ Enabled | Yes |
@@ -98,6 +100,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Prevent Rolling as Group Actors](#prevent-rolling-as-group-actors)** | Rolls & Damage | ✅ Enabled | No |
 | **[Player Damage Prompt](#player-damage-prompt)** | Rolls & Damage | ❌ Disabled | Yes |
 | **[Thrown Attack Mode](#thrown-attack-mode)** | Rolls & Damage | ✅ Enabled | Yes |
+| **[Thrown Weapon Removal Choice](#thrown-weapon-removal-choice)** | Rolls & Damage | ✅ Enabled | No |
 | **[Healing Roll Context Menu](#healing-roll-context-menu)** | Rolls & Damage | ✅ Enabled | No |
 | **[Healer Feat Automation](#healer-feat-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Life Domain Automation](#life-domain-automation)** | Rolls & Damage | ✅ Enabled | Yes |
@@ -105,12 +108,17 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 | **[Auto-Rotate Prone / Unconscious / Dead Tokens](#auto-rotate-prone--unconscious--dead-tokens)** | Conditions & Effects | ✅ Enabled | No |
 | **[Prone Rules (Crawling, Standing Up & Attacks)](#prone-rules)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Condition Advantage & Disadvantage](#condition-advantage--disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
+| **[Pack Tactics](#pack-tactics)** | Conditions & Effects | ✅ Enabled | No |
+| **[Condition Save Advantage](#condition-save-advantage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Ranged Attacks in Close Combat](#ranged-attacks-in-close-combat)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Long Range Disadvantage](#long-range-disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Auto-Roll / Prompt Concentration Saves](#auto-roll--prompt-concentration-saves)** | Conditions & Effects | ✅ NPCs Only | No |
 | **[Mage Slayer: Concentration Disadvantage](#mage-slayer-concentration-disadvantage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Magic Resistance Automation](#magic-resistance-automation)** | Conditions & Effects | ✅ Enabled | No |
 | **[Guiding Bolt Automation](#guiding-bolt-automation)** | Conditions & Effects | ✅ Enabled | No |
+| **[Combat Marks](#combat-marks)** | Conditions & Effects | ✅ Enabled | No |
+| **[Target-Aware Activity Choice](#target-aware-activity-choice)** | Conditions & Effects | ✅ Enabled | No |
+| **[Last Charge Roll](#last-charge-roll)** | Conditions & Effects | ✅ Enabled | No |
 | **[Circle of Power Automation](#circle-of-power-automation)** | Conditions & Effects | ✅ Enabled | No |
 | **[Holy Aura Automation](#holy-aura-automation)** | Conditions & Effects | ✅ Enabled | No |
 | **[Evasion Automation](#evasion-automation)** | Conditions & Effects | ✅ Enabled | No |
@@ -418,6 +426,13 @@ Supports the *Initiative Swap* of the 2024 *Alert* feat: after a creature with t
 * **Combat tracker**: Right-click the creature in the combat tracker and pick **Swap Initiative (Alert)** while the swap is possible, for example after the card was deleted.
 * Only the 2024 feat counts (by its source rules, or by the world's rules when the feat has none): the 2014 *Alert* has no swap.
 
+### Initiative Recovery
+Features that give back uses when their owner rolls Initiative do so. Any roll counts: from the sheet, the combat tracker, *Roll All* / *Roll NPCs*, Auto-Roll Initiative, and rerolls.
+* **Automatic**: *Superior Inspiration* (2024: Bardic Inspiration back up to 2; 2014: 1 use when none are left), *Perfect Focus* (2024: Focus Points back up to 4 when 3 or fewer are left) / *Perfect Self* (2014: 4 Ki Points when none are left), Arcana Unleashed's *Ever-Ready Shot* (1 Arcane Shot use) and World of Warcraft's *Soul Shatter* (1 Soul Fragment when none are left).
+* **Asked first**: *Persistent Rage* (2024, when Rage uses are spent) and *Uncanny Metabolism* (when Focus Points are spent or Hit Points are missing), both once per Long Rest. A dialog asks the owner; yes uses the feature's own activity, so its uses, the regained Rage or Focus Points and Uncanny Metabolism's healing roll work as when you use it from the sheet. *Perfect Focus* doesn't apply when Uncanny Metabolism is used.
+* **Who**: Runs for the first connected player who owns the creature, otherwise for the GM. A card whispered to the owners lists what was regained.
+* Recognized by identifier, so it works in every language.
+
 ### Summon Initiative
 Summons and companions that act with their summoner use the summoner's initiative and take their turn directly after them, whether they were summoned during combat or were already on the scene.
 * **Who follows**: Items in the *Summons That Follow* list, recognized by identifier. It includes the Summon spells, Animate Objects, Find Steed, Giant Insect, Primal Companion, Steel Defender and the official magic items with this rule. Add homebrew summons there. Creatures with their own initiative, such as Find Familiar, are left alone.
@@ -450,6 +465,12 @@ Dynamically removes the Bloodied icon and status when a creature dies or reaches
 
 ### Combat Experience Tracker
 Tallies hostile NPC XP at the end of combat with a one-click button for the GM to distribute experience evenly among players.
+
+### Ammunition Recovery
+Counts the ammunition each player character spends during a combat. When the combat ends, a card whispered to the character's owners lists it with a **Recover Half** button that adds half of each kind back (rounded down), as the *Ammunition* property allows after a fight.
+* **Counted**: Attacks with an Ammunition item while the creature is in a started combat. Thrown weapons, returning ammunition and attacks outside combat don't count.
+* **Ran out**: When dnd5e deletes a stack that ran out, the button creates it again with the recovered amount.
+* **Once**: The button works once per card, for the character's owners. NPCs get no card.
 
 ---
 
@@ -613,6 +634,11 @@ When you attack with a weapon that has the Thrown property (*Dagger*, *Handaxe*,
 * Only checked when the attack has exactly one target.
 * With midi-qol, a mode a macro hands to the workflow is kept.
 
+### Thrown Weapon Removal Choice
+dnd5e takes a thrown weapon out of the inventory (quantity −1) with every throw. With this feature the attack roll dialog has a **Remove Thrown Weapon** checkbox while a *Thrown* attack mode is selected, off by default: the weapon stays in the inventory unless you tick it.
+* **No dialog**: Attacks rolled without the dialog (fast-forward, midi-qol) keep the weapon too.
+* Weapons with the *Returning* property never lose quantity, so they get no checkbox. Ammunition is spent as usual.
+
 ### Healer Feat Automation
 Automates the 2024 *Healer* feat from the Player's Handbook.
 * **One Battle Medic entry**: Using the feat no longer asks for the die size. With one creature targeted, it uses the healing activity matching that creature's largest remaining Hit Point Die, so a Fighter is healed with a d10.
@@ -674,6 +700,19 @@ The system applies the movement, check and save parts of conditions, but not wha
 
 Prone is under [Prone Rules](#prone-rules). Immunity to a condition is respected. The whole feature is switched off while Automated Conditions 5e or midi-qol's optional *Condition Rules* are active. **Blinded & Invisible** is also switched off while midi-qol's *Invisible Advantage* rule is on, which handles both through token vision.
 
+### Pack Tactics
+Creatures with *Pack Tactics* (wolves, kobolds, jackals, Summon Beast's spirit and many other creatures) have Advantage on an attack roll against a creature when one of their allies is within 5 feet of it and isn't Incapacitated.
+* **Allies**: Creatures on the attacker's side (player characters always count as friendly, others by token disposition), the same check as Sneak Attack. Hidden tokens, dead creatures and creatures at 0 Hit Points don't help.
+* **Needs** a single target. Summon Beast's *Pack Tactics (Land and Water Only)* doesn't apply while the spirit can fly.
+* **Recognized** by the identifier `pack-tactics` or the name *Pack Tactics*. Homebrew: actor flag `flags.niks-dnd5e-tweaks.packTactics` = `true`.
+
+### Condition Save Advantage
+Traits, features, items and spells that give Advantage on saving throws to avoid or end a condition apply it to the roll.
+* **Sources**: *Brave*, *Fey Ancestry*, *Dwarven Resilience*, *Duergar Resilience*, *Psychic Defenses*, *Beguiling Twist*, *Steel Will*, monster traits (*Dark Devotion*, *Poison Tolerant*, *Multiple Heads*, …), *Necklace of Adaptation*, *Periapt of Health*, *Belt of Dwarvenkind*, and species traits from Forge of the Artificer and World of Warcraft. *Susceptible to Charm* gives Disadvantage. Items count only while equipped (and attuned when required).
+* **Effects on the creature**: *Antitoxin*, *Protection from Poison*, *Aura of Purity* and *Countercharm* count while their effect is on the creature.
+* **Which saves**: The condition comes from the effects the save's spell or feature applies (Hold Person → Paralyzed, Cause Fear → Frightened, a poison → Poisoned). Saves from [Repeat Saves at End of Turn](#repeat-saves-at-end-of-turn) are checked against the effect they would end. A save without such an effect gets nothing.
+* **Homebrew**: actor flags `flags.niks-dnd5e-tweaks.conditionSaveAdvantage` / `conditionSaveDisadvantage` with condition ids, comma-separated (e.g. `charmed, frightened`).
+
 ### Ranged Attacks in Close Combat
 When you make a ranged attack roll (with a ranged or thrown weapon, a spell, or any other ranged attack) while an enemy is within 5 feet of you, the roll has Disadvantage, so the roll dialog opens with it already selected. It works without a target.
 * **Enemies**: Tokens with the opposite disposition: Hostile and Secret tokens are enemies of Friendly and Neutral ones, Friendly tokens are enemies of Hostile ones. Tokens hidden by the GM, objects such as vehicles, and creatures at 0 HP don't count.
@@ -725,6 +764,49 @@ A creature hit by *Guiding Bolt* is marked until the end of the caster's next tu
 * **Advantage**: An attack roll against a single creature with the Guiding Bolt effect, by anyone, has Advantage: the roll dialog opens with Advantage selected, and Disadvantage still cancels it out. That attack uses up the effect, hit or miss.
 * **Marking**: The spell's own effect (Player's Handbook) is applied with the damage by [Apply Attack Effects with Damage](#apply-attack-effects-with-damage) or midi-qol, or by hand from the effect tray. When neither applies it (both off, or a Guiding Bolt without an effect), this feature puts the effect on the creature when the damage is applied, not on a recorded miss. A new Guiding Bolt from the same caster replaces the old mark.
 * The effect ends at the end of the caster's next turn (dnd5e's own expiry), or when time passes outside combat.
+
+### Combat Marks
+Many features of the official books put an effect on a creature that only marks it: Faerie Fire's *Outlined*, *Vow of Enmity*, Vicious Mockery's *Mocked*, Goading Attack's *Goaded* and others. The books' notes say these effects are only there for tracking and don't apply the Advantage or Disadvantage. With this feature they do: the roll dialog opens with the right button already selected, and Disadvantage still cancels Advantage as usual.
+
+| Effect | What it does |
+|---|---|
+| *Faerie Fire* (Outlined) | Attack rolls against the creature have Advantage if the attacker can see it, and it can't benefit from Invisible. |
+| *Starry Wisp* (Illuminated) | The creature can't benefit from Invisible. |
+| *Vow of Enmity* | The paladin has Advantage on attack rolls against the creature. |
+| *Crusher* (critical hit) | Attack rolls against the creature have Advantage. |
+| *Clairvoyant Combatant* | The warlock has Advantage on attack rolls against the creature, and it has Disadvantage on attack rolls against the warlock. |
+| *Distracting Strike* | The next attack roll against the creature by anyone but the Battle Master has Advantage. |
+| *Feinting Attack*, *Lords' Alliance Agent* (Reassert Honor) | The source's next attack roll against the creature has Advantage. |
+| *Vicious Mockery* (Mocked) | The creature's next attack roll has Disadvantage. |
+| *Boon of Bloodshed* (Killer's Fortune) | Your next attack roll has Advantage. |
+| *Goading Attack*, *Compelled Duel*, *Steps of the Fey* (Taunted), *Thunder Pulse*, *Panache* (Goad), *Spiritual Protectors* (Distract) | The creature has Disadvantage on attack rolls against anyone but the source (for Spiritual Protectors, also not against other Barbarians with that feature). |
+| *Lightning Launcher* (Glimmering), *Multiattack Defense* | The creature has Disadvantage on attack rolls against the source. |
+| *Blur* | Attack rolls against you have Disadvantage, unless the attacker has Blindsight or Truesight reaching you. |
+| *Protection* (fighting style) | Attack rolls against the protected creature have Disadvantage while the protector is within 5 feet of it. |
+| *Protection from Evil and Good* | Aberrations, Celestials, Elementals, Fey, Fiends and Undead have Disadvantage on attack rolls against the creature. |
+| *Spirit Lantern* (Ward Ally) | Attack rolls against the creature have Disadvantage. |
+| *Tyro of the Gauntlet* (Vigilant) | The next attack roll against you has Disadvantage. |
+| *Eldritch Strike* (Struck) | The creature's next saving throw against a spell of the Eldritch Knight has Disadvantage. |
+| *Elder Champion* (Diminished Defiance) | The creature has Disadvantage on saving throws against the paladin's spells and Channel Divinity options. |
+| *Staff of Withering* (Withered) | Disadvantage on Strength and Constitution checks and saving throws. |
+| *Deck of Many Things* (Fool) | Disadvantage on attack rolls, ability checks and saving throws. |
+
+* **Used up**: marks that last for one roll (*next* attack roll or save) are removed by that roll, whether it hits or misses. Removing a mark from a creature you don't own needs a GM online.
+* **Which roll**: rules that depend on who attacks whom (only the source, or anyone but the source) need an attack with a single target. Rules for any attacker or target also work without one.
+* **Recognized**: by the item the effect came from and the effect itself, so it works in every language. Effects whose source item is gone are recognized by their English name. A copy of the marker on the feature's own item (Crusher and Goading Attack keep theirs enabled there) doesn't count against its owner.
+* **Invisible**: Creatures outlined by *Faerie Fire* or *Starry Wisp* don't count as Invisible for [Condition Advantage & Disadvantage](#condition-advantage--disadvantage) and [Ranged Attacks in Close Combat](#ranged-attacks-in-close-combat).
+* **Homebrew**: give any effect the flag `flags.niks-dnd5e-tweaks.combatMark` with the rule's id (the item identifier in the table, e.g. `faerie-fire`, `vow-of-enmity`, `goading-attack`, `blur`) to make it work the same way. The source of the effect is the creature whose item applied it.
+* **Not automated**: *Sanctuary*, *Mirror Image* and the Charmed / Frightened part of *Protection from Evil and Good*.
+
+### Target-Aware Activity Choice
+*Toll the Dead* picks its activity from the target instead of asking: d12 damage against a creature that is missing any Hit Points, d8 against one at full Hit Points.
+* **Needs** a single target. With none or several, the activity dialog opens as usual; Shift-click still skips it.
+
+### Last Charge Roll
+When a wand, staff or rod spends its last charge, the d20 from its description is rolled and posted to chat with the outcome.
+* **On a 1**: the message says what happens (crumbles, vanishes, becomes nonmagical, or the Staff of Power keeps only its +2). The item isn't deleted or changed: apply it as the table decides.
+* **On a 20**: the *Staff of Power* (1d8 + 2) and the *Staff of the Magi* (1d12 + 1) regain charges automatically.
+* **Recognized**: the official wands, staffs and rods by identifier, items whose English description says to roll a d20 after the last charge, and homebrew items with the flag `flags.niks-dnd5e-tweaks.lastCharge` (`"destroyed"`, `"nonmagical"` or `true`). Recharging and resting don't trigger it.
 
 ### Circle of Power Automation
 While inside a **Circle of Power** aura, the caster and their allies roll saving throws against spells and magical effects with Advantage. When they succeed on such a save against damage that a save halves, they take no damage instead of half.
@@ -916,6 +998,8 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 |---|---|
 | **Auto-Open Damage for Saves** | **Disabled** (midi-qol handles save damage workflows). |
 | **Alert Initiative Swap** | **Compatible**. midi-qol's *Auto Reroll Initiative* each round doesn't offer a swap; rolls made through the tracker or sheet do. |
+| **Initiative Recovery** | **Works**. Recovery happens when initiative is set, whoever rolls it. |
+| **Ammunition Recovery** | **Works**. midi-qol attacks spend ammunition through dnd5e's attack roll, which is where it is counted, including midi-qol's own count of ammunition spent per attack. |
 | **Healer Feat Automation** | **Compatible**. Healing that midi-qol applies spends the Hit Point Die and the kit use, like healing applied from the card. |
 | **Life Domain Automation** | **Compatible**. Supreme Healing and Blessed Healer work in midi-qol workflows the same way. |
 | **Arcane Ward Automation** | **Compatible**. The ward absorbs damage midi-qol applies, and Projected Ward is offered after it. midi-qol's damage card still shows the damage before the ward, and undoing damage there doesn't give the ward its Hit Points back. |
@@ -948,6 +1032,11 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Indomitable Might Automation** | **Works** with midi-qol saves and checks: the raised total decides whether the save succeeds. |
 | **Magic Resistance Automation** | **Works** with midi-qol save requests, covering Spell Resistance, Gnome Cunning and the Mantle of Spell Resistance, which midi-qol doesn't recognise. **Spell Resistance Damage** steps aside: use midi-qol's spell damage resistance (damage resistance *Spell*) instead. |
 | **Guiding Bolt Automation** | **Compatible**. midi-qol attacks against a marked creature get Advantage and use the mark up. The mark comes from midi-qol's own effect application when it's on, otherwise from this feature. |
+| **Combat Marks** | **Works** with midi-qol attacks and save requests, which go through the same roll hooks. midi-qol has no rules of its own for these markers. |
+| **Thrown Weapon Removal Choice** | **Works**. midi-qol's own ammunition count for the throw is overridden unless the box is ticked; with midi-qol's fast-forwarded attacks the weapon is always kept. |
+| **Pack Tactics** | **Works** with midi-qol attacks. midi-qol has no Pack Tactics rule. |
+| **Condition Save Advantage** | **Works** with midi-qol save requests, using the workflow's activity. midi-qol has no rule for these traits. |
+| **Target-Aware Activity Choice** | **Works**: the activity is picked before midi-qol's workflow starts. |
 | **Circle of Power Automation** | **Works** with midi-qol: Advantage on save requests, and midi-qol's *Semi Super Saver* flag on the aura effect, so a successful save means no damage and a failed save still deals full damage. |
 | **Holy Aura Automation** | **Works** with midi-qol attacks and save requests. The Fiend/Undead save is started as a midi-qol workflow targeting the attacker. |
 | **Undead Fortitude Automation** | **Works** with midi-qol damage application, which has no Undead Fortitude handling of its own. Critical hits come from the midi-qol workflow. midi-qol's damage card may still show 0 HP for the creature while it is held at 1 HP. |

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.145.0] - 2026-12-05
+### Added
+- **Combat Marks**: Effects in the official books that only mark a creature now apply their Advantage and Disadvantage. Faerie Fire gives Advantage on attacks against outlined creatures and cancels Invisible, Vicious Mockery gives Disadvantage on the next attack, Goading Attack and Compelled Duel give Disadvantage on attacks against anyone else, and Blur and Protection from Evil and Good give Disadvantage on attacks against the protected creature. Also covers Vow of Enmity, Distracting Strike, Feinting Attack, Protection, Eldritch Strike, Elder Champion, Crusher, Clairvoyant Combatant, Staff of Withering, the Fool card and more from the other official books. Marks that last for one roll are removed by it.
+- **Pack Tactics**: Wolves, kobolds and every other creature with Pack Tactics get Advantage on their attack when one of their allies stands next to the target.
+- **Condition Save Advantage**: Brave, Fey Ancestry, Dwarven Resilience, Psychic Defenses and the other traits, items and spells that give Advantage on saves against being Charmed, Frightened, Poisoned and other conditions now apply it, including Antitoxin, Protection from Poison and Aura of Purity.
+- **Target-Aware Activity Choice**: Toll the Dead no longer asks which version to cast: it deals d12 damage to a wounded target and d8 to an unhurt one.
+- **Initiative Recovery**: Superior Inspiration, Perfect Focus, Ever-Ready Shot and Soul Shatter give back their uses when you roll Initiative. Persistent Rage and Uncanny Metabolism ask whether you want to use them.
+- **Last Charge Roll**: When a wand, staff or rod spends its last charge, the d20 is rolled and the result posted to chat. The Staff of Power and Staff of the Magi regain charges on a 20.
+- **Ammunition Recovery**: At the end of a combat, each player character who shot arrows, bolts or other ammunition gets a card to recover half of it.
+- **Thrown Weapon Removal Choice**: Throwing a dagger, javelin or other thrown weapon no longer takes it out of your inventory. The attack roll dialog has a *Remove Thrown Weapon* checkbox for when you do want it gone.
+
 ## [14.144.0] - 2026-12-03
 ### Added
 - **Conditional Damage Bonuses**: Vorpal weapons (*Vorpal Sword*, and the SRD's *Vorpal Longsword*, *Greatsword* and *Scimitar*) ignore Resistance to Slashing damage. The damage tray and **Apply Damage** take it into account automatically. Not with midi-qol, where the weapon's *Ignore Traits* setting does it.

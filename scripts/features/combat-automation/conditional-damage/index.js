@@ -39,6 +39,7 @@
  * @updated v14.130.0 (Cleave for NPCs with masteries from Nik's NPC Weapon Masteries)
  * @updated v14.138.0 (Disciple of Life: + 2 + slot level to healing spells cast with a slot, 2024 only on the casting turn)
  * @updated v14.143.0 (Cunning Strike: one or two dropdowns under Sneak Attack take the option's dice off and post its card)
+ * @updated v14.145.0 (Sneak Attack's ally check moved to utils/allies.js, shared with Pack Tactics)
  */
 import { log, debug } from "../../../context.js";
 import { lastAttackRollsByActor, meleeHits, pruneStaleAttackRolls, recordAttackRoll, recordMeleeHit } from "./attack-cache.js";

@@ -52,6 +52,14 @@ import { initAutoRollConcentration } from "./features/combat-automation/auto-rol
 import { initMageSlayerConcentration } from "./features/combat-automation/mage-slayer-concentration.js";
 import { initMagicResistance } from "./features/combat-automation/magic-resistance.js";
 import { initGuidingBolt } from "./features/combat-automation/guiding-bolt.js";
+import { initCombatMarks } from "./features/combat-automation/combat-marks.js";
+import { initPackTactics } from "./features/combat-automation/pack-tactics.js";
+import { initConditionSaveAdvantage } from "./features/combat-automation/condition-save-advantage.js";
+import { initTargetActivityChoice } from "./features/combat-automation/target-activity-choice.js";
+import { initInitiativeRecovery } from "./features/combat-automation/initiative-recovery.js";
+import { initAmmunitionRecovery } from "./features/combat-automation/ammunition-recovery.js";
+import { initLastChargeRoll } from "./features/utilities/last-charge-roll.js";
+import { initThrownWeaponRemoval } from "./features/combat-automation/thrown-weapon-removal.js";
 import { initCircleOfPower, registerCircleOfPowerTypes } from "./features/combat-automation/circle-of-power.js";
 import { initHolyAura } from "./features/combat-automation/holy-aura.js";
 import { initEvasion } from "./features/combat-automation/evasion.js";
@@ -188,6 +196,10 @@ Hooks.once("setup", () => {
     initMageSlayerConcentration();
     initMagicResistance();
     initGuidingBolt();
+    initCombatMarks();
+    initPackTactics();
+    initTargetActivityChoice();
+    initInitiativeRecovery();
     initCircleOfPower();
     initHolyAura();
     initEvasion();
@@ -200,6 +212,8 @@ Hooks.once("setup", () => {
     initSaveGatedEffects();
     initAttackEffectsOnDamage();
     initRepeatSaves();
+    // After Repeat Saves: a prompt's save is tagged before its conditions are read
+    initConditionSaveAdvantage();
     initConcentrationAreas();
     initPlayersRollOwnSaves();
     initSelfTargetCorrection();
@@ -214,6 +228,8 @@ Hooks.once("setup", () => {
     initTemplateTargeting();
 
     initCombatExpTracker();
+    initAmmunitionRecovery();
+    initThrownWeaponRemoval();
     initAggregateShortRestRolls();
 
     // Bug fixes
@@ -229,6 +245,7 @@ Hooks.once("setup", () => {
     // Utilities
     initActorItemDragBehavior();
     initLanguageFilter();
+    initLastChargeRoll();
 
     // UI helpers
     initRollModeHighlight();
