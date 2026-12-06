@@ -501,5 +501,7 @@
   "ND5T.SummonHud.InRange": "In Reichweite ({distance} / {range} {units})",
   "ND5T.SummonHud.OutOfRange": "Außer Reichweite ({distance} / {range} {units})",
   "ND5T.RetroAdvantage.ChangeTo": "Zu {mode} ändern",
-  "ND5T.RetroAdvantage.BackToNormal": "Zurück zu einem normalen Wurf"
+  "ND5T.RetroAdvantage.BackToNormal": "Zurück zu einem normalen Wurf",
+  "ND5T.DamageHooks.EffectName": "{source}: Trefferpunktemaximum −{n}",
+  "ND5T.DamageHooks.EffectDescription": "Trefferpunktemaximum um {n} verringert. Endet mit einer langen Rast oder wenn der Effekt entfernt wird (z. B. durch Vollständige Genesung)."
 }

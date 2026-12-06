@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.150.0] - 2026-12-06
+### Changed
+- **Hit Point Maximum Reduction**: The reduction is now an effect on the creature, named after its source (e.g. "Life Drain: Hit Point Maximum −7"). It ends on a Long Rest, and deleting it ends the reduction early, e.g. for Greater Restoration.
+
 ## [14.149.1] - 2026-12-06
 ### Changed
 - **Documentation**: The feature descriptions moved from the README to a documentation site, [nschoenwald.github.io/tweaks](https://nschoenwald.github.io/tweaks/), with search and one page per tab of the settings dashboard. *Read the docs* in the dashboard opens it.

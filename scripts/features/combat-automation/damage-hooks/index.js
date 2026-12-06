@@ -7,13 +7,15 @@
  *
  * @introduced v14.146.0
  * @updated v14.147.0 (Answered-prompt lookup cached instead of scanning the chat log)
+ * @updated v14.150.0 (maximum reduction as an Active Effect that ends on a Long Rest)
  *
  * Overview
  *  - `dnd5e.calculateDamage` (source.js): the damage per type after resistances is remembered, for rules that only
  *    count one type ("equal to the Necrotic damage taken").
  *  - `dnd5e.preApplyDamage` (applying client; midi-qol calls it too, on the GM): the creature's Hit Points before the
- *    damage are kept, and the maximum reduction goes into the same update (drain.js).
- *  - `dnd5e.applyDamage` (applying client, once the update is saved): the attacker's healing roll, Armor of Agathys
+ *    damage are kept, and current Hit Points are lowered to the reduced maximum in the same update (drain.js).
+ *  - `dnd5e.applyDamage` (applying client, once the update is saved): the maximum reduction effect, the attacker's
+ *    healing roll, Armor of Agathys
  *    tracking and the retaliation damage roll of Fire Shield and Armor of Agathys (retaliation.js).
  *  - `dnd5e.damageActor` (every client; acts on the active GM): effects that end when the creature takes damage
  *    (end-on-damage.js). Fires for every loss of Hit Points, also from the sheet or the token bar.

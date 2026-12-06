@@ -515,5 +515,7 @@
   "ND5T.SummonHud.InRange": "In Range ({distance} / {range} {units})",
   "ND5T.SummonHud.OutOfRange": "Out of Range ({distance} / {range} {units})",
   "ND5T.RetroAdvantage.ChangeTo": "Change to {mode}",
-  "ND5T.RetroAdvantage.BackToNormal": "Back to a normal roll"
+  "ND5T.RetroAdvantage.BackToNormal": "Back to a normal roll",
+  "ND5T.DamageHooks.EffectName": "{source}: Hit Point Maximum −{n}",
+  "ND5T.DamageHooks.EffectDescription": "Hit Point maximum reduced by {n}. Ends on a Long Rest, or when removed (e.g. by Greater Restoration)."
 }

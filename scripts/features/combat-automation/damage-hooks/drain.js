@@ -1,10 +1,17 @@
 /**
  * Damage Hooks: Hit Point Maximum Reduction and Lifesteal.
  *
- * Both are worked out in `dnd5e.preApplyDamage`, where the actor update is still open: the maximum reduction goes
- * into the same update (`hp.tempmax`, which dnd5e resets on a Long Rest), so the damage and the reduction land
- * together and undoing the damage from midi-qol's card restores both. The attacker's healing isn't applied: once the
- * damage is saved (`dnd5e.applyDamage`) a healing roll targeting the attacker is prompted or posted (rolls.js).
+ * Both are worked out in `dnd5e.preApplyDamage`, where the actor update is still open.
+ *
+ * The maximum reduction is an Active Effect on the creature (one per source item, flag `maxHpDrain` with the source
+ * uuid and the total), subtracting from `system.attributes.hp.tempmax` and ending on a Long Rest (dnd5e's `longRest`
+ * expiry). Greater Restoration ends it by deleting the effect. Current Hit Points are lowered to the new maximum in
+ * the damage update itself: dnd5e only caps the displayed value, so a stored value above the maximum would come back
+ * when the effect ends. The effect is created once the damage is saved (`dnd5e.applyDamage`); applications to the
+ * same creature are queued, so two quick drains from one source grow one effect.
+ *
+ * The attacker's healing isn't applied: once the damage is saved a healing roll targeting the attacker is prompted
+ * or posted (rolls.js).
  */
 import { MODULE_ID, debug, getSetting } from "../../../context.js";
 import { attackInfo, drainRule, lifestealRule, saveOutcome, typedDamage, whisperTargets } from "./source.js";
@@ -13,6 +20,10 @@ import { postRoll } from "./rolls.js";
 const VALUE = "system.attributes.hp.value";
 const TEMP = "system.attributes.hp.temp";
 const TEMPMAX = "system.attributes.hp.tempmax";
+const EFFECT_FLAG = "maxHpDrain";
+
+/** Pending effect writes per creature uuid, so drains from the same source grow one effect. */
+const _queues = new Map();
 
 /**
  * Hit Points and Temporary Hit Points an update takes away.
@@ -63,7 +74,6 @@ export function prepareDrain(actor, updates, options, source) {
         const maxAfterUpdate = (Number(hp.effectiveMax) || 0) + (tempmax - sourceTempmax);
         const allowed = Math.max(0, Math.min(drainAmount, maxAfterUpdate - (drain.minimum ?? 0)));
         if (allowed > 0) {
-            updates[TEMPMAX] = tempmax - allowed;
             updates[VALUE] = Math.max(0, Math.min(updates[VALUE] ?? hp.value, maxAfterUpdate - allowed));
             result.drained = allowed;
         }
@@ -94,6 +104,7 @@ export function prepareDrain(actor, updates, options, source) {
 export async function finishDrain(actor, result, source) {
     const attacker = source.attacker;
     if (result.drained > 0) {
+        await _queue(actor, () => _addDrainEffect(actor, source.item, result.drained));
         const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
         await ChatMessage.implementation.create({
             speaker: ChatMessage.implementation.getSpeaker({ actor: attacker ?? actor }),
@@ -109,4 +120,61 @@ export async function finishDrain(actor, result, source) {
             roller: attacker, target: attacker, label: source.item.name
         });
     }
+}
+
+/**
+ * Run effect writes for one creature one after another.
+ * @param {Actor5e} actor
+ * @param {() => Promise<void>} fn
+ * @returns {Promise<void>}
+ */
+function _queue(actor, fn) {
+    const previous = _queues.get(actor.uuid) ?? Promise.resolve();
+    const next = previous.catch(() => {}).then(fn);
+    _queues.set(actor.uuid, next);
+    next.finally(() => {
+        if (_queues.get(actor.uuid) === next) _queues.delete(actor.uuid);
+    }).catch(() => {});
+    return next;
+}
+
+/**
+ * Data of a maximum reduction effect.
+ * @param {Item5e} item
+ * @param {number} total
+ * @returns {object}
+ */
+function _effectChanges(item, total) {
+    return {
+        name: game.i18n.format("ND5T.DamageHooks.EffectName", { source: item.name, n: total }),
+        description: `<p>${foundry.utils.escapeHTML(game.i18n.format("ND5T.DamageHooks.EffectDescription", { n: total }))}</p>`,
+        system: { changes: [{ key: TEMPMAX, type: "add", value: String(-total), priority: 20 }] },
+        [`flags.${MODULE_ID}.${EFFECT_FLAG}`]: { source: item.uuid, total }
+    };
+}
+
+/**
+ * Add a drain to the creature's maximum reduction effect from this source, or create the effect.
+ * @param {Actor5e} actor
+ * @param {Item5e} item
+ * @param {number} amount
+ */
+async function _addDrainEffect(actor, item, amount) {
+    const existing = actor.effects.find(e => e.getFlag(MODULE_ID, EFFECT_FLAG)?.source === item.uuid);
+    if (existing) {
+        const total = (Number(existing.getFlag(MODULE_ID, EFFECT_FLAG)?.total) || 0) + amount;
+        await existing.update(_effectChanges(item, total));
+        return;
+    }
+    const data = foundry.utils.expandObject(_effectChanges(item, amount));
+    await actor.createEmbeddedDocuments("ActiveEffect", [{
+        ...data,
+        img: item.img,
+        origin: item.uuid,
+        transfer: false,
+        disabled: false,
+        duration: { expiry: "longRest" },
+        showIcon: CONST.ACTIVE_EFFECT_SHOW_ICON.ALWAYS,
+        system: { ...data.system, origin: { item: item.uuid } }
+    }]);
 }

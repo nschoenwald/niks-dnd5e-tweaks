@@ -1407,7 +1407,7 @@ export function getSettingsSchema() {
                             docs: "damage-hooks",
                             keywords: ["Life Drain", "Hit Point maximum", "Wight", "Wraith", "Specter", "Vampire", "Harm", "necrotic", "tempmax"],
                             name: "Hit Point Maximum Reduction",
-                            hint: "Damage from Life Drain, the Vampire's Bite, Harm and the other attacks and spells that lower the target's Hit Point maximum by the damage taken lowers it, in the same update as the damage. A Long Rest restores it.",
+                            hint: "Damage from Life Drain, the Vampire's Bite, Harm and the other attacks and spells that lower the target's Hit Point maximum by the damage taken lowers it with an Active Effect named after the source, which ends on a Long Rest (or delete it, e.g. for Greater Restoration).",
                             type: "Boolean",
                             default: true,
                             scope: "world"
