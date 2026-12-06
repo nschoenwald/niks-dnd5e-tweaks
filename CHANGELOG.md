@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.151.0] - 2026-12-07
+### Added
+- **Healer Feat Automation**: Using the Healer feat opens a Battle Medic dialog listing the player characters and player-owned creatures nearby, with their Hit Points, distance and Hit Point Dice. Pick the creature and, for multiclassed characters, which Hit Point Die to spend; the healing is then rolled and applied, and the die and a use of the Healer's Kit are spent automatically.
+- **Initiative Recovery**: Persistent Rage and Uncanny Metabolism are now offered as a *Use* button on the whispered chat card instead of a pop-up, so the roll isn't interrupted. The button works until the creature's Initiative changes or the combat ends. The new sub-setting *Optional Recovery Features* brings back the pop-up.
+
+### Changed
+- **Hit Point Maximum Reduction**: The effect has a shorter name, e.g. "HP Max. -7 (Life Drain)".
+- **Auto-Collapse Hostile Damage Trays for GM**: Only collapses a monster's damage tray when every creature it targets belongs to a player who is connected. With an allied NPC among the targets, or a player offline, the GM keeps the tray. With D&D 5e's *Allow Players to Apply Effects* on, a card's effect tray also collapses for the GM when all its targets belong to connected players, who apply the effects themselves.
+- **Lifesteal and Retaliation Rolls**: In "roll and apply automatically" mode, the roll card's tray starts collapsed, since the roll has already been applied.
+- **Auto-Target Tokens in Spell Templates**: Chat card trays are only switched to *Targeted* while the feature is on, and a player's healing aimed at enemies keeps starting on selected tokens.
+- **Chat Card Styling**: Cards are styled once per render instead of twice, and the chat log is no longer styled a second time when the world loads.
+
+### Fixed
+- **Healer Feat Automation**: Battle Medic rolled with a target now uses the target's Hit Point Die and spends it when applied; the target wasn't recognized before. A healing activity picked from the sheet keeps its die when the target has that size left.
+- **Auto-Collapse Unowned Damage Trays for Players**: Old healing cards aimed at enemies no longer pop open again after reloading; they follow D&D 5e's *Auto-collapse chat trays* setting like any other card, and still start on selected tokens.
+- **Auto-Collapse Damage Trays**: Turning D&D 5e's *Allow Players to Apply Damage* on or off now updates existing cards.
+
 ## [14.150.0] - 2026-12-06
 ### Changed
 - **Hit Point Maximum Reduction**: The reduction is now an effect on the creature, named after its source (e.g. "Life Drain: Hit Point Maximum −7"). It ends on a Long Rest, and deleting it ends the reduction early, e.g. for Greater Restoration.

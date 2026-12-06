@@ -23,6 +23,7 @@ import { enableProneRotation, disableProneRotation } from "./features/canvas-tok
 import { refreshFastestMovementActions } from "./features/canvas-tokens/fastest-movement-action.js";
 import { refreshGridCones } from "./features/canvas-tokens/grid-cone-rules.js";
 import { onDisableActiveEffectExpiryChanged } from "./features/combat-automation/disable-active-effect-expiry.js";
+import { resetDamageTrayCollapse } from "./features/ui-visuals/auto-collapse-damage-trays.js";
 import { isActorDead, removeBloodiedEffect } from "./features/combat-automation/suppress-bloodied-dead.js";
 import { refreshRetroactiveAdvantage } from "./features/ui-visuals/retroactive-advantage.js";
 
@@ -65,25 +66,6 @@ function onAttunementTagChange() {
 /** Item Sheet Attunement Tag placement: redraw the tags if the feature is on. */
 function onAttunementTagPlacementChange() {
     if (isFeatureOnForUser("enableItemSheetAttunementTag", "clientItemSheetAttunementTag", { refresh: true })) initItemSheetAttunementTag();
-}
-
-/**
- * Drop the cached auto-collapse decisions on every message and re-render the chat log,
- * so a changed damage tray collapse setting applies to existing cards.
- */
-function resetDamageTrayCollapse() {
-    game.messages?.forEach(m => {
-        delete m._nd5tShouldCollapseTray;
-        delete m._nd5tIsHealingMistarget;
-        delete m._nd5tHadHtml;
-        if (m._nd5tAutoCollapsed) {
-            m._trayStates?.delete("DAMAGE-APPLICATION");
-            m._trayStates?.delete("damage-application");
-            delete m._nd5tAutoCollapsed;
-        }
-    });
-    ui.chat?.render(true);
-    if (ui.chat?.popout?.rendered) ui.chat.popout.render(true);
 }
 
 /**

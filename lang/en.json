@@ -450,6 +450,13 @@
   "ND5T.HealerFeat.NoDieLeft": "Battle Medic: {name} had no Hit Point Die left to spend.",
   "ND5T.HealerFeat.KitLeft": "Healer's Kit: {uses} uses left.",
   "ND5T.HealerFeat.NoKitSpent": "No Healer's Kit use was spent.",
+  "ND5T.HealerFeat.Dialog.Heal": "Heal",
+  "ND5T.HealerFeat.Dialog.HP": "HP {value}/{max}",
+  "ND5T.HealerFeat.Dialog.OutOfReach": "{distance}, out of reach",
+  "ND5T.HealerFeat.Dialog.OutOfReachWarning": "Battle Medic: {name} is out of reach.",
+  "ND5T.HealerFeat.Dialog.DieOption": "{die} ({n} left)",
+  "ND5T.HealerFeat.Dialog.NoHitDice": "No Hit Point Dice left",
+  "ND5T.HealerFeat.Dialog.NoCreatures": "Battle Medic: there are no player characters or player-owned creatures to tend to.",
 
   "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Disciple of Life (+{formula})",
   "ND5T.ConditionalDamage.Blocked.NotCastTurn": "The spell wasn't cast this turn.",
@@ -488,6 +495,10 @@
   "ND5T.InitiativeRecovery.Title": "Initiative Recovery",
   "ND5T.InitiativeRecovery.Ask": "{actor} rolled Initiative. Use {feature}?",
   "ND5T.InitiativeRecovery.Regained": "{feature}: regained {n} {resource}.",
+  "ND5T.InitiativeRecovery.Use": "Use {feature}",
+  "ND5T.InitiativeRecovery.Used": "{feature} used.",
+  "ND5T.InitiativeRecovery.Expired": "{feature}: no longer available, the Initiative has changed or the combat has ended.",
+  "ND5T.InitiativeRecovery.NoUses": "{feature}: no uses left.",
   "ND5T.LastCharge.Intro": "{item} spent its last charge.",
   "ND5T.LastCharge.Destroyed": "On a 1: {item} is destroyed.",
   "ND5T.LastCharge.Nonmagical": "On a 1: {item} loses its properties and becomes a nonmagical item.",
@@ -516,6 +527,6 @@
   "ND5T.SummonHud.OutOfRange": "Out of Range ({distance} / {range} {units})",
   "ND5T.RetroAdvantage.ChangeTo": "Change to {mode}",
   "ND5T.RetroAdvantage.BackToNormal": "Back to a normal roll",
-  "ND5T.DamageHooks.EffectName": "{source}: Hit Point Maximum −{n}",
+  "ND5T.DamageHooks.EffectName": "HP Max. -{n} ({source})",
   "ND5T.DamageHooks.EffectDescription": "Hit Point maximum reduced by {n}. Ends on a Long Rest, or when removed (e.g. by Greater Restoration)."
 }

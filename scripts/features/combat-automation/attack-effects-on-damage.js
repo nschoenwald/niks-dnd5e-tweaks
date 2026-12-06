@@ -10,12 +10,14 @@
  * @updated v14.132.0 (exceptions: effects for the attacker, misses, size limits, critical hits, other conditions,
  *                    random and combined effects)
  * @updated v14.146.0 (attack result lookup moved to utils/attack-lookup.js)
+ * @updated v14.151.0 (effect tray collapsed through the shared tray helper)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { getAttackOutcome, getUsageCard } from "../../utils/attack-lookup.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { EFFECT_TRAY, collapseTrayOnce } from "../../utils/tray-state.js";
 
 /*
  * dnd5e (6.1) lists an Attack activity's effects in the effect tray of its usage card, but applying them is a
@@ -60,7 +62,6 @@ import { registerSocketHandlers } from "../../utils/socket-router.js";
  * target is the damaged actor's UUID (an unlinked token's own actor), or null for every target (GM only).
  */
 
-const TRAY_STATE_KEY = "EFFECT-APPLICATION";
 const BLOCK_SETTING = "attackEffectsOnDamageBlocked";
 const CARD_FLAG = "attackEffectCard";
 
@@ -266,7 +267,7 @@ function _getCheckedEffects(usage, effects) {
  */
 function _onRenderUsageCard(message, html) {
     if (!_isActive()) return;
-    if (message._trayStates?.has(TRAY_STATE_KEY)) return;
+    if (message._trayStates?.has(EFFECT_TRAY)) return;
     const activity = _getAttackActivity(message);
     if (!activity) return;
     // Choices and charge-dependent effects stay in the open tray
@@ -274,12 +275,7 @@ function _onRenderUsageCard(message, html) {
     if ((mode !== "auto") && (mode !== "random")) return;
     // An attack without damage (e.g. a net) has no damage to apply, so its tray is the only way to the effect
     if (Array.isArray(activity.labels?.damage) && !activity.labels.damage.length) return;
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    const trays = root?.querySelectorAll("effect-application");
-    if (!trays?.length) return;
-    message._trayStates ??= new Map();
-    message._trayStates.set(TRAY_STATE_KEY, false);
-    for (const tray of trays) tray.removeAttribute("open");
+    collapseTrayOnce(message, html, EFFECT_TRAY);
 }
 
 /* -------------------------------------------- */

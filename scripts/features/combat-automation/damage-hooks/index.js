@@ -8,6 +8,7 @@
  * @introduced v14.146.0
  * @updated v14.147.0 (Answered-prompt lookup cached instead of scanning the chat log)
  * @updated v14.150.0 (maximum reduction as an Active Effect that ends on a Long Rest)
+ * @updated v14.151.0 (shorter effect name; applied roll cards render with the apply tray collapsed)
  *
  * Overview
  *  - `dnd5e.calculateDamage` (source.js): the damage per type after resistances is remembered, for rules that only

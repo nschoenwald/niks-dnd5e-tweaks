@@ -38,9 +38,11 @@ Transforms the native DnD5e roll breakdown popover (opened by clicking on the ro
 * **Sidebar & Viewport Responsive**: Accurately anchors popovers to the roll trigger and expands inward/leftward to respect sidebar boundaries and scrollbars, preventing breakdown content and totals from overflowing or cutting off on high-resolution displays or narrow panels.
 
 ### Auto-Collapse Hostile / Unowned Damage & Healing Trays
-* **For GM**: Auto-collapses the interactive damage/healing application tray on hostile monster attacks and abilities targeting player characters (delegating application to players).
+* **For GM**: Auto-collapses the interactive damage/healing application tray on hostile monster attacks and abilities when every target is a player character whose player is connected (delegating application to players). With an allied NPC among the targets, or a player offline, the tray stays open.
+* **Effect Trays for GM**: When D&D 5e's *Allow Players to Apply Effects* is on, each player sees the effect tray of a card that targets their token and applies the effects themselves. The GM's effect tray then collapses when every target belongs to a connected player, whoever used the ability (a monster's *Hold Person* on the party, a player's *Bless* on their friends). Players need nothing extra: D&D 5e only shows them the effect tray when they own one of the targets.
 * **For Players**: Auto-collapses trays when none of the targeted tokens are owned by the active player (such as damage rolls targeting enemy NPCs), removing un-actionable clutter.
-* **Healing & Temporary HP Mistarget Recovery**: When a player rolls healing or temporary HP while accidentally still targeting an enemy NPC from previous combat actions, the tray remains open and automatically switches targeting mode to **Selected** tokens, allowing players to immediately select their token or ally and apply healing without manual tray tweaking.
+* **Healing & Temporary HP Mistarget Recovery**: When a player rolls healing or temporary HP while accidentally still targeting an enemy NPC from previous combat actions, the tray isn't collapsed (it opens or stays closed as D&D 5e's *Auto-collapse chat trays* setting decides) and its targeting mode starts on **Selected** tokens, allowing players to immediately select their token or ally and apply healing without manual tray tweaking.
+* A collapsed tray can always be opened again; the card keeps that choice. Changing one of these settings, or D&D 5e's *Allow Players to Apply Damage*, re-evaluates the existing cards.
 
 ### Aggregate Short Rest Hit Dice Rolls
 Fixes chat log spam during short rests when characters roll multiple hit dice:

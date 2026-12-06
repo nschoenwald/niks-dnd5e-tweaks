@@ -13,6 +13,7 @@
  * @updated v14.115.2 (Save buttons show their DC again, e.g. "DC 15 DEX Save", when the viewer may see it)
  * @updated v14.118.1 (A card from a compendium item no longer stops the styling with an error)
  * @updated v14.147.0 (Dropped pre-6.0 message flag reads; simpler activity lookup)
+ * @updated v14.151.0 (Cards are tagged once per render, after dnd5e has built them, and no longer all again on load)
  */
 import { log } from "../../context.js";
 import { isFeatureOnForUser } from "../../utils/personal-override.js";
@@ -883,16 +884,9 @@ export function initChatCardStyling() {
 
     _patchApplyButtonLabels();
 
-    // Tag and format messages as they are rendered in HTML.
-    // Both hooks call _tagMessageElement; the dataset guards inside make double-runs safe.
-    Hooks.on("renderChatMessageHTML", (message, html) => {
-        if (!isFeatureOnForUser("enableChatCardStyling", "clientChatCardStyling")) return;
-        const root = html instanceof HTMLElement ? html : html?.[0];
-        _tagMessageElement(message, root);
-    });
-
-    // dnd5e.renderChatMessage fires after system card templates (damage-card.hbs, etc.)
-    // have rendered, ensuring the subtitle element exists when we try to format it.
+    // Tag and format messages as they are rendered. Only dnd5e.renderChatMessage: it fires after the system card
+    // templates (damage-card.hbs, etc.) have rendered, so the subtitle element exists. Core's renderChatMessageHTML
+    // fires earlier, inside ChatMessage#renderHTML, and tagging there too did the work twice.
     Hooks.on("dnd5e.renderChatMessage", (message, html) => {
         if (!isFeatureOnForUser("enableChatCardStyling", "clientChatCardStyling")) return;
         const root = html instanceof HTMLElement ? html : html?.[0];
@@ -902,15 +896,9 @@ export function initChatCardStyling() {
         _expandD20DieDisplay(message, root);
     });
 
-    // Re-tag messages once game is ready (chat log populated with historical messages).
-    // Note: enableChatCardStyling() already calls _tagExistingMessages() at init time,
-    // but the ready hook is needed for the case where the chat log finishes rendering
-    // after initChatCardStyling runs (e.g., late-loading or deferred chat population).
-    Hooks.once("ready", () => {
-        if (isFeatureOnForUser("enableChatCardStyling", "clientChatCardStyling")) {
-            _tagExistingMessages();
-        }
-    });
+    // No extra pass over the chat log on "ready": this runs in "setup", before the chat log first renders, so every
+    // card goes through the render hook above. enableChatCardStyling() tags the cards already on the page when the
+    // setting is switched on.
 
     // Ensure popouts in detached windows also receive the styling class.
     Hooks.on("renderChatPopout", (app, element) => {

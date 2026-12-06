@@ -752,7 +752,7 @@ export function getSettingsSchema() {
                             docs: "auto-collapse-hostile--unowned-damage--healing-trays",
                             keywords: ["damage tray", "apply damage"],
                             name: "Auto-Collapse Hostile Damage Trays for GM",
-                            hint: "Automatically collapses damage and healing application trays for the GM when rolls from hostile NPCs target player characters and DnD5e's 'Allow Players to Apply Damage' setting is enabled.",
+                            hint: "Automatically collapses damage and healing application trays for the GM when rolls from hostile NPCs target only player characters whose players are connected, and DnD5e's 'Allow Players to Apply Damage' setting is enabled. With DnD5e's 'Allow Players to Apply Effects' enabled, a card's effect tray also collapses when all its targets belong to connected players, who apply the effects themselves.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -764,7 +764,7 @@ export function getSettingsSchema() {
                             docs: "auto-collapse-hostile--unowned-damage--healing-trays",
                             keywords: ["damage tray", "apply damage"],
                             name: "Auto-Collapse Unowned Damage Trays for Players",
-                            hint: "Automatically collapses damage application trays for players when no targeted tokens are owned by them (such as damage rolls targeting NPCs). For healing or temporary HP rolls aimed at enemies, the tray remains open and automatically switches to selected tokens.",
+                            hint: "Automatically collapses damage application trays for players when no targeted tokens are owned by them (such as damage rolls targeting NPCs). For healing or temporary HP rolls aimed at enemies, the tray is not collapsed and starts on selected tokens.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -1225,10 +1225,24 @@ export function getSettingsSchema() {
                             docs: "initiative-recovery",
                             keywords: ["Superior Inspiration", "Perfect Focus", "Perfect Self", "Persistent Rage", "Uncanny Metabolism", "Ever-Ready Shot", "initiative", "regain", "uses"],
                             name: "Initiative Recovery",
-                            hint: "Features that give back uses when their owner rolls Initiative do so: Superior Inspiration, Perfect Self / Perfect Focus, Ever-Ready Shot and Soul Shatter automatically, Persistent Rage and Uncanny Metabolism after asking the owner. A whispered card lists what was regained.",
+                            hint: "Features that give back uses when their owner rolls Initiative do so: Superior Inspiration, Perfect Self / Perfect Focus, Ever-Ready Shot and Soul Shatter automatically, Persistent Rage and Uncanny Metabolism when the owner chooses to. A whispered card lists what was regained.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "initiativeRecoveryPrompt",
+                            introduced: "14.151.0",
+                            name: "Optional Recovery Features",
+                            hint: "How the owner chooses to use Persistent Rage or Uncanny Metabolism after rolling Initiative: a button on the whispered card, usable until the creature's Initiative changes or the combat ends, or a pop-up that asks right away.",
+                            type: "Select",
+                            default: "chat",
+                            choices: [
+                                { value: "chat", label: "Button in Chat" },
+                                { value: "dialog", label: "Pop-up" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableInitiativeRecovery"
                         },
                         {
                             key: "enableLegendaryActionPlaceholders",
@@ -1924,7 +1938,7 @@ export function getSettingsSchema() {
                             docs: "healer-feat-automation",
                             keywords: ["Healer", "feat", "Battle Medic", "Healer's Kit", "Hit Point Dice", "Hit Dice", "reroll"],
                             name: "Healer Feat Automation",
-                            hint: "Battle Medic of the 2024 Healer feat is a single entry that rolls the target's largest Hit Point Die. Applying the healing spends that die and a use of the Healer's Kit (a warning shows when there is no kit with uses).",
+                            hint: "Using the 2024 Healer feat opens a Battle Medic dialog: pick a player character or player-owned creature and which of its Hit Point Dice to spend. The healing is then rolled and applied, and the die and a use of the Healer's Kit are spent automatically.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

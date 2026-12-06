@@ -13,11 +13,13 @@
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.121.1 (Undo of one of several effects stays undone after a re-render; flag sync reads V14 deletions)
  * @updated v14.147.0 (Dropped pre-6.0 flag reads and 5.x / 6.0 fallbacks)
+ * @updated v14.151.0 (effect tray collapsed through the shared tray helper)
  */
 import { MODULE_ID, getSetting, debug, isFeatureActive } from "../../context.js";
 import { midiAppliesItemEffects } from "../../utils/module-compat.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { EFFECT_TRAY, collapseTrayOnce } from "../../utils/tray-state.js";
 
 /**
  * Self Effect Application
@@ -621,14 +623,7 @@ async function _markUsageMessageTrayCollapsed(message) {
  * @param {HTMLElement} element  Rendered message element.
  */
 function _collapseEffectTray(message, element) {
-    if (message._nd5tEffectTrayCollapsed) return;
-    const trays = element.querySelectorAll("effect-application");
-    if (!trays.length) return;
-    message._nd5tEffectTrayCollapsed = true;
-    // Seed dnd5e's tray state so other renders of this message (popouts, notifications) start collapsed.
-    message._trayStates ??= new Map();
-    message._trayStates.set("EFFECT-APPLICATION", false);
-    for (const tray of trays) tray.removeAttribute("open");
+    collapseTrayOnce(message, element, EFFECT_TRAY, { respectRecorded: false });
 }
 
 // ── Chat card creation ───────────────────────────────────────────────

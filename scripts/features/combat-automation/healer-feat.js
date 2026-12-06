@@ -5,6 +5,9 @@
  *
  * @introduced v14.137.0
  * @updated v14.147.0 (Chat scan capped at the last 100 messages)
+ * @updated v14.151.0 (Newest messages read without copying the message collection; Battle Medic dialog: pick the
+ *   creature and its Hit Point Die, then use, roll, apply and spend automatically; an explicitly chosen activity's die
+ *   is respected; spending happens locally when the applier owns everything; roll card targets were not recognized)
  *
  * Healer (PHB 2024), Battle Medic: "If you have a Healer's Kit, you can expend one use of it and tend to a creature
  * within 5 feet of yourself as a Utilize action. That creature can expend one of its Hit Point Dice, and you then roll
@@ -15,34 +18,59 @@
  * and leaves the kit and the Hit Point Die to the players. Battle Medic activities are the heal activities of that
  * feat (2024 by `system.source.rules`, or by the world's rules when the feat has none) whose formula has a die.
  *
- * - Single entry: `Item5e#use` is wrapped. When all usable activities of the feat are Battle Medic activities, the
- *   activity choice dialog is skipped and the one matching the target's largest available Hit Point Die is used, so
- *   the card names the right die. Without a single target, the first one.
- * - Use (`dnd5e.preUseActivity`): a warning when the healer has no Healer's Kit with uses left. Nothing is blocked.
- * - Roll (`dnd5e.preRollDamageV2`): with exactly one target (the roll card's targets), the formula's die becomes the
+ * - Dialog: `Item5e#use` is wrapped. When all usable activities of the feat are Battle Medic activities, the
+ *   activity choice is replaced by the Battle Medic dialog: player characters and player-owned NPCs (tokens on the
+ *   viewed scene, sorted by distance, the healer included; without any, the world's player-owned actors), each with
+ *   its Hit Points, distance and a choice of its Hit Point Die sizes left (largest first; creatures without any can't
+ *   be picked). Reach (5 feet) and the Healer's Kit only warn. The current target is preselected.
+ *   After "Heal": the activity of the chosen die size is used (no usage dialog), its healing rolled (no roll dialog)
+ *   with the chosen die, and applied to the creature with the roll card as origin, which spends as below. A client
+ *   that doesn't own the creature asks the active GM (socket `battleMedicApply`); the GM only applies a flagged roll
+ *   card written by the sender, for a healer the sender owns, once.
+ *   With midi-qol active, only tokens are offered: the creature is targeted and the activity used normally, so
+ *   midi-qol's own roll and apply settings decide the rest; the chosen die is still rolled and spent on apply.
+ * - Use (`dnd5e.preUseActivity`): a warning when the healer has no Healer's Kit with uses left (not after the dialog,
+ *   which shows it). Nothing is blocked.
+ * - Roll (`dnd5e.preRollDamageV2`): with exactly one target (the dialog's choice, else the roll card's targets), the
+ *   formula's die becomes the chosen die, else the activity's die when the target has that size left, else the
  *   target's largest available Hit Point Die (rerolling 1s), and the roll message remembers target, die and healer
  *   (flag `battleMedic`). A target without Hit Point Dice left stops the roll; zero or several targets only warn and
  *   roll the activity's own die without spending anything.
  * - Apply (`dnd5e.applyDamage`, healing to the flagged target): the roll card is found from `options.origin` (dnd5e's
  *   damage tray: the roll message; context menu and midi-qol: the usage card, whose newest flagged healing roll counts).
- *   The active GM spends one Hit Point Die of that size (any size left as a fallback; NPCs: their single pool) and one
- *   use of the healer's Healer's Kit (destroyed when empty and set to be), once per roll card, and records it on the
- *   card. Non-GM appliers ask through the socket router; the sender must own the target.
+ *   One Hit Point Die of that size is spent (any size left as a fallback; NPCs: their single pool) and one use of the
+ *   healer's Healer's Kit (destroyed when empty and set to be), once per roll card, and recorded on the card. A GM, or
+ *   an applier who owns the creature, the healer and the card, spends locally; others ask the active GM through the
+ *   socket router (the sender must own the target). A spent card's apply tray renders collapsed.
  * - Healing Rerolls for spells (sub-setting): healing rolls of spells cast by a creature with the feat get `r1` on every
  *   die without a reroll modifier. Temporary Hit Points aren't restored Hit Points and are left alone.
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { newestMessages } from "../../utils/recent-messages.js";
+import { isMidiActive } from "../../utils/module-compat.js";
+import { DAMAGE_TRAY, collapseTrayOnce } from "../../utils/tray-state.js";
 
 const FLAG = "battleMedic";
 const SOCKET_ACTION = "battleMedicSpend";
+const APPLY_ACTION = "battleMedicApply";
 
 /** A die term with its modifiers, not part of a longer word (`@scale.x.d6`). */
 const DIE_PATTERN = /(?<![\w@.])(\d*)d(\d+)((?:[a-z]+[<>=]*\d*)*)/gi;
 
 /** Roll messages whose spending is in progress on this (GM) client. */
 const _spending = new Set();
+
+/** Roll messages whose healing is being applied on this client (dialog flow). */
+const _applying = new Set();
+
+/**
+ * The dialog's choice for the next Battle Medic roll of an activity, by activity uuid: `{target, die, expires}`.
+ * Read by the roll hook; midi-qol rolls later, so it is kept for a minute.
+ * @type {Map<string, {target: string, die: number, expires: number}>}
+ */
+const _pending = new Map();
 
 /** How many of the newest chat messages are searched for a Battle Medic roll card. */
 const MAX_SCAN = 100;
@@ -116,17 +144,20 @@ function _healersKit(actor) {
 }
 
 /**
- * The largest Hit Point Die size an actor has left.
+ * The Hit Point Die sizes an actor has left, largest first.
  * @param {Actor5e|null} actor
- * @returns {number|null}
+ * @returns {{faces: number, count: number}[]}
  */
-function _largestHitDie(actor) {
+function _hitDieSizes(actor) {
     const hd = actor?.system?.attributes?.hd;
-    if (!hd) return null;
-    if (actor.system.isNPC) return (Number(hd.value) > 0) ? (Number(hd.denomination) || null) : null;
-    const sizes = Object.entries(hd.bySize ?? {}).filter(([, count]) => count > 0)
-        .map(([die]) => Number(die.slice(1)));
-    return sizes.length ? Math.max(...sizes) : null;
+    if (!hd) return [];
+    if (actor.system.isNPC) {
+        const faces = Number(hd.denomination) || null;
+        return (faces && (Number(hd.value) > 0)) ? [{ faces, count: Number(hd.value) }] : [];
+    }
+    return Object.entries(hd.bySize ?? {}).filter(([, count]) => count > 0)
+        .map(([die, count]) => ({ faces: Number(die.slice(1)), count }))
+        .sort((a, b) => b.faces - a.faces);
 }
 
 /**
@@ -137,7 +168,9 @@ function _largestHitDie(actor) {
 function _targetActors(message) {
     const descriptors = message?.data?.system?.targets;
     if (Array.isArray(descriptors) && descriptors.length) {
-        return descriptors.map(t => fromUuidSync(t.uuid, { strict: false })).filter(Boolean);
+        // dnd5e's descriptors hold `token` and `actor` uuids
+        return descriptors.map(t => (t.token ? fromUuidSync(t.token, { strict: false })?.actor : null)
+            ?? fromUuidSync(t.actor ?? t.uuid, { strict: false })).filter(Boolean);
     }
     return Array.from(game.user.targets ?? []).map(t => t.actor).filter(Boolean);
 }
@@ -189,16 +222,10 @@ function _rerollOnes(formula) {
  */
 function _wrapItemUse(wrapped, config = {}, dialog = {}, message = {}) {
     try {
-        if (!config?.chooseActivity && _isHealerFeat(this)
+        if (!config?.chooseActivity && _isHealerFeat(this) && this.actor
             && isFeatureActive("enableHealerFeat", "clientEnableHealerFeat")) {
             const activities = this.system.activities?.filter(a => a.canUse) ?? [];
-            if ((activities.length > 1) && activities.every(_isBattleMedic)) {
-                const targets = Array.from(game.user.targets ?? []).map(t => t.actor).filter(Boolean);
-                const faces = (targets.length === 1) ? _largestHitDie(targets[0]) : null;
-                const activity = activities.find(a => _activityDie(a) === faces) ?? activities[0];
-                const { chooseActivity, ...usageConfig } = config ?? {};
-                return activity.use(usageConfig, dialog, message);
-            }
+            if (activities.length && activities.every(_isBattleMedic)) return _battleMedicDialog(this, activities);
         }
     } catch (err) {
         console.error(`${MODULE_ID} | Healer Feat: could not pick the Battle Medic activity`, err);
@@ -210,10 +237,219 @@ function _wrapItemUse(wrapped, config = {}, dialog = {}, message = {}) {
  * Warn when Battle Medic is used without a Healer's Kit.
  * @param {Activity} activity
  */
-function _onPreUseActivity(activity) {
+function _onPreUseActivity(activity, usageConfig) {
+    if (usageConfig?.nd5tBattleMedic) return;
     if (!_isBattleMedic(activity) || !isFeatureActive("enableHealerFeat", "clientEnableHealerFeat")) return;
     if (_healersKit(activity.actor)) return;
     ui.notifications.warn(game.i18n.format("ND5T.HealerFeat.NoKit", { name: activity.actor?.name ?? "" }));
+}
+
+// ── Dialog ────────────────────────────────────────────────────────────
+
+/**
+ * Distance between two tokens on the viewed scene, edge to edge, the way creatures are measured (adjacent = one grid
+ * unit, e.g. 5 feet).
+ * @param {TokenDocument} a
+ * @param {TokenDocument} b
+ * @returns {number}  In the scene's grid units; 0 for the same token.
+ */
+function _tokenDistance(a, b) {
+    if (a === b) return 0;
+    const size = canvas.grid?.size || 100;
+    const unit = canvas.scene?.grid?.distance || 5;
+    const box = d => ({ x0: d.x, y0: d.y, x1: d.x + (d.width * size), y1: d.y + (d.height * size) });
+    const p = box(a);
+    const q = box(b);
+    const dx = Math.max(0, q.x0 - p.x1, p.x0 - q.x1) / size;
+    const dy = Math.max(0, q.y0 - p.y1, p.y0 - q.y1) / size;
+    return (Math.ceil(Math.max(dx, dy) - 0.01) + 1) * unit;
+}
+
+/**
+ * The creatures Battle Medic can tend to: player characters and player-owned NPCs.
+ * @param {Actor5e} healer
+ * @param {boolean} tokensOnly  Only tokens on the viewed scene (midi-qol needs a token to target).
+ * @returns {{actor: Actor5e, token: TokenDocument|null, distance: number|null}[]}
+ */
+function _candidates(healer, tokensOnly) {
+    const healerToken = healer.getActiveTokens(false, true)[0] ?? null;
+    const owned = a => a?.hasPlayerOwner && ["character", "npc"].includes(a.type);
+    const list = [];
+    for (const token of canvas.scene?.tokens ?? []) {
+        if (!owned(token.actor) || (token.hidden && !game.user.isGM)) continue;
+        list.push({ actor: token.actor, token, distance: healerToken ? _tokenDistance(healerToken, token) : null });
+    }
+    if (!list.length && !tokensOnly) {
+        for (const actor of game.actors) if (owned(actor)) list.push({ actor, token: null, distance: null });
+    }
+    return list.sort((a, b) => ((a.distance ?? Infinity) - (b.distance ?? Infinity)) || a.actor.name.localeCompare(b.actor.name));
+}
+
+/**
+ * Battle Medic: pick the creature and its Hit Point Die, then heal.
+ * @param {Item5e} feat
+ * @param {Activity[]} activities  The feat's Battle Medic activities.
+ * @returns {Promise<void>}
+ */
+async function _battleMedicDialog(feat, activities) {
+    const healer = feat.actor;
+    const midi = isMidiActive();
+    const candidates = _candidates(healer, midi);
+    if (!candidates.length) {
+        ui.notifications.warn("ND5T.HealerFeat.Dialog.NoCreatures", { localize: true });
+        return;
+    }
+    const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
+    const loc = (key, data) => esc(data ? game.i18n.format(key, data) : game.i18n.localize(key));
+    const reach = canvas.scene?.grid?.distance || 5;
+    const units = canvas.scene?.grid?.units ?? "";
+    const targeted = new Set(Array.from(game.user.targets ?? []).map(t => t.document?.uuid ?? t.actor?.uuid));
+
+    let checked = candidates.findIndex(c => _hitDieSizes(c.actor).length
+        && targeted.has(c.token?.uuid ?? c.actor.uuid));
+    if (checked < 0) checked = candidates.findIndex(c => _hitDieSizes(c.actor).length && (c.actor !== healer));
+    if (checked < 0) checked = candidates.findIndex(c => _hitDieSizes(c.actor).length);
+
+    const rows = candidates.map((c, i) => {
+        const sizes = _hitDieSizes(c.actor);
+        const hp = c.actor.system.attributes?.hp;
+        const details = [];
+        if (hp) details.push(loc("ND5T.HealerFeat.Dialog.HP", { value: hp.value, max: hp.effectiveMax ?? hp.max }));
+        if (c.distance !== null) {
+            const distance = `${c.distance} ${units}`.trim();
+            details.push((c.distance > reach) ? loc("ND5T.HealerFeat.Dialog.OutOfReach", { distance }) : esc(distance));
+        }
+        const die = sizes.length
+            ? `<select name="die-${i}">${sizes.map(s => `<option value="${s.faces}">${
+                loc("ND5T.HealerFeat.Dialog.DieOption", { die: `d${s.faces}`, n: s.count })}</option>`).join("")}</select>`
+            : `<span class="nd5t-battle-medic-none">${loc("ND5T.HealerFeat.Dialog.NoHitDice")}</span>`;
+        const img = c.token?.texture?.src ?? c.actor.img;
+        return `<label class="nd5t-battle-medic-row${sizes.length ? "" : " disabled"}">
+            <input type="radio" name="target" value="${i}"${(i === checked) ? " checked" : ""}${sizes.length ? "" : " disabled"}>
+            <img src="${esc(img)}" alt="">
+            <span class="nd5t-battle-medic-name">${esc(c.token?.name ?? c.actor.name)}<small>${details.join(" · ")}</small></span>
+            ${die}
+        </label>`;
+    }).join("");
+
+    const kit = _healersKit(healer);
+    const kitNote = kit
+        ? `<p class="nd5t-battle-medic-kit">${loc("ND5T.HealerFeat.KitLeft", { uses: kit.system.uses.value })}</p>`
+        : `<p class="nd5t-battle-medic-kit warning">${loc("ND5T.HealerFeat.NoKit", { name: healer.name })}</p>`;
+
+    const choice = await foundry.applications.api.DialogV2.wait({
+        window: { title: feat.name, icon: "fa-solid fa-kit-medical" },
+        classes: ["nd5t-battle-medic-dialog"],
+        position: { width: 440 },
+        content: `${kitNote}<div class="nd5t-battle-medic-list">${rows}</div>`,
+        buttons: [{
+            action: "heal",
+            label: "ND5T.HealerFeat.Dialog.Heal",
+            icon: "fa-solid fa-kit-medical",
+            default: true,
+            callback: (event, button) => {
+                const data = new foundry.applications.ux.FormDataExtended(button.form).object;
+                const index = Number(data.target);
+                if (!Number.isInteger(index) || !candidates[index]) return null;
+                return { ...candidates[index], die: Number(data[`die-${index}`]) };
+            }
+        }, { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }],
+        // Picking a die selects its creature
+        render: (event, dialog) => {
+            dialog.element.querySelectorAll(".nd5t-battle-medic-row select").forEach(select => {
+                select.addEventListener("change", () => {
+                    const radio = select.closest(".nd5t-battle-medic-row")?.querySelector('input[type="radio"]');
+                    if (radio && !radio.disabled) radio.checked = true;
+                });
+            });
+        },
+        rejectClose: false
+    });
+    if (!choice?.actor || !choice.die) return;
+    if ((choice.distance !== null) && (choice.distance > reach)) {
+        ui.notifications.warn(game.i18n.format("ND5T.HealerFeat.Dialog.OutOfReachWarning", { name: choice.actor.name }));
+    }
+    await _healWithChoice(activities, choice);
+}
+
+/**
+ * Use, roll and apply Battle Medic for the dialog's choice.
+ * @param {Activity[]} activities
+ * @param {{actor: Actor5e, token: TokenDocument|null, die: number}} choice
+ */
+async function _healWithChoice(activities, choice) {
+    const activity = activities.find(a => _activityDie(a) === choice.die) ?? activities[0];
+    _pending.set(activity.uuid, { target: choice.actor.uuid, die: choice.die, expires: Date.now() + 60000 });
+    const targets = choice.token
+        ? dnd5e.dataModels.chatMessage.fields.TargetsField.getDescriptors([choice.token])
+        : [{ name: choice.actor.name, img: choice.actor.img, actor: choice.actor.uuid, ac: null }];
+
+    // midi-qol runs its own workflow: target the creature and let its settings roll and apply
+    if (isMidiActive()) {
+        if (choice.token?.object) choice.token.object.setTarget(true, { releaseOthers: true });
+        await activity.use({ nd5tBattleMedic: true }, { configure: false }, {});
+        return;
+    }
+
+    // No subsequent actions: dnd5e's heal activity would roll the healing itself, with the roll dialog
+    const results = await activity.use({ nd5tBattleMedic: true, subsequentActions: false }, { configure: false },
+        { data: { system: { targets } } });
+    const usage = results?.message;
+    const rolls = await activity.rollDamage({}, { configure: false },
+        { data: { system: { targets, ...(usage ? { origin: usage.id } : {}) } } });
+    _pending.delete(activity.uuid);
+    if (!rolls?.length) return;
+    const card = Array.from(newestMessages(20)).find(m => m.isAuthor
+        && (m.getFlag(MODULE_ID, FLAG)?.target === choice.actor.uuid) && !m.getFlag(MODULE_ID, FLAG)?.spent);
+    if (!card) return;
+    if (choice.actor.isOwner) {
+        await _applyHealing(card);
+        return;
+    }
+    const gm = game.users.activeGM;
+    if (!gm) {
+        ui.notifications.warn("ND5T.HealerFeat.NoGM", { localize: true });
+        return;
+    }
+    game.socket.emit(`module.${MODULE_ID}`, { action: APPLY_ACTION, userId: gm.id, messageId: card.id });
+}
+
+/**
+ * Apply a Battle Medic roll card's healing to its creature, like dnd5e's damage tray does. The roll card is the origin,
+ * so the application spends the Hit Point Die and the kit use (`dnd5e.applyDamage`).
+ * @param {ChatMessage} card
+ */
+async function _applyHealing(card) {
+    const state = card.getFlag(MODULE_ID, FLAG);
+    const target = state ? fromUuidSync(state.target, { strict: false }) : null;
+    if (!target || state.spent || _applying.has(card.id)) return;
+    _applying.add(card.id);
+    try {
+        const rolls = card.rolls.filter(r => r instanceof CONFIG.Dice.DamageRoll);
+        const damages = dnd5e.dice.aggregateDamageRolls(rolls, { respectProperties: true }).map(roll => ({
+            properties: new Set(roll.options.properties ?? []),
+            type: roll.options.type,
+            value: Math.max(0, roll.total)
+        }));
+        if (damages.length) await target.applyDamage(damages, { isDelta: true, origin: card });
+    } finally {
+        _applying.delete(card.id);
+    }
+}
+
+/**
+ * Socket handler: the active GM applies a dialog Battle Medic roll for a player who doesn't own the creature.
+ * @param {object} data
+ * @param {string} senderId
+ */
+async function _onApplySocket(data, senderId) {
+    if ((data?.userId !== game.user.id) || !game.user.isActiveGM || !getSetting("enableHealerFeat")) return;
+    const user = game.users.get(senderId);
+    const card = game.messages.get(data.messageId);
+    const state = card?.getFlag(MODULE_ID, FLAG);
+    const healer = state?.healer ? fromUuidSync(state.healer, { strict: false }) : null;
+    if (!user || !state || (card.author?.id !== senderId) || !healer?.testUserPermission(user, "OWNER")) return;
+    await _applyHealing(card);
 }
 
 // ── Roll ──────────────────────────────────────────────────────────────
@@ -246,13 +482,18 @@ function _onPreRollDamage(config, dialog, message) {
  * @returns {boolean|void}
  */
 function _prepareBattleMedic(activity, config, message) {
-    const targets = _targetActors(message);
+    const pending = _pending.get(activity.uuid);
+    _pending.delete(activity.uuid);
+    const chosen = (pending && (pending.expires > Date.now())) ? fromUuidSync(pending.target, { strict: false }) : null;
+    const targets = chosen ? [chosen] : _targetActors(message);
     if (targets.length !== 1) {
         ui.notifications.warn("ND5T.HealerFeat.OneTarget", { localize: true });
         return;
     }
     const target = targets[0];
-    const faces = _largestHitDie(target);
+    // The dialog's die, else the activity's own die when the target has that size, else the largest
+    const sizes = _hitDieSizes(target).map(s => s.faces);
+    const faces = [chosen ? pending.die : null, _activityDie(activity)].find(f => f && sizes.includes(f)) ?? sizes[0];
     if (!faces) {
         ui.notifications.warn(game.i18n.format("ND5T.HealerFeat.NoHitDice", { name: target.name }));
         return false;
@@ -302,9 +543,7 @@ function _rollCardFor(origin, actor) {
     const rolls = origin.getAssociatedRolls?.("healing") ?? [];
     for (let i = rolls.length - 1; i >= 0; i--) if (matches(rolls[i])) return rolls[i];
     // The roll card follows its usage card closely: look through the newest messages only
-    const messages = game.messages.contents;
-    for (let i = messages.length - 1, checked = 0; (i >= 0) && (checked < MAX_SCAN); i--, checked++) {
-        const m = messages[i];
+    for (const m of newestMessages(MAX_SCAN)) {
         if ((m.getFlag(MODULE_ID, FLAG)?.usage === origin.id) && matches(m)) return m;
     }
     return null;
@@ -321,7 +560,8 @@ function _onApplyDamage(actor, amount, options) {
     const card = _rollCardFor(options?.origin ?? options?.originatingMessage, actor);
     const state = card?.getFlag(MODULE_ID, FLAG);
     if (!state || state.spent) return;
-    if (game.user.isGM) {
+    const healer = state.healer ? fromUuidSync(state.healer, { strict: false }) : null;
+    if (game.user.isGM || (actor.isOwner && card.isOwner && (!healer || healer.isOwner))) {
         _spend(card, game.user).catch(err => console.error(`${MODULE_ID} | Healer Feat: could not spend`, err));
         return;
     }
@@ -451,6 +691,12 @@ export function initHealerFeat() {
     Hooks.on("dnd5e.preRollDamageV2", _onPreRollDamage);
     Hooks.on("dnd5e.applyDamage", _onApplyDamage);
     Hooks.on("renderChatMessageHTML", _onRenderChatMessage);
+    // Fires after ChatMessage5e#_collapseTrays. The spent flag's write re-renders the card with its tray recorded as
+    // open, so the recorded state isn't respected here.
+    Hooks.on("dnd5e.renderChatMessage", (message, html) => {
+        if (message.getFlag(MODULE_ID, FLAG)?.spent) collapseTrayOnce(message, html, DAMAGE_TRAY, { respectRecorded: false });
+    });
 }
 
 registerSocketHandlers("Healer Feat", [SOCKET_ACTION], _onSocketMessage);
+registerSocketHandlers("Healer Feat Apply", [APPLY_ACTION], _onApplySocket);

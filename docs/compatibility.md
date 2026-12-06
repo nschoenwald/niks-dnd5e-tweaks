@@ -9,7 +9,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Alert Initiative Swap** | **Compatible**. midi-qol's *Auto Reroll Initiative* each round doesn't offer a swap; rolls made through the tracker or sheet do. |
 | **Initiative Recovery** | **Works**. Recovery happens when initiative is set, whoever rolls it. |
 | **Ammunition Recovery** | **Works**. midi-qol attacks spend ammunition through dnd5e's attack roll, which is where it is counted, including midi-qol's own count of ammunition spent per attack. |
-| **Healer Feat Automation** | **Compatible**. Healing that midi-qol applies spends the Hit Point Die and the kit use, like healing applied from the card. |
+| **Healer Feat Automation** | **Compatible**. The Battle Medic dialog targets the chosen token and leaves rolling and applying to midi-qol's settings. Healing that midi-qol applies spends the chosen Hit Point Die and the kit use, like healing applied from the card. |
 | **Life Domain Automation** | **Compatible**. Supreme Healing and Blessed Healer work in midi-qol workflows the same way. |
 | **Arcane Ward Automation** | **Compatible**. The ward absorbs damage midi-qol applies, and Projected Ward is offered after it. midi-qol's damage card still shows the damage before the ward, and undoing damage there doesn't give the ward its Hit Points back. |
 | **Summon Initiative** | **Compatible**. With midi-qol's *Auto Reroll Initiative*, followers are put back on their summoner's initiative after each reroll. A companion's attacks in a shared turn don't count as opportunity attacks, but midi-qol's action-used marker isn't set for the companion. |

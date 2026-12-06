@@ -8,6 +8,7 @@ import { CLAIM_TIMEOUT_MS } from "./config.js";
 import { executeAreaSpell, rollDelegatedDamage } from "./execute.js";
 import { claimedPrompts, pendingClaims, promptLocks, triggeredLocal } from "./state.js";
 import { registerSocketHandlers } from "../../../utils/socket-router.js";
+import { newestMessages } from "../../../utils/recent-messages.js";
 
 /**
  * Users who receive the prompt: GMs, plus the caster's owners in "Prompt Caster" mode.
@@ -107,9 +108,7 @@ async function _postPromptGroups(behavior, entries, mode) {
  * @returns {ChatMessage|null}
  */
 function _findOpenPrompt(behaviorUuid, mergeKey) {
-    const messages = game.messages.contents;
-    for (let i = messages.length - 1, checked = 0; (i >= 0) && (checked < 50); i--, checked++) {
-        const message = messages[i];
+    for (const message of newestMessages(50)) {
         const prompt = message.getFlag(MODULE_ID, "damageEmanationPrompt");
         if (!prompt || (prompt.behaviorUuid !== behaviorUuid) || (prompt.mergeKey !== mergeKey)) continue;
         if ((prompt.state !== "pending") || claimedPrompts.has(message.id)

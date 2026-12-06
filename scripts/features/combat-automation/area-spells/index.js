@@ -36,6 +36,7 @@
  *   inside together, and the group's consecutive turns count as one turn)
  * @updated v14.142.0 (Concentration cleanup steps aside while Remove Areas When Concentration Ends is on)
  * @updated v14.147.0 (Player executor picked with the shared responsible-user rule)
+ * @updated v14.151.0 (Open prompt lookup reads the newest messages without copying the message collection)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";

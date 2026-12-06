@@ -8,6 +8,8 @@
  * @updated v14.62.0 (Respect the activity's Affects type, skip dead, non-creature and GM-hidden tokens, Secret tokens always targeted, "Choose Targets" saves target opponents, GM selection no longer treated as caster, per-placement caching, no duplicate final targeting)
  * @updated v14.117.0 (Hook `niks-dnd5e-tweaks.templateTargetFilter` lets other modules adjust whom an area targets)
  * @updated v14.135.0 (Sculpt Spells: an Evoker's evocation saves leave up to 1 + the spell's level allies untargeted)
+ * @updated v14.151.0 ("Targeted" default for chat trays only with the feature on, once per render, and not on healing
+ *                    cards that Auto-Collapse Damage Trays starts on selected tokens)
  */
 import { MODULE_ID, debug, log, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -108,11 +110,10 @@ export function initTemplateTargeting() {
         await _syncTargetsToMessage(results.message);
     });
 
-    // Ensure chat cards with recorded targets default to "targeted" mode instead of "selected"
+    // Ensure chat cards with recorded targets default to "targeted" mode instead of "selected". Only
+    // dnd5e.renderChatMessage: core's renderChatMessageHTML fires earlier, before dnd5e has built the card.
     Hooks.on("dnd5e.renderChatMessage", (message, html) => {
-        _ensureTargetedApplicationMode(message, html);
-    });
-    Hooks.on("renderChatMessageHTML", (message, html) => {
+        if (!isFeatureActive("enableTemplateTargeting", "clientEnableTemplateTargeting")) return;
         _ensureTargetedApplicationMode(message, html);
     });
 
@@ -882,6 +883,8 @@ function _ensureTargetedApplicationMode(message, html) {
 
     // If user clicked the toggle button explicitly on this message, respect their choice
     if (message._nd5tUserToggledMode) return;
+    // A player's healing aimed at enemies starts on selected tokens (Auto-Collapse Damage Trays)
+    if (message._nd5tPreferSelected) return;
 
     if (message._targetState && message._targetState.mode !== "targeted") {
         message._targetState.mode = "targeted";

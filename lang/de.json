@@ -436,6 +436,13 @@
   "ND5T.HealerFeat.NoDieLeft": "Kampfsanitäter: {name} hatte keinen Trefferpunktwürfel mehr.",
   "ND5T.HealerFeat.KitLeft": "Heilerausrüstung: noch {uses} Anwendungen.",
   "ND5T.HealerFeat.NoKitSpent": "Es wurde keine Anwendung einer Heilerausrüstung verbraucht.",
+  "ND5T.HealerFeat.Dialog.Heal": "Heilen",
+  "ND5T.HealerFeat.Dialog.HP": "TP {value}/{max}",
+  "ND5T.HealerFeat.Dialog.OutOfReach": "{distance}, außer Reichweite",
+  "ND5T.HealerFeat.Dialog.OutOfReachWarning": "Kampfsanitäter: {name} ist außer Reichweite.",
+  "ND5T.HealerFeat.Dialog.DieOption": "{die} ({n} übrig)",
+  "ND5T.HealerFeat.Dialog.NoHitDice": "Keine Trefferpunktwürfel übrig",
+  "ND5T.HealerFeat.Dialog.NoCreatures": "Kampfsanitäter: Es gibt keine Spielercharaktere oder Kreaturen von Spielern, die versorgt werden können.",
 
   "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Jünger des Lebens (+{formula})",
   "ND5T.ConditionalDamage.Blocked.NotCastTurn": "Der Zauber wurde nicht in diesem Zug gewirkt.",
@@ -474,6 +481,10 @@
   "ND5T.InitiativeRecovery.Title": "Erholung bei Initiative",
   "ND5T.InitiativeRecovery.Ask": "{actor} hat Initiative gewürfelt. {feature} einsetzen?",
   "ND5T.InitiativeRecovery.Regained": "{feature}: {n} {resource} zurückerhalten.",
+  "ND5T.InitiativeRecovery.Use": "{feature} einsetzen",
+  "ND5T.InitiativeRecovery.Used": "{feature} eingesetzt.",
+  "ND5T.InitiativeRecovery.Expired": "{feature}: nicht mehr verfügbar, die Initiative hat sich geändert oder der Kampf ist vorbei.",
+  "ND5T.InitiativeRecovery.NoUses": "{feature}: keine Anwendungen übrig.",
   "ND5T.LastCharge.Intro": "{item} hat seine letzte Ladung verbraucht.",
   "ND5T.LastCharge.Destroyed": "Bei einer 1: {item} wird zerstört.",
   "ND5T.LastCharge.Nonmagical": "Bei einer 1: {item} verliert seine Eigenschaften und wird nichtmagisch.",
@@ -502,6 +513,6 @@
   "ND5T.SummonHud.OutOfRange": "Außer Reichweite ({distance} / {range} {units})",
   "ND5T.RetroAdvantage.ChangeTo": "Zu {mode} ändern",
   "ND5T.RetroAdvantage.BackToNormal": "Zurück zu einem normalen Wurf",
-  "ND5T.DamageHooks.EffectName": "{source}: Trefferpunktemaximum −{n}",
+  "ND5T.DamageHooks.EffectName": "TP-Max. -{n} ({source})",
   "ND5T.DamageHooks.EffectDescription": "Trefferpunktemaximum um {n} verringert. Endet mit einer langen Rast oder wenn der Effekt entfernt wird (z. B. durch Vollständige Genesung)."
 }

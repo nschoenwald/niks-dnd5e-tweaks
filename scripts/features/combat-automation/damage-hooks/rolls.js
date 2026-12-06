@@ -14,17 +14,20 @@
  *    (`applyDamage` with the roll card as `originatingMessage`). A client that doesn't own the creature asks the active
  *    GM (socket `damageHooksApply`); the GM only applies a roll card with this module's flag, written by the sender,
  *    to the creature in its targets.
+ *    An applied card gets the flag `damageHooksApplied` and its apply tray renders collapsed on every client.
  *
  * The roller is the attacker for Lifesteal and the protected creature for Retaliation Damage. No `config.event` is
  * passed to dnd5e's roll workflow: it would make the prompt card the roll's origin.
  */
 import { MODULE_ID, debug, getSetting } from "../../../context.js";
 import { registerSocketHandlers } from "../../../utils/socket-router.js";
+import { DAMAGE_TRAY, collapseTrayOnce } from "../../../utils/tray-state.js";
 import { tokenOf, whisperTargets } from "./source.js";
 
 const PROMPT_FLAG = "damageHooksPrompt";
 const ROLL_FLAG = "damageHooksRollFor";
 const APPLY_ACTION = "damageHooksApply";
+const APPLIED_FLAG = "damageHooksApplied";
 
 /**
  * The target descriptor of a creature for a card's tray.
@@ -119,6 +122,8 @@ async function _apply(message, actor) {
         value: Number(r.total) || 0, type: r.options?.type, properties: new Set(r.options?.properties ?? [])
     }));
     await actor.applyDamage(damages, { originatingMessage: message });
+    // Already applied: the tray starts collapsed everywhere
+    if (message.isOwner) await message.setFlag(MODULE_ID, APPLIED_FLAG, true).catch(() => {});
 }
 
 /**
@@ -218,6 +223,11 @@ function _onCreateChatMessage(message) {
  */
 export function initRollCards() {
     Hooks.on("renderChatMessageHTML", _onRenderChatMessage);
+    // Fires after ChatMessage5e#_collapseTrays. The flag write re-renders the card with its tray recorded as open,
+    // so the recorded state isn't respected here.
+    Hooks.on("dnd5e.renderChatMessage", (message, html) => {
+        if (message.getFlag(MODULE_ID, APPLIED_FLAG)) collapseTrayOnce(message, html, DAMAGE_TRAY, { respectRecorded: false });
+    });
     Hooks.on("createChatMessage", _onCreateChatMessage);
     // A deleted roll card makes its prompt rollable again; rebuilt lazily
     Hooks.on("deleteChatMessage", message => {
