@@ -1,0 +1,71 @@
+Nik's DnD5e Tweaks includes built-in compatibility guards to ensure conflict-free operation:
+
+### midi-qol Integration Matrix
+When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that would do the same job as midi-qol step back, and features midi-qol doesn't cover keep working inside its workflows:
+
+| Feature | Behavior with midi-qol |
+|---|---|
+| **Auto-Open Damage for Saves** | **Disabled** (midi-qol handles save damage workflows). |
+| **Alert Initiative Swap** | **Compatible**. midi-qol's *Auto Reroll Initiative* each round doesn't offer a swap; rolls made through the tracker or sheet do. |
+| **Initiative Recovery** | **Works**. Recovery happens when initiative is set, whoever rolls it. |
+| **Ammunition Recovery** | **Works**. midi-qol attacks spend ammunition through dnd5e's attack roll, which is where it is counted, including midi-qol's own count of ammunition spent per attack. |
+| **Healer Feat Automation** | **Compatible**. Healing that midi-qol applies spends the Hit Point Die and the kit use, like healing applied from the card. |
+| **Life Domain Automation** | **Compatible**. Supreme Healing and Blessed Healer work in midi-qol workflows the same way. |
+| **Arcane Ward Automation** | **Compatible**. The ward absorbs damage midi-qol applies, and Projected Ward is offered after it. midi-qol's damage card still shows the damage before the ward, and undoing damage there doesn't give the ward its Hit Points back. |
+| **Summon Initiative** | **Compatible**. With midi-qol's *Auto Reroll Initiative*, followers are put back on their summoner's initiative after each reroll. A companion's attacks in a shared turn don't count as opportunity attacks, but midi-qol's action-used marker isn't set for the companion. |
+| **Prompt / Auto-Roll Attack Damage** | **Disabled** (use midi-qol's *Auto Roll Damage*). Auto-rolling static damage without a dialog still works. |
+| **Auto-Roll Concentration Saves** | **Bypassed** when midi-qol's *Force a concentration save* is set to *Chat Message + Auto Roll* or *Roll Concentration Item*. With *Chat Message Only* or *Never*, this feature rolls the save as usual. Prompts are no longer redirected to players while midi-qol handles concentration, and concentration isn't ended twice when midi-qol's *Remove concentration on failed save* is on. Boon of the Iron Mind still skips the save. |
+| **Effects Only on Failed Saves** | **Disabled** (midi-qol applies save effects only to creatures that failed). |
+| **Remove Areas When Concentration Ends** | **Compatible**. Areas that a midi-qol macro linked to the concentration are removed by D&D 5e itself; the card can still restore them. |
+| **Repeat Saves at End of Turn** | **Compatible**. Effects with a midi-qol *OverTime* change are left to midi-qol, which rolls those saves itself. |
+| **Apply Attack Effects with Damage** | **Disabled** (midi-qol applies an attack's effects to the creatures it hits). |
+| **Players Roll Their Own Saves** | **Disabled** (midi-qol's *Player Roll Saves* and *Roll NPC Saves* decide who rolls). |
+| **Self Effect Application** | **Bypassed** if midi-qol auto-applies item effects. |
+| **Self-Targeted Activities Target Self** | **Disabled** (midi-qol already uses the actor's own token for self-targeted activities). |
+| **Player Damage Prompt** | **Bypassed** if midi-qol auto-applies damage, and for damage rolled inside a midi-qol workflow. |
+| **Auto-Apply Status at 0 HP** | When midi-qol's *Add Dead/Unconscious* is on, midi-qol picks the 0 HP status (and marks defeated if its settings say so). This feature still escalates to Dead after three failed death saves, cleans up on healing and removes tokens from combat. |
+| **Snap Templates to Grid Intersections** | **Disabled** (use midi-qol's *Template Grid Snapping*). |
+| **Auto-Target Tokens in Spell Templates** | **Disabled** (midi-qol targets templates itself). |
+| **Rules-Accurate Cones on Square Grids** | **Disabled** (midi-qol targets cones from its own cone shape, which would not match the squares). |
+| **Grid-Based Templates** | **Works**: midi-qol targets the grid-based template shape. |
+| **Remove Instantaneous Templates on Turn Change** | **Works**. With midi-qol's *Auto remove instantaneous templates* on, midi-qol already deletes them right after the roll. |
+| **Weapon Mastery Automation** | **Works** with midi-qol workflows: Sap, Slow and Vex are applied to the targets midi-qol says were hit, and Topple asks for its save when midi-qol applies the damage. If midi-qol's own Weapon Mastery automation (through CAT) is set up for a character, Sap, Slow, Topple and Vex step aside for that character, since midi-qol applies those masteries itself. |
+| **No-Target Warning** | **Warning only**. midi-qol takes the targets when the activity is used, so targeting in the open dialog doesn't change the roll, and the warning doesn't say it would. The *Ask before rolling* choice falls back to the notification. To block rolls without a target, use midi-qol's *Requires Targets*. |
+| **Brutal Strike Automation** | **Works** with midi-qol workflows. When midi-qol skips the attack dialog, the Reckless prompt offers **Reckless + Brutal Strike** and later attacks ask Yes / No. The extra damage is added whenever damage is rolled for the attack, also when midi-qol counted it as a miss. The effect goes to the target midi-qol hit, or to the attack's target when it hit none. Brutal Strike items automated by a midi-qol on-use macro or Chris's Premades are left to them. |
+| **Reckless Attack Automation** | **Works** with midi-qol workflows. When midi-qol skips the attack dialog, the Yes / No prompt asks instead; when it shows the dialog (e.g. for thrown weapons), the checkbox is there. Advantage against a Reckless creature uses the workflow's target. A premade Reckless Attack item with its own effect counts as Reckless too. |
+| **Conditional Damage Bonuses** | **Works** with midi-qol workflows. Great Weapon Fighting also applies to midi-qol's damage rolls (midi-qol has no automation of its own for it). Sneak Attack reads Advantage from midi-qol's attack roll (including its optional flanking rule) and checks only the targets midi-qol says were hit. Genie's Wrath works the same way as without midi-qol. midi-qol has no Sneak Attack automation of its own, but a premade Sneak Attack item from another module would add the damage a second time: turn one of them off. The Player's Handbook feature and spell bonuses (Divine Strike, Colossus Slayer, Eldritch Smite, Empowered Evocation, …) and Elemental Adept work the same way; Colossus Slayer checks the targets midi-qol says were hit. Premade automations of those features from other modules would also add their damage twice. Vorpal weapons ignoring Resistance to Slashing damage has **no effect**: midi-qol applies damage itself. Set it on the weapon's attack activity in midi-qol's *Ignore Traits* (Resistance: Slashing) instead. |
+| **Prone Rules** | **Works** with midi-qol: attack rolls in midi-qol workflows get the same Advantage / Disadvantage, using the workflow's targets. Movement isn't affected by midi-qol. **Prone Attack Rolls** is switched off while midi-qol's optional *Condition Rules* are on. |
+| **Condition Advantage & Disadvantage** | **Works** with midi-qol workflows, using the workflow's targets. Critical hits within 5 feet follow midi-qol's hit check and make the workflow critical; failed saves count as 0 in midi-qol's save check. Switched off while midi-qol's optional *Condition Rules* are on, which apply the same rules. **Blinded & Invisible** is also switched off while midi-qol's *Invisible Advantage* rule is on (its default), which checks token vision instead. |
+| **Ranged Attacks in Close Combat** | **Works** with midi-qol workflows. Switched off while midi-qol's optional *Nearby Foe* rule is on, which applies the same rule. midi-qol's `flags.midi-qol.ignoreNearbyFoes` is honoured when set to true. |
+| **Long Range Disadvantage** | **Works** with midi-qol workflows while midi-qol's *Check Range* is set to *None*. With any other setting midi-qol checks the range itself, and this feature is switched off. **Thrown Attack Mode** keeps working either way. midi-qol's `sharpShooter` flags are honoured when set to true. |
+| **Indomitable Might Automation** | **Works** with midi-qol saves and checks: the raised total decides whether the save succeeds. |
+| **Magic Resistance Automation** | **Works** with midi-qol save requests, covering Spell Resistance, Gnome Cunning and the Mantle of Spell Resistance, which midi-qol doesn't recognise. **Spell Resistance Damage** steps aside: use midi-qol's spell damage resistance (damage resistance *Spell*) instead. |
+| **Guiding Bolt Automation** | **Compatible**. midi-qol attacks against a marked creature get Advantage and use the mark up. The mark comes from midi-qol's own effect application when it's on, otherwise from this feature. |
+| **Combat Marks** | **Works** with midi-qol attacks and save requests, which go through the same roll hooks. midi-qol has no rules of its own for these markers. |
+| **Thrown Weapon Removal Choice** | **Works**. midi-qol's own ammunition count for the throw is overridden unless the box is ticked; with midi-qol's fast-forwarded attacks the weapon is always kept. |
+| **Pack Tactics** | **Works** with midi-qol attacks. midi-qol has no Pack Tactics rule. |
+| **Condition Save Advantage** | **Works** with midi-qol save requests, using the workflow's activity. midi-qol has no rule for these traits. |
+| **Target-Aware Activity Choice** | **Works**: the activity is picked before midi-qol's workflow starts. |
+| **Circle of Power Automation** | **Works** with midi-qol: Advantage on save requests, and midi-qol's *Semi Super Saver* flag on the aura effect, so a successful save means no damage and a failed save still deals full damage. |
+| **Holy Aura Automation** | **Works** with midi-qol attacks and save requests. The Fiend/Undead save is started as a midi-qol workflow targeting the attacker. |
+| **Undead Fortitude Automation** | **Works** with midi-qol damage application, which has no Undead Fortitude handling of its own. Critical hits come from the midi-qol workflow. midi-qol's damage card may still show 0 HP for the creature while it is held at 1 HP. |
+| **Damage Hooks** | **Works** with midi-qol damage application, which calls the same D&D 5e damage hooks. Items that midi-qol or CAT automate themselves (midi-qol's `maxHpDrain` flag, CAT macros) are left to them, and so are effects that DAE removes on damage (special duration *isDamaged*). Save results and hits come from the midi-qol workflow. |
+| **Evasion Automation** | **Works** with midi-qol: creatures with Evasion count as its *Super Saver* on Dexterity saves, so midi-qol computes the damage. |
+| **Death Ward Automation** | **Works** with midi-qol damage application, which has no Death Ward handling of its own. midi-qol's damage card may still show 0 HP for the creature. |
+| **Retroactive Advantage / Disadvantage** | Not offered on midi-qol workflow cards, since midi-qol wouldn't re-check hits and saves. |
+| **Mage Slayer Concentration** | **Fully compatible** with midi-qol damage workflows and its concentration checks. |
+| **Chat Card Styling Improvements** | **Works** on midi-qol cards, including its merged card. midi-qol's Attack, Damage and Apply Effects buttons are color-coded to match. With midi-qol's *Colored Border Messages* on, the player's color keeps the card's left edge. Results midi-qol hides from players stay hidden. |
+| **Detailed Roll Breakdown Overlay** | **Works** on midi-qol's combined card: the attack and damage totals show the detailed breakdown, with midi-qol's advantage and bonus notes kept at the top, and the formula shows the short labels (STR, PB, MGC). Rolls midi-qol hides from players stay hidden. |
+
+### Automated Conditions 5e & Automated Masteries 5e
+* **[Automated Conditions 5e](https://github.com/thatlonelybugbear/automated-conditions-5e)**: Advantage from Magic Resistance, Mage Slayer and Sap is picked up by AC5e's own calculation. AC5e handles Advantage and Disadvantage for Prone and the other conditions itself, so **Prone Attack Rolls**, **Condition Advantage & Disadvantage**, **Ranged Attacks in Close Combat** and **Long Range Disadvantage** are switched off; crawling and the cost of standing up keep working. **Roll Mode Highlight** follows the button AC5e recommends, so both modules highlight the same choice.
+* **[Automated Masteries 5e](https://github.com/thatlonelybugbear/wm5e)**: wm5e automates all weapon masteries, so **Weapon Mastery Automation** (Sap, Slow, Topple & Vex) and the **Graze** damage prompt are switched off, and the **Cleave** toggle is removed from damage dialogs (wm5e already rolls the Cleave attack without the ability modifier).
+
+### Other Supported Modules
+* **libWrapper**: All method and property overrides across combat automation, canvas layers, sheet hooks, and UI components automatically register cooperatively via `libWrapper` when installed (preventing conflict warnings with modules like Monk's Combat Details), while maintaining zero-dependency standalone fallback wrapping.
+* **Monk's Combat Details**: Seamless combat turn progression and target resolution compatibility.
+* **Monk's Little Details**: Its "Alter Token HUD Status" changes are switched off while the **Token HUD Condition Palette** is on, so they don't clash.
+* **Tidy 5e Sheets**: Full support for Classic & Quadrone sheets (including Compendium choice dialogs).
+* **Carolingian UI**: With Nik's Foundry Tweaks' Carolingian UI Theme Harmony on, chat cards, the template and summoning HUDs and legendary action placeholders in the Combat Carousel follow the Carolingian theme too. **Retroactive Advantage** steps aside while Carolingian UI's own retroactive advantage buttons are on, and its default arrow style follows Carolingian's design (Carolingian UI by Caroline Rozendo, CC BY-NC 4.0; no code is used).
+* **Simple Cover 5e**: **Armor Class on Hover** shows Simple Cover's cover icon next to the AC and sits next to Simple Cover's distance label when both are shown on the same side of the token.
+* **Dice So Nice (DSN)**: Synchronized 3D dice rolling for retroactive advantage and damage prompts.

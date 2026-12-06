@@ -1,0 +1,97 @@
+## Combat Setup & Initiative
+
+### Prompt / Auto-Roll Initiative
+* **Prompt for Initiative**: Prompts players with initiative dialogs when added to combat (with whispered cards for offline players).
+* **Auto-Roll Initiative**: Automatically rolls initiative immediately on combat join.
+
+### Alert Initiative Swap
+Supports the *Initiative Swap* of the 2024 *Alert* feat: after a creature with the feat rolls initiative, it can swap its initiative with a willing ally in the same combat.
+* **Swap card**: Right after the roll, a card is whispered to the creature's owners and the GM, with a button for each ally to swap with. Allies who roll later are added while the card is open. Clicking a button swaps the two initiatives, and the card shows who swapped with whom. A GM must be connected.
+* **When**: Until the next turn starts. Initiative rolled before the combat begins can be swapped until the GM begins it. Rolling again opens a new swap.
+* **Who**: Allies on the same side (player characters and player-owned creatures count as friendly, others by token disposition) who have rolled and aren't defeated. Neither creature may be Incapacitated, or have a condition that includes it (Paralyzed, Petrified, Stunned, Unconscious). Creatures that follow their summoner's initiative move along with the summoner and aren't offered themselves. Willingness isn't asked: agree on it at the table.
+* **Turn order**: During a running combat, the creature whose turn it is keeps its turn. On the first turn of a combat, the new order decides who goes first.
+* **Combat tracker**: Right-click the creature in the combat tracker and pick **Swap Initiative (Alert)** while the swap is possible, for example after the card was deleted.
+* Only the 2024 feat counts (by its source rules, or by the world's rules when the feat has none): the 2014 *Alert* has no swap.
+
+### Initiative Recovery
+Features that give back uses when their owner rolls Initiative do so. Any roll counts: from the sheet, the combat tracker, *Roll All* / *Roll NPCs*, Auto-Roll Initiative, and rerolls.
+* **Automatic**: *Superior Inspiration* (2024: Bardic Inspiration back up to 2; 2014: 1 use when none are left), *Perfect Focus* (2024: Focus Points back up to 4 when 3 or fewer are left) / *Perfect Self* (2014: 4 Ki Points when none are left), Arcana Unleashed's *Ever-Ready Shot* (1 Arcane Shot use) and World of Warcraft's *Soul Shatter* (1 Soul Fragment when none are left).
+* **Asked first**: *Persistent Rage* (2024, when Rage uses are spent) and *Uncanny Metabolism* (when Focus Points are spent or Hit Points are missing), both once per Long Rest. A dialog asks the owner; yes uses the feature's own activity, so its uses, the regained Rage or Focus Points and Uncanny Metabolism's healing roll work as when you use it from the sheet. *Perfect Focus* doesn't apply when Uncanny Metabolism is used.
+* **Who**: Runs for the first connected player who owns the creature, otherwise for the GM. A card whispered to the owners lists what was regained.
+* Recognized by identifier, so it works in every language.
+
+### Summon Initiative
+Summons and companions that act with their summoner use the summoner's initiative and take their turn directly after them, whether they were summoned during combat or were already on the scene.
+* **Who follows**: Items in the *Summons That Follow* list, recognized by identifier. It includes the Summon spells, Animate Objects, Find Steed, Giant Insect, Primal Companion, Steel Defender and the official magic items with this rule. Add homebrew summons there. Creatures with their own initiative, such as Find Familiar, are left alone.
+* **No separate rolls**: These creatures can't roll from the tracker, their sheet, Roll All or Roll NPCs. The tracker shows a link icon until the summoner has rolled, and their initiative updates whenever the summoner's changes.
+* **Shared Companion Turns**: Companions whose rules say they act *during* your turn (Primal Companion, Steel Defender, Vestige Companion, Reanimated Companion) share it. They appear under their summoner in the tracker, both tokens show the turn marker, one Next Turn moves past both, and the companion's start and end of turn effects happen with the summoner's. If the summoner is defeated, the companion gets its own turn. Add homebrew companions to *Companions That Share a Turn*. The Carolingian UI carousel highlights both cards.
+* **Manual override**: A GM can type a different number in the tracker to release a creature. Resetting its initiative makes it follow again.
+* **Tracker groups**: A summon only groups with other summons of the same summoner, so it stays right after them.
+* **Not linked**: Creatures in a combatant group, and summons whose summoner can't be identified because several unlinked copies are in the combat, roll normally.
+
+### Legendary Action Placeholders
+Inserts placeholder turns in the initiative tracker so legendary actions can be tracked. A legendary creature can take a legendary action after another creature's turn, so when a combat starts with at least one legendary creature, a placeholder follows every creature after whose turn a legendary creature may act: with one legendary creature, every turn except its own; with several, every turn. Creatures that act together get one placeholder after the whole group instead of one each: members of the same combatant group in the tracker, and consecutive creatures with the same initiative count and token disposition (for example an adult dragon and three young dragons all at initiative 15). A creature counts as legendary if it has a Legendary Actions count, or if it has no such count (such as a player character) but has a feature whose activation is set to Legendary Action. For those features, remaining uses are read from their limited uses or what they consume; a feature without limited uses counts as always available. Placeholders after hidden creatures stay hidden from players. Also includes automatic tie-breaking, native Foundry core combat turn markers on the legendary creatures that can act during a placeholder turn and still have uses, and auto-skipping of placeholders where none of them has uses left or the creature before the placeholder is defeated.
+* **Creatures added later**: When a creature joins a combat that has already started, the missing placeholders are added as well: after the other creatures' turns when a legendary creature joins, and after the newcomer's own turn once it has rolled initiative. Placeholders for creatures that already had their turn this round are added when the next round begins, so the current turn never moves. A placeholder deleted by hand also comes back then.
+* *Sub-settings*: **Placeholder Placement** (*After Every Creature's Turn*, or *After Opposing Creatures' Turns Only*: friendly legendary creatures only after hostile creatures and hostile ones only after friendly creatures, by token disposition; neutral and secret legendary creatures after every creature), **Auto-Skip When No Uses Left**, **Show to Players**, **Custom Icon**.
+
+## Hit Points, Death & Dying
+
+### Auto-Apply Status at 0 HP
+Configurable status overlays (Unconscious, Dead, None) and combat tracker actions (Mark Defeated, Remove from Combat) when dropping to 0 HP. Important NPCs fall unconscious and are never removed from combat. Dead and Unconscious replace each other: when a creature gets one, the other is removed, also when it is set by hand from the token HUD or by another module.
+
+### Prompt for Death Saves
+Automatically prompts the owning player with the death save dialog at the start of their turn when at 0 HP. If several players own the character, only one gets the dialog: the player whose character it is, otherwise one of the owners. Whispers a fallback card to the GM if no owner is online.
+
+### Undead Fortitude Automation
+When damage would reduce a creature with **Undead Fortitude** (Zombies, Ogre Zombies and the like) to 0 HP, it rolls a Constitution saving throw with a DC of 5 + the damage taken. On a success it stays at 1 HP; on a failure it drops to 0 HP. Radiant damage and critical hits skip the save, and the GM gets a whispered note saying why.
+* **While the save is rolled** the creature stays at 1 HP, so Dead status, defeated marks and other 0 HP automation only happen once the save has failed. Cancelling the roll dialog counts as a failure.
+* **Works with** damage applied from the damage tray, the chat context menu, the token HP bar and midi-qol. Critical hits are recognised from the damage roll (or midi-qol's workflow); typed numbers on the token HP bar carry no damage type or critical hit, so they always allow the save.
+* **Recognized Features**: Undead Fortitude from the 2014 and 2024 rules, and homebrew features with that name. Give any other actor the feature with an Active Effect or flag `flags.niks-dnd5e-tweaks.undeadFortitude` = `true`.
+* *Sub-setting*: **Roll Without Dialog** (on by default). Turn it off to open the roll dialog and add bonuses first.
+
+### Damage Hooks
+Rules that happen when damage is applied, each with its own setting. They work however the damage is applied: the damage tray, the chat card's right-click menu, the **Player Damage Prompt** and midi-qol.
+* **Hit Point Maximum Reduction**: Damage from *Life Drain* (Wight, Wraith, Specter), the *Vampire*'s and *Vampire Spawn*'s Bite, the *Clay Golem*'s Slam, *Harm* and the other attacks and spells that lower the target's Hit Point maximum "by an amount equal to the damage taken" lowers it, in the same update as the damage (D&D 5e's temporary maximum, which a Long Rest restores). Only the damage type the rule names counts where it names one (the Vampire's Bite drains by its Necrotic damage, after resistances). Rules that only apply on a failed save skip creatures that succeeded, and attacks that missed do nothing. *Harm* can't lower the maximum below 1.
+* **Lifesteal**: When damage from *Vampiric Touch* (half the Necrotic damage), the Vampire's Bite, *Enervation*, Psychic Drain, Life-Draining Root or a similar attack or spell is applied, the attacker gets a healing roll for the amount. Where the rules give Temporary Hit Points instead (*Sword of Life Stealing* on a 20, the *Lizardfolk Sovereign*'s Bite), the roll is for Temporary Hit Points. Constructs and Undead are skipped where the rules say so.
+* **Retaliation Damage**: When a melee attack hits a creature protected by *Armor of Agathys* while it still has the spell's Temporary Hit Points, the protected creature gets a roll of 5 Cold damage per slot level against the attacker. *Fire Shield* gives a roll of 2d8 Fire (Warm Shield) or Cold (Chill Shield) damage against an attacker within 5 feet. Applying the same attack's damage again doesn't ask twice. *Armor of Agathys* is noticed when its Temporary Hit Points are applied from the spell's card, and ends when they are gone.
+* **The Rolls**: Lifesteal healing and retaliation damage are posted as D&D 5e healing or damage cards that target the creature gaining the healing or taking the damage, and are applied from the card's tray like any other roll, unless the setting below applies them. *Sub-setting* **Lifesteal and Retaliation Rolls**: by default the roller (the attacker for Lifesteal, the protected creature for retaliation) gets a whispered card with a **Roll** button that opens the roll dialog. The GM can switch to rolling automatically, or to rolling and applying automatically (the roll card is then applied to its creature right away; a player's client asks the GM when it doesn't own the creature). The Hit Point maximum reduction is reported on a whispered card.
+* **Effects That End on Damage**: When a creature takes damage, effects that end then are removed: *Sleep*, *Hypnotic Pattern*, *Catnap*, *Friends*, *Sequester*, Sleep Breath, Sleep Gaze, Fey Melody and similar. Poisons and abilities that only knock a creature out (*Drow Poison*, *Oil of Taggit*, *Essence of Ether*, the Pseudodragon's Sting, *Symbol*'s Sleep glyph, *Eyebite*'s Asleep) remove just the Unconscious condition. Any loss of Hit Points counts, also from the sheet or the token bar. Saves that a creature repeats when it takes damage (*Tasha's Hideous Laughter*, the *Dominate* spells) are part of [Repeat Saves at End of Turn](#repeat-saves-at-end-of-turn).
+* **Recognized**: The official spells and abilities by their identifier, and others by the English wording of their description; content in other languages is recognized by identifier only. Homebrew: give an item the flag `flags.niks-dnd5e-tweaks.maxHpDrain` (`true`, or a damage type) or `flags.niks-dnd5e-tweaks.lifesteal` (`{ "type": "necrotic", "half": true, "temp": false }`), an effect the flag `flags.niks-dnd5e-tweaks.retaliation` (`{ "formula": "2d8", "type": "fire", "range": 5 }`) or `flags.niks-dnd5e-tweaks.endOnDamage` (`"end"` or `"wake"`).
+* **Not Included**: Blocked healing (*Chill Touch* and the like), *Aid*, *Warding Bond* and damage absorption (the golems).
+
+## Encounter End
+
+### Combat Experience Tracker
+Tallies hostile NPC XP at the end of combat with a one-click button for the GM to distribute experience evenly among players.
+
+### Ammunition Recovery
+Counts the ammunition each player character spends during a combat. When the combat ends, a card whispered to the character's owners lists it with a **Recover Half** button that adds half of each kind back (rounded down), as the *Ammunition* property allows after a fight.
+* **Counted**: Attacks with an Ammunition item while the creature is in a started combat. Thrown weapons, returning ammunition and attacks outside combat don't count.
+* **Ran out**: When dnd5e deletes a stack that ran out, the button creates it again with the recovered amount.
+* **Once**: The button works once per card, for the character's owners. NPCs get no card.
+
+## Summons, Companions & Leveling
+
+### Companion Level Sync
+D&D 5e works out a summoned companion's bonuses (from the summoner's level, ability modifier and proficiency) only when it is summoned. A Beast Master's **Primal Companion** kept its old AC, hit points and attack bonus after the Ranger levelled up, until it was summoned again. This tweak updates the companion straight away.
+* **When**: after a level-up (or a class level changed by hand), a class added or removed, or a change to the summoner's ability scores.
+* **What updates**: everything the summon activity adds that depends on the summoner: bonus AC, bonus hit points and Hit Dice, matched proficiency bonus, matched attack bonus and save DC, and bonus damage or healing. A notification says which companion was updated.
+* **Damage stays**: current hit points move by as much as maximum hit points, so a companion at 12 / 20 HP becomes 17 / 25. A companion at 0 HP stays at 0.
+* **Which companions**: those summoned by a feature's D&D 5e Summon activity that keep one actor between summons (linked actors), such as the Player's Handbook Primal Companions. One-off copies (unlinked tokens) aren't changed.
+* **Spells aren't changed**: summons from spells such as *Find Steed* scale with the level the spell was cast at, which only the cast knows.
+* **Left as they are**: temporary hit points, the size and creature type picked when summoning, bonuses that roll dice, and bonus AC on companions with a flat AC value. Summon the companion again to update those.
+* **Permissions**: the update is made by the player or GM whose change triggered it, and only for companions they own.
+
+### Level Change Resources
+D&D 5e left new spell slots expended after a level-up, so a caster at 3 / 3 became 3 / 4 and a new character had no slots until a Long Rest. The 2024 DMG says a character leveling up outside a Long Rest gains the new slots and HP without regaining what was already expended. This tweak applies that to every level change.
+* **Gaining levels**: new spell slots and Pact Magic slots are ready to use. Expended slots stay expended, so 1 / 3 becomes 2 / 4.
+* **Hit points**: current HP rises by as much as maximum HP, including retroactive gains from Constitution and Tough. Damage taken stays.
+* **Losing levels**: spent slots, Hit Dice and limited uses are removed first, so 3 / 5 becomes 3 / 4. Damage taken stays, and a conscious character never drops to 0 HP from losing a level.
+* **Temporary slots** above the maximum are kept. Slot counts changed by hand aren't touched.
+* **When**: the level-up window, a class level changed directly, and classes or subclasses added or removed, including with advancements disabled.
+
+### Summon at Full HP
+Companions that keep one actor between summons (linked actors, such as the Player's Handbook Primal Companions and Otherworldly Steeds) used to arrive with whatever hit points that actor had. A Primal Companion's first summon showed 5 / 20 HP, because D&D 5e raised its maximum but not its current hit points, and a companion summoned again kept the damage from last time. Now every summon arrives at full hit points, including the HP its summon adds.
+* **Fresh creature**: Dead and Unconscious are removed too. Temporary hit points from the summon are kept.
+* **Every summon counts**: summoning a damaged companion again restores it, since the rules treat each summon (or casting) as a new creature.
+* **One-off copies** (unlinked tokens) already arrived at full HP and aren't affected.

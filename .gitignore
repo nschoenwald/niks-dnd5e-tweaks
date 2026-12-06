@@ -9,6 +9,7 @@
 *.md
 !README.md
 !CHANGELOG.md
+!docs/*.md
 
 # AI translations without human review: kept locally, never shipped
 /lang-unreviewed/

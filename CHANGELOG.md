@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.149.1] - 2026-12-06
+### Changed
+- **Documentation**: The feature descriptions moved from the README to a documentation site, [nschoenwald.github.io/tweaks](https://nschoenwald.github.io/tweaks/), with search and one page per tab of the settings dashboard. *Read the docs* in the dashboard opens it.
+
 ## [14.149.0] - 2026-12-06
 ### Changed
 - **Retroactive Advantage/Disadvantage**: Now shows a small up arrow left of the roll total and a down arrow right of it, in the style of Carolingian UI's retroactive advantage buttons. Click the highlighted arrow again to go back to a normal roll. The new *Button Style* option brings back the bar below the roll.

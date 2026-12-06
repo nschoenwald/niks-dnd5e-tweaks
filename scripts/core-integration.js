@@ -12,6 +12,7 @@
  * `main.js` (top-level code of every module runs before any `init` hook).
  *
  * @introduced v14.70.0
+ * @updated v14.149.1 (docs links open the docs site)
  */
 import { MODULE_ID } from "./context.js";
 import { getSettingsSchema } from "./settings-schema.js";
@@ -65,7 +66,7 @@ export function registerWithCore() {
             id: MODULE_ID,
             title: "Nik's DnD5e Tweaks",
             badge: "5e",
-            docsUrl: "https://github.com/nschoenwald/niks-dnd5e-tweaks#"
+            docsUrl: "https://nschoenwald.github.io/tweaks/go/#"  // the docs site redirects a feature's anchor to its page
         });
         api.registerUnavailableWith({
             midi: { label: "midi-qol", isActive: isMidiActive },
