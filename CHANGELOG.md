@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.147.1] - 2026-12-06
+### Changed
+- **French translation**: 240 more strings reviewed by Kameleau, including Brutal Strike, the new class feature damage bonuses and the Spellcasting Builder. Thank you!
+
 ## [14.147.0] - 2026-12-06
 ### Changed
 - **Requirements**: Needs Nik's Foundry Tweaks 14.29.0 or newer (Foundry VTT 14.371 and D&D 5e 6.1.2 as before).
