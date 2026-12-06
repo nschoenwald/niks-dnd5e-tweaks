@@ -15,6 +15,7 @@
  *
  * @introduced v14.69.0 (moved out of settings-app.js)
  * @updated v14.70.0 (system-independent entries moved to Nik's Foundry Tweaks; tab order, status picker condition check)
+ * @updated v14.148.0 (every feature has a `kind`; Retroactive Advantage to Attack & Damage Rolls; Summons, Companions & Leveling and Fixes sections)
  */
 import { DEFAULT_HIDDEN_STATUSES, isSystemCondition } from "./features/canvas-tokens/condition-hud.js";
 import { overrideSchemaChoices } from "./utils/personal-override.js";
@@ -476,6 +477,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableCursorHints",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "cursor-keyboard-hints",
                             keywords: ["modifier keys", "Shift", "Alt", "Ctrl", "fast forward"],
@@ -487,6 +489,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableBloodDropIcon",
+                            kind: "interface",
                             introduced: "14.1.0",
                             docs: "blood-drop-bloodied-icon",
                             keywords: ["bloodied", "icon"],
@@ -506,6 +509,8 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "actorItemDragBehavior",
+                            offValue: "copy",
+                            kind: "workflow",
                             introduced: "14.53.0",
                             docs: "dragging-items-between-actors",
                             keywords: ["drag and drop", "loot", "transfer", "give item", "inventory", "trade"],
@@ -522,6 +527,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableLanguageFilter",
+                            kind: "workflow",
                             introduced: "14.99.0",
                             docs: "world-language-filter",
                             keywords: ["languages", "setting", "campaign", "homebrew", "hide", "species", "background", "advancement", "Thieves' Cant", "Druidic"],
@@ -565,18 +571,8 @@ export function getSettingsSchema() {
                             parentKey: "enableLanguageFilter"
                         },
                         {
-                            key: "enablePactSpellFormulaScaling",
-                            introduced: "14.46.0",
-                            docs: "pact-magic-formula-scaling-fix",
-                            keywords: ["warlock", "pact magic"],
-                            name: "Fix Pact Magic Formula Scaling",
-                            hint: "Displays scaled damage and healing formulas for Pact Magic spells in the Formula column and activity rows of character sheets based on the caster's pact slot level.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
                             key: "enableItemSheetAttunementTag",
+                            kind: "interface",
                             introduced: "14.33.0",
                             docs: "item-sheet-attunement-tag",
                             keywords: ["magic item", "attuned"],
@@ -614,6 +610,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSheetPlusCompendium",
+                            kind: "workflow",
                             introduced: "14.14.0",
                             docs: "item--spell--feature-add-choice-dialog",
                             keywords: ["add item", "plus button", "compendium browser"],
@@ -625,6 +622,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSpellSlotsLeftToRight",
+                            kind: "interface",
                             introduced: "14.72.0",
                             docs: "spell-slots-expend-left-to-right",
                             keywords: ["spell slot", "pips", "expend", "spellbook", "left to right"],
@@ -636,6 +634,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableHiddenColumnIndicator",
+                            kind: "interface",
                             introduced: "14.123.0",
                             docs: "hidden-column-indicator",
                             keywords: ["columns", "inventory", "spellbook", "weight", "price", "narrow", "sheet width", "resize"],
@@ -647,6 +646,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableNpcHpScaling",
+                            kind: "workflow",
                             introduced: "14.21.1",
                             docs: "npc-hit-point-scaling-buttons",
                             keywords: ["hit dice", "monster", "HP formula"],
@@ -658,6 +658,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableNpcSpellcastingBuilder",
+                            kind: "workflow",
                             introduced: "14.98.0",
                             docs: "npc-spellcasting-builder",
                             keywords: ["monster", "spellcasting", "innate", "at will", "per day", "cast activity", "statblock"],
@@ -676,6 +677,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableRollModeHighlight",
+                            kind: "interface",
                             introduced: "14.25.0",
                             docs: "roll-mode-highlight",
                             keywords: ["advantage", "disadvantage", "recommended"],
@@ -720,28 +722,8 @@ export function getSettingsSchema() {
                     icon: "fa-solid fa-comments",
                     settings: [
                         {
-                            key: "enableRetroactiveAdvantage",
-                            introduced: "14.29.0",
-                            docs: "retroactive-advantage--disadvantage",
-                            keywords: ["reroll", "change roll mode", "forgot advantage"],
-                            name: "Retroactive Advantage/Disadvantage",
-                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets. Not offered on midi-qol workflow cards.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
-                            key: "retroactiveAdvantageHoverOnly",
-                            introduced: "14.29.0",
-                            name: "Show Only on Hover",
-                            hint: "Only display the retroactive advantage buttons when hovering over the chat card.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world",
-                            parentKey: "enableRetroactiveAdvantage"
-                        },
-                        {
                             key: "enableChatCardStyling",
+                            kind: "interface",
                             introduced: "14.28.0",
                             docs: "chat-card-styling-improvements",
                             keywords: ["buttons", "colors"],
@@ -753,6 +735,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableRollBreakdownDetails",
+                            kind: "interface",
                             introduced: "14.43.0",
                             docs: "detailed-roll-breakdown-overlay",
                             keywords: ["tooltip", "modifiers", "bonus", "roll total"],
@@ -764,6 +747,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAutoCollapseHostileDamageTrays",
+                            kind: "interface",
                             introduced: "14.31.0",
                             docs: "auto-collapse-hostile--unowned-damage--healing-trays",
                             keywords: ["damage tray", "apply damage"],
@@ -775,6 +759,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAutoCollapsePlayerDamageTrays",
+                            kind: "interface",
                             introduced: "14.38.0",
                             docs: "auto-collapse-hostile--unowned-damage--healing-trays",
                             keywords: ["damage tray", "apply damage"],
@@ -786,6 +771,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAggregateShortRestRolls",
+                            kind: "interface",
                             introduced: "14.41.0",
                             docs: "aggregate-short-rest-hit-dice-rolls",
                             keywords: ["hit dice", "short rest", "changelog"],
@@ -804,6 +790,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableForceCompendiumBrowser",
+                            kind: "workflow",
                             introduced: "14.0.0",
                             docs: "force-compendium-browser",
                             keywords: ["compendium packs"],
@@ -825,6 +812,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableCompendiumBrowserColumns",
+                            kind: "interface",
                             introduced: "14.83.0",
                             docs: "compendium-browser-columns",
                             keywords: ["compendium browser", "sort", "columns", "spell level", "rarity", "price", "challenge rating", "background"],
@@ -851,6 +839,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableConditionHud",
+                            kind: "interface",
                             introduced: "14.63.0",
                             docs: "token-hud-condition-palette",
                             keywords: ["status effects", "conditions", "exhaustion", "icons", "labels"],
@@ -874,6 +863,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableHoverArmorClass",
+                            kind: "interface",
                             introduced: "14.133.0",
                             docs: "armor-class-on-hover",
                             keywords: ["AC", "armor class", "hover", "label", "Simple Cover", "distance"],
@@ -901,6 +891,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableFastestMovementAction",
+                            kind: "rules",
                             introduced: "14.112.0",
                             docs: "fastest-movement-action",
                             keywords: ["movement action", "fly", "flying", "swim", "burrow", "climb", "speed", "default", "token hud"],
@@ -919,6 +910,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableTemplateTargeting",
+                            kind: "workflow",
                             introduced: "14.18.0",
                             docs: "auto-target-tokens-in-spell-templates",
                             keywords: ["AoE", "area of effect", "measured template", "targets"],
@@ -942,6 +934,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableTemplateGridSnap",
+                            kind: "workflow",
                             introduced: "14.4.0",
                             docs: "snap-templates-to-grid-intersections",
                             keywords: ["AoE", "area of effect", "measured template"],
@@ -954,6 +947,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableGridConeRules",
+                            kind: "rules",
                             introduced: "14.67.0",
                             docs: "rules-accurate-cones-on-square-grids",
                             keywords: ["AoE", "area of effect", "measured template", "cone", "grid", "Burning Hands", "Cone of Cold", "breath weapon"],
@@ -966,6 +960,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableGridBasedTemplates",
+                            kind: "rules",
                             introduced: "14.68.0",
                             docs: "grid-based-templates",
                             keywords: ["AoE", "area of effect", "measured template", "grid", "region", "sphere", "square", "diagonals", "Fireball"],
@@ -1037,6 +1032,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableRemoveInstantaneousTemplates",
+                            kind: "workflow",
                             introduced: "14.74.0",
                             docs: "remove-instantaneous-templates-on-turn-change",
                             keywords: ["AoE", "area of effect", "measured template", "delete", "cleanup", "Fireball", "combat", "turn", "Ice Storm", "Plant Growth", "keep", "exception", "Faerie Fire", "Slow", "Hypnotic Pattern", "snapshot"],
@@ -1067,6 +1063,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableTemplateControlsHUD",
+                            kind: "interface",
                             introduced: "14.35.0",
                             docs: "template-placement-controls-hud--scroll-rotation",
                             keywords: ["rotate", "mouse wheel", "AoE"],
@@ -1078,6 +1075,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAutoAttachSelfEmanations",
+                            kind: "workflow",
                             introduced: "14.37.0",
                             docs: "auto-attach-self-emanation-templates",
                             keywords: ["Spirit Guardians", "aura", "AoE"],
@@ -1089,6 +1087,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSummonControlsHUD",
+                            kind: "interface",
                             introduced: "14.36.0",
                             docs: "enhanced-summoning-placement-hud--range-preview",
                             keywords: ["summon", "conjure", "range"],
@@ -1100,6 +1099,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSummonPermissionNotice",
+                            kind: "interface",
                             introduced: "14.103.0",
                             docs: "summoning-permission-notice",
                             keywords: ["summon", "permission", "Create Tokens", "Create Actors", "Allow Summoning", "player"],
@@ -1126,6 +1126,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "promptForInitiative",
+                            kind: "workflow",
                             introduced: "14.18.0",
                             docs: "prompt--auto-roll-initiative",
                             keywords: ["combat start", "roll initiative"],
@@ -1143,6 +1144,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "autoRollInitiative",
+                            kind: "workflow",
                             introduced: "14.18.0",
                             docs: "prompt--auto-roll-initiative",
                             keywords: ["combat start", "roll initiative"],
@@ -1160,6 +1162,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSummonInitiative",
+                            kind: "rules",
                             introduced: "14.110.0",
                             docs: "summon-initiative",
                             keywords: ["summon", "companion", "Primal Companion", "Steel Defender", "Find Steed", "turn order", "combat tracker"],
@@ -1205,6 +1208,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAlertInitiativeSwap",
+                            kind: "workflow",
                             introduced: "14.136.0",
                             docs: "alert-initiative-swap",
                             keywords: ["Alert", "feat", "swap", "initiative", "combat tracker"],
@@ -1216,6 +1220,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableInitiativeRecovery",
+                            kind: "rules",
                             introduced: "14.145.0",
                             docs: "initiative-recovery",
                             keywords: ["Superior Inspiration", "Perfect Focus", "Perfect Self", "Persistent Rage", "Uncanny Metabolism", "Ever-Ready Shot", "initiative", "regain", "uses"],
@@ -1227,6 +1232,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableLegendaryActionPlaceholders",
+                            kind: "workflow",
                             introduced: "14.3.0",
                             docs: "legendary-action-placeholders",
                             keywords: ["boss", "legendary actions", "combat tracker"],
@@ -1290,6 +1296,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableAutoStatusZeroHP",
+                            kind: "rules",
                             introduced: "14.7.0",
                             docs: "auto-apply-status-at-0-hp",
                             keywords: ["dead", "unconscious", "defeated", "downed", "0 HP"],
@@ -1361,6 +1368,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableDeathSavePrompt",
+                            kind: "workflow",
                             introduced: "14.0.0",
                             docs: "prompt-for-death-saves",
                             keywords: ["death saving throw", "dying", "0 HP"],
@@ -1372,6 +1380,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableUndeadFortitude",
+                            kind: "rules",
                             introduced: "14.65.0",
                             docs: "undead-fortitude-automation",
                             keywords: ["zombie", "undead", "0 HP", "Constitution save", "radiant", "critical hit"],
@@ -1393,6 +1402,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableMaxHpReduction",
+                            kind: "rules",
                             introduced: "14.146.0",
                             docs: "damage-hooks",
                             keywords: ["Life Drain", "Hit Point maximum", "Wight", "Wraith", "Specter", "Vampire", "Harm", "necrotic", "tempmax"],
@@ -1404,6 +1414,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableLifesteal",
+                            kind: "rules",
                             introduced: "14.146.0",
                             docs: "damage-hooks",
                             keywords: ["Vampiric Touch", "lifesteal", "regain Hit Points", "Vampire", "Enervation", "Sword of Life Stealing", "Temporary Hit Points"],
@@ -1415,6 +1426,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableRetaliationDamage",
+                            kind: "rules",
                             introduced: "14.146.0",
                             docs: "damage-hooks",
                             keywords: ["Armor of Agathys", "Fire Shield", "retaliation", "melee", "cold", "fire"],
@@ -1426,6 +1438,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "damageHooksRollMode",
+                            kind: "rules",
                             introduced: "14.146.0",
                             docs: "damage-hooks",
                             name: "Lifesteal and Retaliation Rolls",
@@ -1441,22 +1454,12 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableEndOnDamage",
+                            kind: "rules",
                             introduced: "14.146.0",
                             docs: "damage-hooks",
                             keywords: ["Sleep", "Hypnotic Pattern", "Catnap", "Friends", "Drow Poison", "wake up", "takes damage", "Unconscious"],
                             name: "Effects That End on Damage",
                             hint: "When a creature takes damage, effects that end then are removed: Sleep, Hypnotic Pattern, Catnap, Friends, Sleep Breath and similar. Poisons and abilities that only knock it out (Drow Poison, Oil of Taggit, the Pseudodragon's Sting) remove just the Unconscious condition.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
-                            key: "enableSuppressBloodiedWhileDead",
-                            introduced: "14.31.0",
-                            docs: "suppress-bloodied-condition-on-dead-tokens",
-                            keywords: ["bloodied", "dead"],
-                            name: "Suppress Bloodied Condition on Dead Tokens",
-                            hint: "Removes and suppresses the Bloodied condition from tokens that have the Dead condition, preventing both the dead and bloodied status icons from displaying at the same time.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -1470,6 +1473,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableCombatExpTracker",
+                            kind: "workflow",
                             introduced: "14.10.0",
                             docs: "combat-experience-tracker",
                             keywords: ["XP", "experience", "award", "level up"],
@@ -1481,11 +1485,55 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAmmunitionRecovery",
+                            kind: "workflow",
                             introduced: "14.145.0",
                             docs: "ammunition-recovery",
                             keywords: ["ammunition", "arrows", "bolts", "recover", "half", "after combat"],
                             name: "Ammunition Recovery",
                             hint: "Counts the ammunition each player character spends during a combat. When the combat ends, a card whispered to its owners offers to recover half of it (rounded down).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        }
+                    ]
+                },
+                {
+                    id: "summonsCompanions",
+                    title: "Summons, Companions & Leveling",
+                    icon: "fa-solid fa-paw",
+                    settings: [
+                        {
+                            key: "enableCompanionLevelSync",
+                            kind: "rules",
+                            introduced: "14.87.0",
+                            docs: "companion-level-sync",
+                            keywords: ["summon", "Primal Companion", "Beast Master", "level up", "hit points"],
+                            name: "Companion Level Sync",
+                            hint: "When a character levels up or changes an ability score, their companions summoned by class features (Primal Companion, …) update their AC, hit points, Hit Dice, proficiency and attack and damage bonuses. Damage already taken stays. Works for companions that keep one actor between summons; spell summons aren't changed.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableLevelChangeResources",
+                            kind: "rules",
+                            introduced: "14.109.0",
+                            docs: "level-change-resources",
+                            keywords: ["level up", "level down", "spell slots", "Pact Magic", "hit points", "Hit Dice", "uses", "Constitution", "Tough", "advancement"],
+                            name: "Level Change Resources",
+                            hint: "When a character gains or loses levels, new spell slots are ready to use, HP gained from the level, Constitution or Tough is added to current HP, and spent resources stay spent. Lost levels remove spent slots, Hit Dice and uses first, keep damage taken and never drop a conscious character to 0 HP.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableSummonFullHp",
+                            kind: "rules",
+                            introduced: "14.87.0",
+                            docs: "summon-at-full-hp",
+                            keywords: ["summon", "Primal Companion", "Find Steed", "hit points", "heal"],
+                            name: "Summon at Full HP",
+                            hint: "Companions that keep one actor between summons (Primal Companion, Find Steed, …) arrive at full hit points, including the HP their summon adds, and lose Dead and Unconscious. Without it they keep their current HP: a Primal Companion's first summon shows 5 / 20 HP, and a re-summoned one keeps its old damage.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -1508,6 +1556,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "promptForAttackDamage",
+                            kind: "workflow",
                             introduced: "14.19.0",
                             docs: "prompt--auto-roll-attack-damage",
                             keywords: ["damage roll", "hit"],
@@ -1536,6 +1585,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "autoRollAttackDamage",
+                            kind: "workflow",
                             introduced: "14.19.0",
                             docs: "prompt--auto-roll-attack-damage",
                             keywords: ["damage roll", "hit", "fast forward"],
@@ -1554,6 +1604,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAutoRollSaveDamage",
+                            kind: "workflow",
                             introduced: "14.7.0",
                             docs: "auto-open-damage-dialog-for-saves",
                             keywords: ["Fireball", "save damage"],
@@ -1566,6 +1617,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enablePlayersRollOwnSaves",
+                            kind: "workflow",
                             introduced: "14.93.0",
                             docs: "players-roll-their-own-saves",
                             keywords: ["Fireball", "saving throw", "save button", "ability check", "allies", "player characters", "roll dialog"],
@@ -1588,6 +1640,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableRecklessAttack",
+                            kind: "rules",
                             introduced: "14.80.0",
                             docs: "reckless-attack-automation",
                             keywords: ["Reckless Attack", "Barbarian", "advantage", "reckless"],
@@ -1599,6 +1652,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableNoTargetWarning",
+                            kind: "interface",
                             introduced: "14.115.0",
                             docs: "no-target-warning",
                             keywords: ["target", "no target", "warning", "attack", "damage", "healing", "roll dialog", "AC"],
@@ -1656,6 +1710,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableBrutalStrike",
+                            kind: "rules",
                             introduced: "14.113.0",
                             docs: "brutal-strike-automation",
                             keywords: ["Brutal Strike", "Improved Brutal Strike", "Barbarian", "Reckless Attack", "Forceful Blow", "Hamstring Blow", "Staggering Blow", "Sundering Blow"],
@@ -1668,6 +1723,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableIndomitableMight",
+                            kind: "rules",
                             introduced: "14.102.0",
                             docs: "indomitable-might-automation",
                             keywords: ["Indomitable Might", "Barbarian", "Strength", "saving throw", "ability check", "minimum"],
@@ -1679,6 +1735,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableBladesongBladework",
+                            kind: "rules",
                             introduced: "14.94.0",
                             docs: "intelligence-for-weapon-attacks-bladesong--battle-ready",
                             keywords: ["Bladesong", "Bladesinger", "Bladework", "Intelligence", "Wizard", "attack ability", "Battle Ready", "Battle Smith", "Artificer", "Arcane Empowerment", "magic weapon"],
@@ -1690,6 +1747,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableConditionalDamage",
+                            kind: "workflow",
                             introduced: "14.45.0",
                             docs: "conditional-damage-bonuses-sneak-attack-hex-hunters-mark-great-weapon-master-brutal-strike-charger-savage-attacker-boon-of-irresistible-offense--cleave",
                             keywords: ["Sneak Attack", "Hex", "Hunter's Mark", "GWM", "Great Weapon Master", "Brutal Strike", "Charger", "Savage Attacker", "Cleave", "Genie's Wrath", "Genie", "damage bonus", "Colossus Slayer", "Hunter's Prey", "Divine Strike", "Primal Strike", "Divine Fury", "Frenzy", "Dreadful Strikes", "Dread Ambusher", "Elemental Epitome", "Fire's Burn", "Frost's Chill", "Celestial Revelation", "Lunar Form", "Psionic Strike", "Hand of Harm", "Eldritch Smite", "Lifedrinker", "Empowered Evocation", "Radiant Soul", "Elemental Adept", "Foe Slayer", "Assassinate", "Pull of Death", "Circle of Mortality", "Polar Strikes", "Frigid Explorer", "Power from Pain", "Boon of Bloodshed", "Ominous Strikes", "Ancient Might", "Arcane Jolt", "Lightning Launcher", "Guided Precision", "Arcane Firearm", "Alchemical Savant", "Arcane Conduit", "Power from Beyond", "Empowered Channeling", "Power Surge", "Arcane Overload", "Dreaded Necrosis", "Grave Touched", "Perfect Poisoner", "Boon of Poison Mastery", "healing bonus", "World of Warcraft", "Fury of the Small", "Touch of the Grave", "Death and Decay", "Entropic Embrace", "Touch of the Void", "Metamorphosis", "Havoc", "Devourer", "Rain of Fire", "Fists of Fury", "Combo Strikes", "Clean Hits", "Unholy Rune", "Tavern Brawler", "Vorpal", "Vorpal Sword", "resistance"],
@@ -1701,6 +1759,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enablePreventGroupActorRolls",
+                            kind: "workflow",
                             introduced: "14.40.0",
                             docs: "prevent-rolling-as-group-actors",
                             keywords: ["party", "group sheet"],
@@ -1712,6 +1771,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAutoThrownMode",
+                            kind: "workflow",
                             introduced: "14.134.0",
                             docs: "thrown-attack-mode",
                             keywords: ["thrown", "attack mode", "javelin", "dagger", "handaxe", "spear", "reach", "melee"],
@@ -1723,6 +1783,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableThrownWeaponRemoval",
+                            kind: "workflow",
                             introduced: "14.145.0",
                             docs: "thrown-weapon-removal-choice",
                             keywords: ["thrown", "dagger", "javelin", "handaxe", "quantity", "inventory", "remove", "checkbox"],
@@ -1731,6 +1792,28 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableRetroactiveAdvantage",
+                            kind: "workflow",
+                            introduced: "14.29.0",
+                            docs: "retroactive-advantage--disadvantage",
+                            keywords: ["reroll", "change roll mode", "forgot advantage"],
+                            name: "Retroactive Advantage/Disadvantage",
+                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets. Not offered on midi-qol workflow cards.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "retroactiveAdvantageHoverOnly",
+                            introduced: "14.29.0",
+                            name: "Show Only on Hover",
+                            hint: "Only display the retroactive advantage buttons when hovering over the chat card.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableRetroactiveAdvantage"
                         }
                     ]
                 },
@@ -1741,6 +1824,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enablePlayerDamagePrompt",
+                            kind: "workflow",
                             introduced: "14.10.0",
                             docs: "player-damage-prompt",
                             keywords: ["apply damage", "resistance", "immunity", "whisper"],
@@ -1820,6 +1904,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableHealerFeat",
+                            kind: "rules",
                             introduced: "14.137.0",
                             docs: "healer-feat-automation",
                             keywords: ["Healer", "feat", "Battle Medic", "Healer's Kit", "Hit Point Dice", "Hit Dice", "reroll"],
@@ -1841,6 +1926,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableLifeDomain",
+                            kind: "rules",
                             introduced: "14.138.0",
                             docs: "life-domain-automation",
                             keywords: ["Cleric", "Life Domain", "Supreme Healing", "Blessed Healer", "healing", "maximize"],
@@ -1872,6 +1958,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableArcaneWard",
+                            kind: "rules",
                             introduced: "14.139.0",
                             docs: "arcane-ward-automation",
                             keywords: ["Wizard", "Abjurer", "Abjuration", "Arcane Ward", "Projected Ward", "absorb"],
@@ -1893,6 +1980,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableHealingContextMenu",
+                            kind: "interface",
                             introduced: "14.7.0",
                             docs: "healing-roll-context-menu",
                             keywords: ["temp HP", "temporary hit points", "right-click"],
@@ -1912,6 +2000,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableWeaponMasteries",
+                            kind: "rules",
                             introduced: "14.42.0",
                             docs: "weapon-mastery-automation",
                             keywords: ["Slow", "Sap", "Topple", "Graze", "Cleave", "Vex", "Push", "Nick"],
@@ -1992,6 +2081,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableProneRules",
+                            kind: "rules",
                             introduced: "14.63.0",
                             docs: "prone-rules",
                             keywords: ["crawl", "stand up", "standing up", "knocked down", "advantage", "disadvantage", "movement"],
@@ -2034,6 +2124,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enablePackTactics",
+                            kind: "rules",
                             introduced: "14.145.0",
                             docs: "pack-tactics",
                             keywords: ["Pack Tactics", "wolf", "kobold", "advantage", "ally", "monster"],
@@ -2045,6 +2136,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableConditionSaveAdvantage",
+                            kind: "rules",
                             introduced: "14.145.0",
                             docs: "condition-save-advantage",
                             keywords: ["Brave", "Fey Ancestry", "Dwarven Resilience", "Psychic Defenses", "Antitoxin", "Protection from Poison", "Aura of Purity", "charmed", "frightened", "poisoned", "saving throw", "advantage"],
@@ -2056,6 +2148,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableConditionRollModes",
+                            kind: "rules",
                             introduced: "14.80.0",
                             docs: "condition-advantage--disadvantage",
                             keywords: ["blinded", "invisible", "restrained", "paralyzed", "petrified", "stunned", "unconscious", "poisoned", "frightened", "grappled", "dodging", "dodge", "advantage", "disadvantage", "attack rolls", "conditions", "critical hit", "crit", "auto-fail", "saving throws"],
@@ -2167,6 +2260,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableRangedCloseCombat",
+                            kind: "rules",
                             introduced: "14.106.0",
                             docs: "ranged-attacks-in-close-combat",
                             keywords: ["ranged", "melee", "adjacent", "nearby foe", "enemy", "close combat", "disadvantage", "crossbow expert", "sharpshooter", "spell sniper", "gunner"],
@@ -2179,6 +2273,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableLongRangeDisadvantage",
+                            kind: "rules",
                             introduced: "14.134.0",
                             docs: "long-range-disadvantage",
                             keywords: ["ranged", "thrown", "long range", "normal range", "distance", "disadvantage", "sharpshooter", "bow"],
@@ -2191,6 +2286,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableProneRotation",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "auto-rotate-prone--unconscious--dead-tokens",
                             keywords: ["rotate", "tilt", "unconscious", "dead"],
@@ -2209,6 +2305,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableAutoRollConcentration",
+                            kind: "workflow",
                             introduced: "14.12.0",
                             docs: "auto-roll--prompt-concentration-saves",
                             keywords: ["concentration check", "CON save", "Constitution"],
@@ -2246,6 +2343,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableMageSlayerConcentration",
+                            kind: "rules",
                             introduced: "14.12.1",
                             docs: "mage-slayer-concentration-disadvantage",
                             keywords: ["feat", "concentration"],
@@ -2257,6 +2355,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAutoEndConcentration",
+                            kind: "rules",
                             introduced: "14.11.0",
                             docs: "auto-end-concentration--class-features",
                             keywords: ["incapacitated", "stunned", "unconscious"],
@@ -2268,6 +2367,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAutoEndRage",
+                            kind: "rules",
                             introduced: "14.11.4",
                             docs: "auto-end-concentration--class-features",
                             keywords: ["Rage", "Wrath of the Sea", "Starry Form", "Bladesong", "Cloak of Shadows", "Superior Defense", "Unbreakable Majesty", "Elemental Attunement", "Draconic Flight", "Divine Sense", "Animated Shield", "Form of Dread", "Wrath of the Wild", "Eerie Token", "Bright Sun", "Shadowform", "incapacitated"],
@@ -2281,11 +2381,12 @@ export function getSettingsSchema() {
                 },
                 {
                     id: "spellsMagic",
-                    title: "Spells & Magic",
+                    title: "Class Features & Spells",
                     icon: "fa-solid fa-hat-wizard",
                     settings: [
                         {
                             key: "enableMagicResistance",
+                            kind: "rules",
                             introduced: "14.50.0",
                             docs: "magic-resistance-automation",
                             keywords: ["advantage", "saving throw", "Gnome Cunning", "Mantle of Spell Resistance"],
@@ -2322,6 +2423,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableGuidingBolt",
+                            kind: "rules",
                             introduced: "14.140.0",
                             docs: "guiding-bolt-automation",
                             keywords: ["Guiding Bolt", "Cleric", "Advantage", "next attack", "Marked"],
@@ -2333,6 +2435,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableCombatMarks",
+                            kind: "rules",
                             introduced: "14.145.0",
                             docs: "combat-marks",
                             keywords: ["Faerie Fire", "Vow of Enmity", "Vicious Mockery", "Goading Attack", "Compelled Duel", "Blur", "Protection from Evil and Good", "Protection", "Distracting Strike", "Feinting Attack", "Eldritch Strike", "Crusher", "marker", "mark", "advantage", "disadvantage", "Outlined", "Mocked", "Goaded"],
@@ -2344,6 +2447,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableTargetActivityChoice",
+                            kind: "workflow",
                             introduced: "14.145.0",
                             docs: "target-aware-activity-choice",
                             keywords: ["Toll the Dead", "activity", "choice", "dialog", "damaged", "target"],
@@ -2355,6 +2459,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableLastChargeRoll",
+                            kind: "rules",
                             introduced: "14.145.0",
                             docs: "last-charge-roll",
                             keywords: ["wand", "staff", "rod", "charges", "destroyed", "Staff of Power", "Staff of the Magi", "last charge"],
@@ -2366,6 +2471,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableCircleOfPower",
+                            kind: "rules",
                             introduced: "14.105.0",
                             docs: "circle-of-power-automation",
                             keywords: ["Paladin", "aura", "advantage", "saving throw", "half damage", "spell"],
@@ -2377,6 +2483,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableHolyAura",
+                            kind: "rules",
                             introduced: "14.105.0",
                             docs: "holy-aura-automation",
                             keywords: ["Cleric", "aura", "advantage", "disadvantage", "Blinded", "Fiend", "Undead", "spell"],
@@ -2388,6 +2495,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableEvasion",
+                            kind: "rules",
                             introduced: "14.108.0",
                             docs: "evasion-automation",
                             keywords: ["Rogue", "Monk", "Dexterity", "save", "half damage", "no damage", "Super Saver"],
@@ -2399,6 +2507,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableDeathWard",
+                            kind: "rules",
                             introduced: "14.66.0",
                             docs: "death-ward-automation",
                             keywords: ["0 HP", "1 HP", "Protection from Death", "spell"],
@@ -2409,40 +2518,8 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
-                            key: "enableCompanionLevelSync",
-                            introduced: "14.87.0",
-                            docs: "companion-level-sync",
-                            keywords: ["summon", "Primal Companion", "Beast Master", "level up", "hit points"],
-                            name: "Companion Level Sync",
-                            hint: "When a character levels up or changes an ability score, their companions summoned by class features (Primal Companion, …) update their AC, hit points, Hit Dice, proficiency and attack and damage bonuses. Damage already taken stays. Works for companions that keep one actor between summons; spell summons aren't changed.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
-                            key: "enableLevelChangeResources",
-                            introduced: "14.109.0",
-                            docs: "level-change-resources",
-                            keywords: ["level up", "level down", "spell slots", "Pact Magic", "hit points", "Hit Dice", "uses", "Constitution", "Tough", "advancement"],
-                            name: "Level Change Resources",
-                            hint: "When a character gains or loses levels, new spell slots are ready to use, HP gained from the level, Constitution or Tough is added to current HP, and spent resources stay spent. Lost levels remove spent slots, Hit Dice and uses first, keep damage taken and never drop a conscious character to 0 HP.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
-                            key: "enableSummonFullHp",
-                            introduced: "14.87.0",
-                            docs: "summon-at-full-hp",
-                            keywords: ["summon", "Primal Companion", "Find Steed", "hit points", "heal"],
-                            name: "Summon at Full HP",
-                            hint: "Companions that keep one actor between summons (Primal Companion, Find Steed, …) arrive at full hit points, including the HP their summon adds, and lose Dead and Unconscious. Without it they keep their current HP: a Primal Companion's first summon shows 5 / 20 HP, and a re-summoned one keeps its old damage.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
                             key: "enableDamageEmanation",
+                            kind: "rules",
                             introduced: "14.54.0",
                             docs: "area-spell-automation",
                             keywords: ["damage emanation", "emanation", "Spirit Guardians", "Moonbeam", "Cloudkill", "Web", "Wall of Fire", "Forbiddance", "aura", "zone", "area of effect", "AoE"],
@@ -2530,6 +2607,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableConcentrationAreas",
+                            kind: "rules",
                             introduced: "14.142.0",
                             docs: "remove-areas-when-concentration-ends",
                             keywords: ["concentration", "area", "region", "template", "Fog Cloud", "Darkness", "Silence", "restore", "undo"],
@@ -2558,6 +2636,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableSelfEffectApplication",
+                            kind: "workflow",
                             introduced: "14.13.0",
                             docs: "self-effect-application-prompt",
                             keywords: ["Rage", "Mirror Image", "buff", "apply effect"],
@@ -2601,6 +2680,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSaveGatedEffects",
+                            kind: "rules",
                             introduced: "14.91.0",
                             docs: "effects-only-on-failed-saves",
                             keywords: ["Faerie Fire", "save", "failed save", "Always Apply", "effect tray", "apply effect"],
@@ -2613,6 +2693,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableAttackEffectsOnDamage",
+                            kind: "rules",
                             introduced: "14.129.0",
                             docs: "apply-attack-effects-with-damage",
                             keywords: ["Giant Centipede", "Wolf", "Poisoned", "Prone", "attack", "effect tray", "apply effect", "apply damage"],
@@ -2638,6 +2719,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableRepeatSaves",
+                            kind: "rules",
                             introduced: "14.141.0",
                             docs: "repeat-saves-at-end-of-turn",
                             keywords: ["Hold Person", "Hold Monster", "Slow", "Confusion", "Blindness/Deafness", "Tasha's Hideous Laughter", "repeat save", "end of turn", "saving throw"],
@@ -2664,6 +2746,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSelfTargetCorrection",
+                            kind: "workflow",
                             introduced: "14.73.0",
                             docs: "self-targeted-activities-target-self",
                             keywords: ["Second Wind", "target", "self", "wrong target"],
@@ -2686,6 +2769,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "disableActiveEffectExpiry",
+                            kind: "rules",
                             introduced: "14.27.0",
                             docs: "disable-active-effect-expiry",
                             keywords: ["duration", "expire", "expiration"],
@@ -2693,6 +2777,42 @@ export function getSettingsSchema() {
                             hint: "Completely disables and suppresses the automatic expiration and deletion of Active Effects introduced by DnD5e (out of combat, at combat end, on rest, and turn-based special expiries). Effects remain active until manually toggled or removed.",
                             type: "Boolean",
                             default: false,
+                            scope: "world"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            id: "utilities",
+            sections: [
+                {
+                    id: "fixes",
+                    title: "Fixes",
+                    icon: "fa-solid fa-screwdriver-wrench",
+                    settings: [
+                        {
+                            key: "enablePactSpellFormulaScaling",
+                            kind: "fix",
+                            introduced: "14.46.0",
+                            docs: "pact-magic-formula-scaling-fix",
+                            keywords: ["warlock", "pact magic"],
+                            name: "Fix Pact Magic Formula Scaling",
+                            hint: "Displays scaled damage and healing formulas for Pact Magic spells in the Formula column and activity rows of character sheets based on the caster's pact slot level.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableSuppressBloodiedWhileDead",
+                            kind: "fix",
+                            introduced: "14.31.0",
+                            docs: "suppress-bloodied-condition-on-dead-tokens",
+                            keywords: ["bloodied", "dead"],
+                            name: "Suppress Bloodied Condition on Dead Tokens",
+                            hint: "Removes and suppresses the Bloodied condition from tokens that have the Dead condition, preventing both the dead and bloodied status icons from displaying at the same time.",
+                            type: "Boolean",
+                            default: true,
                             scope: "world"
                         }
                     ]

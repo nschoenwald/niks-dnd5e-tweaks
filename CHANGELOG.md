@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.148.0] - 2026-12-06
+### Changed
+- **Requirements**: Needs Nik's Foundry Tweaks 14.30.0 or newer.
+- **Settings Dashboard**: Every feature is tagged as Interface, Workflow, Rules or Fix, for the dashboard's new kind filters and presets.
+- **Settings Dashboard**: Retroactive Advantage/Disadvantage moved to *Rolls & Damage → Attack & Damage Rolls*. Companion Level Sync, Level Change Resources and Summon at Full HP moved to the new *Combat Flow → Summons, Companions & Leveling* section. Fix Pact Magic Formula Scaling and Suppress Bloodied Condition on Dead Tokens moved to *Utilities & Debug → Fixes*. *Spells & Magic* is now called *Class Features & Spells*.
+- **Dragging Items Between Actors**: *Always Copy (D&D 5e Default)* now shows as turned off in the dashboard.
+
 ## [14.147.1] - 2026-12-06
 ### Changed
 - **French translation**: 240 more strings reviewed by Kameleau, including Brutal Strike, the new class feature damage bonuses and the Spellcasting Builder. Thank you!
