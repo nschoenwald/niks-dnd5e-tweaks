@@ -7,6 +7,7 @@
  * @introduced v14.51.0
  * @updated v14.130.0 (canUseWeaponMasteries: NPCs through Nik's NPC Weapon Masteries)
  * @updated v14.134.0 (midiHandlesRangeCheck)
+ * @updated v14.149.0 (compactCardsRetroAdvantage: Carolingian UI's retroactive advantage buttons)
  */
 
 const MIDI_ID = "midi-qol";
@@ -43,6 +44,36 @@ export function canUseWeaponMasteries(actor) {
     if (actor?.type === "character") return true;
     const npcMasteries = game.modules.get(NPC_MASTERIES_ID);
     return Boolean(npcMasteries?.active && npcMasteries.api?.hasMasteries?.(actor));
+}
+
+/** Global of the shared "dnd5e Compact Cards" package that Carolingian UI (and Flash Token Bar 5e) bundle. */
+const COMPACT_CARDS_GLOBAL = "dnd5eCompactCards";
+
+/** The package leaves its retroactive advantage buttons out while Ready Set Roll provides its own. */
+const READY_SET_ROLL_ID = "ready-set-roll-5e";
+
+/**
+ * The module whose retroactive advantage buttons are in use on chat cards, or null. Carolingian UI (through its
+ * bundled "dnd5e Compact Cards" package, which Flash Token Bar 5e bundles too) puts up / down buttons next to the
+ * total of attack, check and save rolls when its "Retroactive advantage buttons" setting is on. One copy of the
+ * package is active per world (its registry picks it), and it adds the buttons whether or not compact cards are on.
+ * @returns {{id: string, label: string}|null}
+ */
+export function compactCardsRetroAdvantage() {
+    const registry = globalThis[COMPACT_CARDS_GLOBAL];
+    const active = registry?.active;
+    if (!active?.activated || !active.isSupported) return null;
+    if (game.modules.get(READY_SET_ROLL_ID)?.active) return null;
+    let on = true;
+    try {
+        // The package treats a missing or failing setting as on
+        on = active.options?.settings?.retroAdvantage?.() ?? true;
+    } catch {
+        on = true;
+    }
+    if (!on) return null;
+    const id = registry.activeId ?? active.options?.id ?? "";
+    return { id, label: game.modules.get(id)?.title ?? "Carolingian UI" };
 }
 
 /**

@@ -6,10 +6,23 @@
  * @updated v14.49.0 (Theme observer watches theme containers instead of the whole chat subtree)
  * @updated v14.118.1 (socket requests are authorized by the sender id from the server)
  * @updated v14.120.0 (socket messages registered with the socket router)
+ * @updated v14.149.0 (default style: arrows beside the total, after Carolingian UI; paused while Carolingian UI shows its own buttons)
+ *
+ * Two styles (setting `retroactiveAdvantageStyle`):
+ *  - "arrows" (default): an up arrow left of the roll's total button and a down arrow right of it, the look of
+ *    Carolingian UI's retroactive advantage buttons (CC BY-NC 4.0, Caroline Rozendo; design only, no code). The
+ *    arrow of the active mode is highlighted; clicking it returns the roll to normal. Only for D&D 5e's compact roll
+ *    markup (`.icon-row > button.dice-roll`, attack / check / save cards); rolls shown with the full formula fall back
+ *    to the bar.
+ *  - "bar": Advantage / Normal / Disadvantage buttons in a row under the roll.
+ *
+ * Carolingian UI (its bundled "dnd5e Compact Cards" package, also in Flash Token Bar 5e) adds the same controls to
+ * attack, check and save cards when its "Retroactive advantage buttons" setting is on. Then this feature adds
+ * nothing (`compactCardsRetroAdvantage`), and the dashboard shows it as handled by that module.
  */
 import { MODULE_ID, getSetting, log, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
-import { isMidiMessage } from "../../utils/module-compat.js";
+import { compactCardsRetroAdvantage, isMidiMessage } from "../../utils/module-compat.js";
 import { registerSocketHandlers } from "../../utils/socket-router.js";
 
 /**
@@ -282,20 +295,80 @@ export function isChatDark(targetEl) {
 }
 
 /**
+ * Remove this feature's controls from a rendered chat card.
+ * @param {HTMLElement} root
+ */
+function removeControls(root) {
+    root.querySelectorAll(".nd5t-retro-advantage, .nd5t-retro-arrow").forEach(el => el.remove());
+    root.querySelectorAll(".nd5t-retro-flanked").forEach(el => el.classList.remove("nd5t-retro-flanked"));
+}
+
+/**
+ * Put an up arrow (Advantage) before and a down arrow (Disadvantage) after a roll's total button.
+ * @param {ChatMessage} message
+ * @param {HTMLButtonElement} totalButton  D&D 5e's compact `button.dice-roll`.
+ * @param {number} rollIndex
+ * @param {-1|0|1} currentMode
+ * @param {boolean} hoverOnly
+ */
+function insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly) {
+    const doc = totalButton.ownerDocument;
+    const entries = [
+        { mode: 1, icon: "fa-angles-up", key: "Advantage", side: "up" },
+        { mode: -1, icon: "fa-angles-down", key: "Disadvantage", side: "down" }
+    ];
+    const buttons = entries.map(({ mode, icon, key, side }) => {
+        const active = currentMode === mode;
+        const label = active
+            ? game.i18n.localize("ND5T.RetroAdvantage.BackToNormal")
+            : game.i18n.format("ND5T.RetroAdvantage.ChangeTo", { mode: game.i18n.localize(`DND5E.${key}`) });
+        const button = doc.createElement("button");
+        button.type = "button";
+        button.className = `nd5t-retro-arrow nd5t-retro-${side}` + (hoverOnly ? " nd5t-hover-only" : "");
+        button.dataset.advantageMode = String(active ? 0 : mode);
+        button.dataset.tooltip = label;
+        button.setAttribute("aria-label", label);
+        button.setAttribute("aria-pressed", String(active));
+        button.innerHTML = `<i class="fa-solid ${icon}" inert></i>`;
+        return button;
+    });
+    for (const button of buttons) {
+        button.addEventListener("click", async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (buttons.some(b => b.disabled)) return;
+            buttons.forEach(b => { b.disabled = true; });
+            try {
+                await requestAdvantageChange(message, Number(button.dataset.advantageMode), rollIndex);
+            } finally {
+                // The card re-renders after an update; this only matters when nothing changed
+                buttons.forEach(b => { b.disabled = false; });
+            }
+        });
+    }
+    totalButton.parentElement?.classList.add("nd5t-retro-flanked");
+    totalButton.before(buttons[0]);
+    totalButton.after(buttons[1]);
+}
+
+/**
  * Inject the Retroactive Advantage buttons into a rendered chat card.
  *
  * @param {ChatMessage} message
  * @param {HTMLElement|JQuery} html
  */
 function insertButtons(message, html) {
-    if (!isFeatureActive("enableRetroactiveAdvantage", "clientEnableRetroactiveAdvantage")) return;
-    if (!canUserModifyRoll(message)) return;
-
     const root = html instanceof HTMLElement ? html : html?.[0];
     if (!root) return;
 
-    // Unconditionally remove any existing menus in root to prevent duplicates
-    root.querySelectorAll(".nd5t-retro-advantage").forEach(el => el.remove());
+    // Unconditionally remove any existing controls in root to prevent duplicates
+    removeControls(root);
+
+    if (!isFeatureActive("enableRetroactiveAdvantage", "clientEnableRetroactiveAdvantage")) return;
+    if (!canUserModifyRoll(message)) return;
+
+    // Carolingian UI shows its own buttons on these cards: don't add a second set
+    if (compactCardsRetroAdvantage()) return;
 
     // midi-qol evaluates hits and saves from its workflow when the roll is made; changing the
     // roll on the card afterwards would leave midi's results out of step with the dice.
@@ -312,6 +385,17 @@ function insertButtons(message, html) {
 
     const currentMode = roll.options?.advantageMode ?? 0;
     const hoverOnly = getSetting("retroactiveAdvantageHoverOnly");
+
+    // Arrows beside D&D 5e's compact total button; the full roll markup (formula and heading) keeps the bar
+    if ((getSetting("retroactiveAdvantageStyle") ?? "arrows") === "arrows") {
+        const totals = [...root.querySelectorAll(".icon-row > button.dice-roll")];
+        const totalButton = totals.includes(diceRollEl) ? diceRollEl : null;
+        if (totalButton) {
+            insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly);
+            return;
+        }
+    }
+
     const isDark = isChatDark(diceRollEl);
     const themeClass = isDark ? "nd5t-theme-dark" : "nd5t-theme-light";
 
@@ -363,6 +447,13 @@ export function updateAllRetroAdvantageThemes() {
         menu.classList.toggle("nd5t-theme-dark", isDark);
         menu.classList.toggle("nd5t-theme-light", !isDark);
     }
+}
+
+/**
+ * Redraw the controls on every chat card in the DOM (after a setting change).
+ */
+export function refreshRetroactiveAdvantage() {
+    tagExistingMessages();
 }
 
 /**

@@ -513,5 +513,7 @@
   "ND5T.DamageHooks.DamageFlavor": "{source}: damage to {target}",
   "ND5T.DamageHooks.NoGM": "Damage Hooks: no GM is connected to apply the roll to {name}. Apply it from the card's tray.",
   "ND5T.SummonHud.InRange": "In Range ({distance} / {range} {units})",
-  "ND5T.SummonHud.OutOfRange": "Out of Range ({distance} / {range} {units})"
+  "ND5T.SummonHud.OutOfRange": "Out of Range ({distance} / {range} {units})",
+  "ND5T.RetroAdvantage.ChangeTo": "Change to {mode}",
+  "ND5T.RetroAdvantage.BackToNormal": "Back to a normal roll"
 }

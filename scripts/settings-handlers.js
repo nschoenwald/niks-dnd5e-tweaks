@@ -4,6 +4,7 @@
  * they run) or reload the page (`requiresReload` in the schema).
  *
  * @introduced v14.120.1 (moved out of main.js)
+ * @updated v14.149.0 (Retroactive Advantage redraws its controls when its settings change)
  */
 import { isFeatureOnForUser } from "./utils/personal-override.js";
 import { refreshSpellSlotSheets } from "./features/ui-visuals/spell-slots-left-to-right.js";
@@ -23,6 +24,7 @@ import { refreshFastestMovementActions } from "./features/canvas-tokens/fastest-
 import { refreshGridCones } from "./features/canvas-tokens/grid-cone-rules.js";
 import { onDisableActiveEffectExpiryChanged } from "./features/combat-automation/disable-active-effect-expiry.js";
 import { isActorDead, removeBloodiedEffect } from "./features/combat-automation/suppress-bloodied-dead.js";
+import { refreshRetroactiveAdvantage } from "./features/ui-visuals/retroactive-advantage.js";
 
 /** Spell Slots Expend Left to Right: world setting and personal override. */
 function onSpellSlotsChange() {
@@ -144,5 +146,9 @@ export const SETTING_HANDLERS = Object.freeze({
     playersRollOwnSavesOffline: () => refreshPlayersRollOwnSavesMarks(),
     enableBladesongBladework: () => refreshBladesongActors(),
     disableActiveEffectExpiry: (value) => onDisableActiveEffectExpiryChanged(value),
-    enableSuppressBloodiedWhileDead: onSuppressBloodiedWhileDeadChange
+    enableSuppressBloodiedWhileDead: onSuppressBloodiedWhileDeadChange,
+    enableRetroactiveAdvantage: () => refreshRetroactiveAdvantage(),
+    clientEnableRetroactiveAdvantage: () => refreshRetroactiveAdvantage(),
+    retroactiveAdvantageStyle: () => refreshRetroactiveAdvantage(),
+    retroactiveAdvantageHoverOnly: () => refreshRetroactiveAdvantage()
 });

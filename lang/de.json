@@ -499,5 +499,7 @@
   "ND5T.DamageHooks.DamageFlavor": "{source}: Schaden an {target}",
   "ND5T.DamageHooks.NoGM": "Damage Hooks: Kein SL ist verbunden, um den Wurf bei {name} anzuwenden. Wende ihn über die Leiste der Karte an.",
   "ND5T.SummonHud.InRange": "In Reichweite ({distance} / {range} {units})",
-  "ND5T.SummonHud.OutOfRange": "Außer Reichweite ({distance} / {range} {units})"
+  "ND5T.SummonHud.OutOfRange": "Außer Reichweite ({distance} / {range} {units})",
+  "ND5T.RetroAdvantage.ChangeTo": "Zu {mode} ändern",
+  "ND5T.RetroAdvantage.BackToNormal": "Zurück zu einem normalen Wurf"
 }

@@ -39,7 +39,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 
 | Feature | Category | Default | Player Preference? |
 |---|---|:---:|:---:|
-| **[Retroactive Advantage / Disadvantage](#retroactive-advantage--disadvantage)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Retroactive Advantage / Disadvantage](#retroactive-advantage--disadvantage)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Detailed Roll Breakdown Overlay](#detailed-roll-breakdown-overlay)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Chat Card Styling Improvements](#chat-card-styling-improvements)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
 | **[Item Sheet Attunement Tag](#item-sheet-attunement-tag)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
@@ -147,10 +147,13 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 ## 🎨 UI & Visuals
 
 ### Retroactive Advantage / Disadvantage
-Injects a sleek `[ ADV ] [ NORMAL ] [ DISADV ]` segmented button group directly below the dice roll bar on d20 check, save, and attack roll chat cards.
+Lets you change a d20 check, save or attack roll in chat to advantage, normal or disadvantage after it was rolled.
+* **Arrows Beside the Total** (default): a small up arrow to the left of the total switches to advantage, a down arrow to the right to disadvantage. The active one is highlighted; click it again to go back to a normal roll. The style follows Carolingian UI's retroactive advantage buttons (design only), so cards look the same with or without it.
+* **Bar Below the Roll**: the *Button Style* option switches to the earlier `[ ADV ] [ NORMAL ] [ DISADV ]` button group below the roll. Rolls shown with the full formula always use the bar.
+* **Carolingian UI**: while Carolingian UI shows its own retroactive advantage buttons, this feature steps aside, so a card never gets two sets of buttons. The dashboard marks it as handled by Carolingian UI. Turn off Carolingian's *Retroactive advantage buttons* setting to use this one instead (it also lets owners who didn't make the roll change it, and covers plain d20 rolls).
 * **Cached Dice Results**: Switching modes reuses originally rolled dice without rolling new random numbers, preventing re-roll exploitation.
 * **3D Animation & Rules Support**: Animates newly evaluated dice with Dice So Nice. Supports Elven Accuracy (3d20) and Halfling Lucky. Automatically recalculates attack hit/miss badges, criticals, and fumbles.
-* *Sub-settings*: **Show Only on Hover** (reveals cleanly on mouse hover to keep chat compact).
+* *Sub-settings*: **Button Style** (arrows or bar), **Show Only on Hover** (shows the controls only while the mouse is over the message; the active arrow stays visible).
 
 <img width="297" height="202" alt="image" src="https://github.com/user-attachments/assets/a04c6f5b-859a-41f4-bada-ea7e9750a83c" />
 
@@ -1072,7 +1075,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 * **Monk's Combat Details**: Seamless combat turn progression and target resolution compatibility.
 * **Monk's Little Details**: Its "Alter Token HUD Status" changes are switched off while the **Token HUD Condition Palette** is on, so they don't clash.
 * **Tidy 5e Sheets**: Full support for Classic & Quadrone sheets (including Compendium choice dialogs).
-* **Carolingian UI**: With Nik's Foundry Tweaks' Carolingian UI Theme Harmony on, chat cards, the template and summoning HUDs and legendary action placeholders in the Combat Carousel follow the Carolingian theme too.
+* **Carolingian UI**: With Nik's Foundry Tweaks' Carolingian UI Theme Harmony on, chat cards, the template and summoning HUDs and legendary action placeholders in the Combat Carousel follow the Carolingian theme too. **Retroactive Advantage** steps aside while Carolingian UI's own retroactive advantage buttons are on, and its default arrow style follows Carolingian's design (Carolingian UI by Caroline Rozendo, CC BY-NC 4.0; no code is used).
 * **Simple Cover 5e**: **Armor Class on Hover** shows Simple Cover's cover icon next to the AC and sits next to Simple Cover's distance label when both are shown on the same side of the token.
 * **Dice So Nice (DSN)**: Synchronized 3D dice rolling for retroactive advantage and damage prompts.
 

@@ -15,7 +15,7 @@
  */
 import { MODULE_ID } from "./context.js";
 import { getSettingsSchema } from "./settings-schema.js";
-import { isAc5eActive, isMidiActive, isWm5eActive, midiHandlesCantSee, midiHandlesConditionRules, midiHandlesNearbyFoe, midiHandlesRangeCheck } from "./utils/module-compat.js";
+import { compactCardsRetroAdvantage, isAc5eActive, isMidiActive, isWm5eActive, midiHandlesCantSee, midiHandlesConditionRules, midiHandlesNearbyFoe, midiHandlesRangeCheck } from "./utils/module-compat.js";
 
 /** Package id of Nik's Foundry Tweaks. */
 export const CORE_ID = "niks-foundry-tweaks";
@@ -71,6 +71,11 @@ export function registerWithCore() {
             midi: { label: "midi-qol", isActive: isMidiActive },
             wm5e: { label: "Automated Masteries 5e", isActive: isWm5eActive },
             ac5e: { label: "Automated Conditions 5e", isActive: isAc5eActive },
+            // Retroactive Advantage: Carolingian UI's own buttons (its "dnd5e Compact Cards" package)
+            retroAdvantage: {
+                get label() { return compactCardsRetroAdvantage()?.label ?? "Carolingian UI"; },
+                isActive: () => Boolean(compactCardsRetroAdvantage())
+            },
             // Condition Advantage & Disadvantage: AC5e, or midi-qol's optional Condition Rules
             conditionRolls: {
                 get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Condition Rules)"; },

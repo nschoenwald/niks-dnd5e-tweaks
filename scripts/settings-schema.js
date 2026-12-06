@@ -1800,10 +1800,25 @@ export function getSettingsSchema() {
                             docs: "retroactive-advantage--disadvantage",
                             keywords: ["reroll", "change roll mode", "forgot advantage"],
                             name: "Retroactive Advantage/Disadvantage",
-                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets. Not offered on midi-qol workflow cards.",
+                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets. Not offered on midi-qol workflow cards. Paused while Carolingian UI shows its own retroactive advantage buttons.",
                             type: "Boolean",
                             default: true,
-                            scope: "world"
+                            scope: "world",
+                            unavailableWith: "retroAdvantage"
+                        },
+                        {
+                            key: "retroactiveAdvantageStyle",
+                            introduced: "14.149.0",
+                            name: "Button Style",
+                            hint: "Arrows beside the total: an up arrow (Advantage) left of the roll's total and a down arrow (Disadvantage) right of it, as in Carolingian UI; the active one is highlighted, and clicking it again returns to a normal roll. Bar below the roll: Advantage, Normal and Disadvantage buttons in a row under the roll. Rolls shown with a full formula (not as a compact total) always use the bar.",
+                            type: "Select",
+                            default: "arrows",
+                            choices: [
+                                { value: "arrows", label: "Arrows beside the total" },
+                                { value: "bar", label: "Bar below the roll" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableRetroactiveAdvantage"
                         },
                         {
                             key: "retroactiveAdvantageHoverOnly",
