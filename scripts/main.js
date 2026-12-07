@@ -55,6 +55,7 @@ import { initMagicResistance } from "./features/combat-automation/magic-resistan
 import { initGuidingBolt } from "./features/combat-automation/guiding-bolt.js";
 import { initCombatMarks } from "./features/combat-automation/combat-marks.js";
 import { initPackTactics } from "./features/combat-automation/pack-tactics.js";
+import { initDodgingExpiry } from "./features/combat-automation/dodging-expiry.js";
 import { initConditionSaveAdvantage } from "./features/combat-automation/condition-save-advantage.js";
 import { initTargetActivityChoice } from "./features/combat-automation/target-activity-choice.js";
 import { initInitiativeRecovery } from "./features/combat-automation/initiative-recovery.js";
@@ -201,6 +202,7 @@ Hooks.once("setup", () => {
     initGuidingBolt();
     initCombatMarks();
     initPackTactics();
+    initDodgingExpiry();
     initTargetActivityChoice();
     initInitiativeRecovery();
     initCircleOfPower();

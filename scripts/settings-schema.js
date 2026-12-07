@@ -2164,6 +2164,18 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "enableDodgingExpiry",
+                            kind: "rules",
+                            introduced: "14.153.0",
+                            docs: "dodging-ends-on-your-turn",
+                            keywords: ["dodging", "dodge", "duration", "expiry", "start of turn", "token HUD", "status"],
+                            name: "Dodging Ends on Your Turn",
+                            hint: "Dodging ends at the start of the dodging creature's next turn, also when it was turned on in the token HUD (which otherwise lasts until removed) or applied by another creature's feature. Out of combat it ends when game time passes.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableConditionSaveAdvantage",
                             kind: "rules",
                             introduced: "14.145.0",

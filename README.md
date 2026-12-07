@@ -103,6 +103,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Prone Rules (Crawling, Standing Up & Attacks)](https://nschoenwald.github.io/tweaks/conditions-effects/#prone-rules)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Condition Advantage & Disadvantage](https://nschoenwald.github.io/tweaks/conditions-effects/#condition-advantage--disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Pack Tactics](https://nschoenwald.github.io/tweaks/conditions-effects/#pack-tactics)** | Conditions & Effects | ✅ Enabled | No |
+| **[Dodging Ends on Your Turn](https://nschoenwald.github.io/tweaks/conditions-effects/#dodging-ends-on-your-turn)** | Conditions & Effects | ✅ Enabled | No |
 | **[Condition Save Advantage](https://nschoenwald.github.io/tweaks/conditions-effects/#condition-save-advantage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Ranged Attacks in Close Combat](https://nschoenwald.github.io/tweaks/conditions-effects/#ranged-attacks-in-close-combat)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Long Range Disadvantage](https://nschoenwald.github.io/tweaks/conditions-effects/#long-range-disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |

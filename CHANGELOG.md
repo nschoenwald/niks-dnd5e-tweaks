@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.153.0] - 2026-12-07
+### Added
+- **Dodging Ends on Your Turn**: Dodging now ends at the start of the dodging creature's next turn, also when it was turned on in the token HUD, where it used to last until removed, or applied by someone else's feature.
+
 ## [14.152.0] - 2026-12-07
 ### Added
 - **Compendium Browser Thumbnails**: With Nik's Foundry Tweaks 14.31.0 and its *Image Thumbnails* on, the D&D 5e Compendium Browser shows small cached thumbnails instead of the full-size images, so the Monsters tab with its portraits opens and scrolls faster.

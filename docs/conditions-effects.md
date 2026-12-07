@@ -26,6 +26,13 @@ Creatures with *Pack Tactics* (wolves, kobolds, jackals, Summon Beast's spirit a
 * **Needs** a single target. Summon Beast's *Pack Tactics (Land and Water Only)* doesn't apply while the spirit can fly.
 * **Recognized** by the identifier `pack-tactics` or the name *Pack Tactics*. Homebrew: actor flag `flags.niks-dnd5e-tweaks.packTactics` = `true`.
 
+### Dodging Ends on Your Turn
+Dodging lasts until the start of the dodging creature's next turn, as the rules say. D&D 5e's Dodging status has no duration of its own, so Dodging turned on in the token HUD stays until someone removes it, and the SRD Dodge effect ends at the start of the turn of whoever applied it rather than of the creature that is dodging.
+
+* **Which effects**: new effects on a creature that give the Dodging status, from the token HUD, the Dodge action or a feature. An effect with a length of its own (e.g. 1 minute) or another chosen end keeps it.
+* **When it ends**: at the start of the creature's next turn; Dodging taken during its own turn lasts through the round. Out of combat it ends when game time passes. A companion that acts on its summoner's turn stops dodging at the start of the summoner's turn.
+* Dodging that was already active before the feature was on isn't changed. **Disable Active Effect Expiry** stops this ending too, like every other effect duration.
+
 ### Condition Save Advantage
 Traits, features, items and spells that give Advantage on saving throws to avoid or end a condition apply it to the roll.
 * **Sources**: *Brave*, *Fey Ancestry*, *Dwarven Resilience*, *Duergar Resilience*, *Psychic Defenses*, *Beguiling Twist*, *Steel Will*, monster traits (*Dark Devotion*, *Poison Tolerant*, *Multiple Heads*, …), *Necklace of Adaptation*, *Periapt of Health*, *Belt of Dwarvenkind*, and species traits from Forge of the Artificer and World of Warcraft. *Susceptible to Charm* gives Disadvantage. Items count only while equipped (and attuned when required).
