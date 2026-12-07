@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.152.0] - 2026-12-07
+### Added
+- **Compendium Browser Thumbnails**: With Nik's Foundry Tweaks 14.31.0 and its *Image Thumbnails* on, the D&D 5e Compendium Browser shows small cached thumbnails instead of the full-size images, so the Monsters tab with its portraits opens and scrolls faster.
+
 ## [14.151.0] - 2026-12-07
 ### Added
 - **Healer Feat Automation**: Using the Healer feat opens a Battle Medic dialog listing the player characters and player-owned creatures nearby, with their Hit Points, distance and Hit Point Dice. Pick the creature and, for multiclassed characters, which Hit Point Die to spend; the healing is then rolled and applied, and the die and a use of the Healer's Kit are spent automatically.

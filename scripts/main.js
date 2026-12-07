@@ -9,6 +9,7 @@ import { initNpcHpScaler } from "./features/ui-visuals/npc-hp-scaler.js";
 import { initNpcSpellcastingBuilder } from "./features/utilities/npc-spellcasting-builder.js";
 import { initForceCompendiumBrowser } from "./features/ui-visuals/force-compendium-browser.js";
 import { initCompendiumBrowserColumns } from "./features/ui-visuals/compendium-browser-columns.js";
+import { initCompendiumBrowserThumbnails } from "./features/ui-visuals/compendium-browser-thumbnails.js";
 import { initRollModeHighlight } from "./features/ui-visuals/roll-mode-highlight.js";
 import { initChatCardStyling, enableChatCardStyling } from "./features/ui-visuals/chat-card-styling.js";
 import { initRollBreakdownDetails } from "./features/ui-visuals/roll-breakdown-details.js";
@@ -226,6 +227,7 @@ Hooks.once("setup", () => {
     initSpellSlotsLeftToRight();
     initHiddenColumnIndicator();
     initCompendiumBrowserColumns();
+    initCompendiumBrowserThumbnails();
     initNpcHpScaler();
     initNpcSpellcastingBuilder();
     initItemSheetAttunementTag();

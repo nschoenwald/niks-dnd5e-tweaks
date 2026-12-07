@@ -146,3 +146,5 @@ Adds columns that fit the current tab to the D&D 5e Compendium Browser results, 
 | Vehicles | Vehicle type |
 
 Species and the advanced mode's mixed lists get no extra columns, but their Results and Source columns still sort. In advanced mode, the columns appear once the type filter is narrowed to one of the tabs above (e.g. only weapons). Price sorts by gold value across coin types, rarity in game order (common → artifact), CR from ⅛ upward. Players can turn the columns on or off for themselves.
+
+With [Image Thumbnails](#image-thumbnails) on (Nik's Foundry Tweaks 14.31.0 or newer), the result rows show small thumbnails cached in your browser instead of the full-size images, so the Monsters tab with its portraits opens and scrolls faster. This works with or without the columns.
