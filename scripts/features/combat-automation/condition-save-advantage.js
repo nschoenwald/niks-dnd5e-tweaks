@@ -6,6 +6,7 @@
  *              Protection from Poison, Aura of Purity…
  *
  * @introduced v14.145.0
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  *
  * How it works
  *  - dnd5e.preRollSavingThrow (concentration and death saves excluded). The conditions a save is about come from
@@ -252,12 +253,13 @@ function _onPreRollSavingThrow(config, _dialog, message) {
         if (!profiles.length) return;
         const save = _saveConditions(config, message);
         if (!save?.conditions.size) return;
-        const modes = { advantage: false, disadvantage: false };
+        const modes = { advantage: false, disadvantage: false, advantageSource: [], disadvantageSource: [] };
         for (const profile of profiles) {
             const matched = [...save.conditions].filter(c => profile.conditions.has(c));
             if (!matched.length) continue;
             if (profile.fromTypes && !profile.fromTypes.includes(save.sourceActor?.system?.details?.type?.value)) continue;
             modes[profile.mode] = true;
+            if (!profile.name.startsWith("flag ")) modes[`${profile.mode}Source`].push(profile.name);
             debug(`Condition Save Advantage | ${actor.name}: ${profile.name} gives ${profile.mode} against ${save.label} (${matched.join(", ")})`);
         }
         addRollModes(config, modes);

@@ -2,7 +2,7 @@
  * Detailed Roll Breakdown Overlay: Builds the breakdown rows of a roll (dice, pools, modifiers).
  * Part of the feature in `./index.js` (history and overview there).
  */
-import { PURE_DAMAGE_ICON, getDamageTypeColor, isDamageRoll, normalizeModifierLabel } from "./labels.js";
+import { PURE_DAMAGE_ICON, breakdownLabel, getDamageTypeColor, isDamageRoll, localizeBreakdownLabel, normalizeModifierLabel } from "./labels.js";
 import { findActiveEffectForDamageBonus, findMatchingActorEffect, isStandardDamageOrAttributeTag } from "./effect-sources.js";
 
 /**
@@ -638,6 +638,82 @@ function createPoolDieRows(poolTerm, roll, {
 }
 
 /**
+ * Show the tags our formula tagging stored (English) in the viewer's language. Runs after sorting, which reads the
+ * stored tags.
+ * @param {object[]} diceRows
+ * @param {object[]} modifiers
+ */
+function localizeRowLabels(diceRows, modifiers) {
+    for (const row of diceRows) {
+        if (row.flavor) row.flavor = localizeBreakdownLabel(row.flavor);
+    }
+    for (const mod of modifiers) {
+        if (mod.rawLabel) {
+            const loc = localizeBreakdownLabel(mod.rawLabel);
+            mod.label = `(${loc})`;
+            if (mod.displayLabel === mod.rawLabel) mod.displayLabel = loc;
+        } else if (mod.displayLabel === "Modifier") {
+            mod.displayLabel = breakdownLabel("Modifier");
+        }
+    }
+}
+
+/**
+ * Notes under a d20 roll's breakdown: why it had advantage or disadvantage, its minimum or maximum and their
+ * sources, Halfling Lucky rerolls and Elven Accuracy's third die.
+ * Sources come from the roll's options: `nd5tModeSources` (our own automation, see `addRollModes`),
+ * `nd5tRuleModeSources` and `nd5tRangeSources` (Active Effects, recorded while dnd5e built the roll).
+ * @param {D20Roll} roll
+ * @param {D20Die} d20
+ * @returns {Array<{ kind: string, icon: string, label: string, text: string }>}
+ */
+export function buildD20Notes(roll, d20) {
+    const notes = [];
+    const options = roll?.options ?? {};
+    const unique = list => [...new Set(list.filter(Boolean))];
+
+    // Advantage and disadvantage
+    const own = options.nd5tModeSources ?? {};
+    const rules = options.nd5tRuleModeSources ?? {};
+    const adv = unique([...(own.advantage ?? []), ...(rules.advantage ?? [])]);
+    const dis = unique([...(own.disadvantage ?? []), ...(rules.disadvantage ?? [])]);
+    if (roll.hasAdvantage && adv.length) {
+        notes.push({ kind: "advantage", icon: "fa-angles-up", label: game.i18n.localize("DND5E.Advantage"), text: adv.join(", ") });
+    } else if (roll.hasDisadvantage && dis.length) {
+        notes.push({ kind: "disadvantage", icon: "fa-angles-down", label: game.i18n.localize("DND5E.Disadvantage"), text: dis.join(", ") });
+    } else if (!roll.hasAdvantage && !roll.hasDisadvantage && adv.length && dis.length) {
+        notes.push({ kind: "cancel", icon: "fa-scale-balanced", label: breakdownLabel("ModesCancel"), text: [...adv, ...dis].join(", ") });
+    }
+
+    // Elven Accuracy: a third d20 with advantage
+    if (options.elvenAccuracy && roll.hasAdvantage && ((d20?.number ?? 0) > 2)) {
+        notes.push({ kind: "elven-accuracy", icon: "fa-dice", label: game.i18n.localize("DND5E.FlagsElvenAccuracy"), text: "" });
+    }
+
+    // Halfling Lucky: only when a 1 was rerolled
+    if (options.halflingLucky && (d20?.results ?? []).some(r => r.rerolled)) {
+        notes.push({ kind: "halfling-lucky", icon: "fa-clover", label: game.i18n.localize("DND5E.FlagsHalflingLucky"), text: breakdownLabel("Rerolled") });
+    }
+
+    // Minimum and maximum (null after a round trip through the database when they were infinite)
+    const range = options.nd5tRangeSources ?? {};
+    let minimum = Number.isFinite(options.minimum) ? options.minimum : -Infinity;
+    if (options.reliableTalent) minimum = Math.max(minimum, 10);
+    if (Number.isFinite(minimum) && (minimum > 1)) {
+        const sources = (range.minimum ?? []).filter(s => s.value === minimum).map(s => s.label);
+        if (options.reliableTalent && (minimum === 10)) sources.push(game.i18n.localize("DND5E.FlagsReliableTalent"));
+        notes.push({ kind: "minimum", icon: "fa-arrow-up-wide-short", label: breakdownLabel("Minimum", { value: minimum }), text: unique(sources).join(", ") });
+    }
+    const maximum = Number.isFinite(options.maximum) ? options.maximum : Infinity;
+    if (Number.isFinite(maximum) && (maximum < (d20?.faces ?? 20))) {
+        const sources = (range.maximum ?? []).filter(s => s.value === maximum).map(s => s.label);
+        notes.push({ kind: "maximum", icon: "fa-arrow-down-wide-short", label: breakdownLabel("Maximum", { value: maximum }), text: unique(sources).join(", ") });
+    }
+
+    return notes;
+}
+
+/**
  * Generate structured breakdown data for a Roll instance.
  *
  * @param {BasicRoll} roll
@@ -777,12 +853,14 @@ export async function getDetailedRollBreakdown(roll, options = {}) {
         typeColor = getDamageTypeColor(damageType);
     }
 
-    const totalLabel = game.i18n?.localize ? (game.i18n.localize("DND5E.PropertyTotal") || game.i18n.localize("ND5T.RollBreakdownDetails.Total") || "Total") : "Total";
+    const totalLabel = game.i18n.localize("ND5T.RollBreakdownDetails.Total");
+    localizeRowLabels(sortedDice, sortedMods);
 
     return {
         baseDie: sortedDice[0] ?? null,
         diceRows: sortedDice,
         modifiers: sortedMods,
+        notes: d20 ? buildD20Notes(roll, d20) : [],
         total: roll.total,
         totalLabel,
         damageType,

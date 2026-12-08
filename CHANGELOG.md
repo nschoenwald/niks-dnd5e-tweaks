@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.156.0] - 2026-12-08
+### Added
+- **Detailed Roll Breakdown**: Bonuses from Active Effects and from the character sheet's bonus fields are named exactly, one row per source (`+1d4 Bless`, `+1 Cloak of Protection`, `+2 Attack Bonus`), instead of one lump with a guessed name. Damage bonuses from effects and the sheet's damage bonuses are split the same way.
+- **Detailed Roll Breakdown**: A note under d20 rolls says why they had Advantage or Disadvantage: the effects that grant it, a mode set on the sheet, and this module's automation (Pack Tactics, Reckless Attack, Prone, Long range, conditions, Combat Marks, Holy Aura, Vex and others). When both apply and cancel out, the note says so.
+- **Detailed Roll Breakdown**: Notes for a roll's minimum or maximum and where it comes from (such as Reliable Talent), for Halfling Lucky when it rerolled a 1, and for Elven Accuracy's third die.
+- **Detailed Roll Breakdown**: Initiative rolls label the Alert bonus and the Dexterity tiebreaker.
+
+### Changed
+- **Detailed Roll Breakdown**: Scale values (Sneak Attack, Rage Damage, Martial Arts…) are labelled with the name their class gives them.
+- **Detailed Roll Breakdown**: The breakdown's own labels (PB, Situational, Half Cover, Exhaustion, ability abbreviations, Total) are shown in the language of whoever looks at it, older rolls included. German added.
+- **Detailed Roll Breakdown**: Damage rolls are no longer cut into extra rolls per damage type before rolling; D&D 5e already sorts typed bonus damage into its own section.
+
 ## [14.155.1] - 2026-12-08
 ### Changed
 - **Requests that need a GM** (Battle Medic, Brutal Strike, Weapon Masteries, Combat Marks, Guiding Bolt, Repeat Saves, Player Damage Prompt, Retroactive Advantage and others): A player's request now goes only to the GM or player who handles it. When no GM is connected, a notice says so instead of the request silently doing nothing.

@@ -120,7 +120,7 @@ export function onPreRollAttackVex(config) {
         if (!target?.document) return;
         const effects = _vexEffects(attacker, target.document);
         if (!effects.length) return;
-        addRollModes(config, { advantage: true });
+        addRollModes(config, { advantage: true, source: effects[0]?.name });
         pendingVexUse.set(attacker.uuid, effects.map(e => e.id));
         debug(`Weapon Mastery | Vex: Advantage for ${attacker.name} against ${target.name}`);
     } catch (err) {

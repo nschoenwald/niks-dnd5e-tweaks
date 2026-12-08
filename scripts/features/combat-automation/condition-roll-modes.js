@@ -19,6 +19,7 @@
  * @introduced v14.80.0
  * @updated v14.106.0 (Condition and sight checks moved to utils/creature-sight.js, shared with Ranged Attacks in Close Combat)
  * @updated v14.145.0 (Invisible attackers revealed by Combat Marks, e.g. Faerie Fire, get no Advantage)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  */
 import { getSetting, debug, MODULE_ID } from "../../context.js";
 import {
@@ -115,6 +116,26 @@ function _isModernRules() {
 // ── Actor helpers ─────────────────────────────────────────────────────
 
 /**
+ * The localized name of a condition or status effect.
+ * @param {string} id
+ * @returns {string}
+ */
+function _statusName(id) {
+    const key = CONFIG.DND5E.conditionTypes?.[id]?.name ?? CONFIG.statusEffects?.find?.(s => s.id === id)?.name;
+    return key ? game.i18n.localize(key) : id;
+}
+
+/**
+ * A roll mode reason for the Roll Breakdown: "Restrained (target)", "Frightened (attacker)".
+ * @param {string} id               Condition or status id.
+ * @param {"Attacker"|"Target"} who
+ * @returns {string}
+ */
+function _sourceLabel(id, who) {
+    return game.i18n.format(`ND5T.RollModeSource.${who}`, { condition: _statusName(id) });
+}
+
+/**
  * Whether an actor is Dodging: it ends while Incapacitated or without movement, as in dnd5e's own check.
  * @param {Actor5e|null} actor
  * @returns {boolean}
@@ -195,24 +216,24 @@ function _onPreRollAttack(config) {
         // Blinded / Invisible
         if (_ruleActive("condRollsBlindedInvisible") && !midiHandlesCantSee()) {
             if (target) {
-                if (!_canSee(attacker, target, distance)) disadvantage.push("attacker can't see the target");
-                if (!_canSee(target, attacker, distance)) advantage.push("target can't see the attacker");
+                if (!_canSee(attacker, target, distance)) disadvantage.push(game.i18n.localize("ND5T.RollModeSource.CantSeeTarget"));
+                if (!_canSee(target, attacker, distance)) advantage.push(game.i18n.localize("ND5T.RollModeSource.UnseenAttacker"));
             } else {
-                if (_has(actor, "blinded")) disadvantage.push("Blinded attacker");
-                if (benefitsFromInvisible(actor)) advantage.push("Invisible attacker");
+                if (_has(actor, "blinded")) disadvantage.push(_sourceLabel("blinded", "Attacker"));
+                if (benefitsFromInvisible(actor)) advantage.push(_sourceLabel("invisible", "Attacker"));
             }
         }
 
         // Restrained
         if (_ruleActive("condRollsRestrained")) {
-            if (_has(actor, "restrained")) disadvantage.push("Restrained attacker");
-            if (_has(targetActor, "restrained")) advantage.push("Restrained target");
+            if (_has(actor, "restrained")) disadvantage.push(_sourceLabel("restrained", "Attacker"));
+            if (_has(targetActor, "restrained")) advantage.push(_sourceLabel("restrained", "Target"));
         }
 
         // Paralyzed, Petrified, Stunned, Unconscious
         if (_ruleActive("condRollsHelpless")) {
             const status = HELPLESS.find(s => _has(targetActor, s));
-            if (status) advantage.push(`${status} target`);
+            if (status) advantage.push(_sourceLabel(status, "Target"));
         }
 
         // Poisoned, 2014 exhaustion 3, Heavily Encumbered (the system's own attack condition effects)
@@ -220,23 +241,24 @@ function _onPreRollAttack(config) {
             const physical = CONFIG.DND5E.abilities[_attackAbility(config)]?.type === "physical";
             if (actor.hasConditionEffect?.("attackDisadvantage")
                 || (physical && actor.hasConditionEffect?.("physicalAttackDisadvantage"))) {
-                disadvantage.push("Poisoned, exhausted or encumbered attacker");
+                const status = ["poisoned", "exhaustion", "heavilyEncumbered"].find(s => _has(actor, s)) ?? "poisoned";
+                disadvantage.push(_sourceLabel(status, "Attacker"));
             }
         }
 
         // Frightened
-        if (_ruleActive("condRollsFrightened") && _has(actor, "frightened")) disadvantage.push("Frightened attacker");
+        if (_ruleActive("condRollsFrightened") && _has(actor, "frightened")) disadvantage.push(_sourceLabel("frightened", "Attacker"));
 
         // Grappled (2024): Disadvantage against anyone but the grappler
         if (_ruleActive("condRollsGrappled") && target && _isModernRules() && _has(actor, "grappled")) {
             const grapplers = _grapplers(actor);
-            if (grapplers.size && !grapplers.has(targetActor?.uuid)) disadvantage.push("Grappled, target isn't the grappler");
+            if (grapplers.size && !grapplers.has(targetActor?.uuid)) disadvantage.push(_sourceLabel("grappled", "Attacker"));
             else if (!grapplers.size) debug(`Condition Advantage & Disadvantage | ${actor.name} is Grappled by an unknown creature: skipped`);
         }
 
         // Dodging
         if (_ruleActive("condRollsDodging") && target && _isDodging(targetActor) && _canSee(target, attacker, distance)) {
-            disadvantage.push("target is Dodging");
+            disadvantage.push(_sourceLabel("dodging", "Target"));
         }
 
         // Paralyzed, Unconscious: a hit from within 5 feet is critical
@@ -254,7 +276,10 @@ function _onPreRollAttack(config) {
 
         if (!advantage.length && !disadvantage.length) return;
         debug(`Condition Advantage & Disadvantage | ${actor.name} attacks${target ? ` ${target.name}` : ""}`, { advantage, disadvantage });
-        addRollModes(config, { advantage: advantage.length > 0, disadvantage: disadvantage.length > 0 });
+        addRollModes(config, {
+            advantage: advantage.length > 0, disadvantage: disadvantage.length > 0,
+            advantageSource: advantage, disadvantageSource: disadvantage
+        });
     } catch (err) {
         console.error(`${MODULE_ID} | Condition Advantage & Disadvantage: preRollAttack failed`, err);
     }
@@ -365,7 +390,7 @@ function _onPreRollAbilityCheck(config) {
         const actor = subject instanceof Actor ? subject : subject?.actor;
         if (!_has(actor, "frightened")) return;
         debug(`Condition Advantage & Disadvantage | ${actor.name} makes an ability check while Frightened`);
-        addRollModes(config, { disadvantage: true });
+        addRollModes(config, { disadvantage: true, source: _statusName("frightened") });
     } catch (err) {
         console.error(`${MODULE_ID} | Condition Advantage & Disadvantage: preRollAbilityCheck failed`, err);
     }

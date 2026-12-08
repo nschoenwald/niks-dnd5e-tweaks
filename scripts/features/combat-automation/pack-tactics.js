@@ -5,6 +5,7 @@
  *
  * @introduced v14.145.0
  * @updated v14.155.1 (feature found through the shared item matcher)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  *
  * How it works
  *  - dnd5e.preRollAttack: the attacker has a feature with the identifier `pack-tactics` (English name "Pack Tactics"
@@ -45,7 +46,8 @@ function _onPreRollAttack(config) {
     try {
         if (!getSetting("enablePackTactics")) return;
         const actor = config.subject?.actor;
-        if (!actor || !_packTactics(actor)) return;
+        const packTactics = actor ? _packTactics(actor) : null;
+        if (!packTactics) return;
         const workflow = getMidiWorkflow(config);
         const target = singleAttackTarget(workflow);
         if (!target) return;
@@ -53,7 +55,7 @@ function _onPreRollAttack(config) {
         if (attacker && ((attacker === target) || (attacker.document.parent !== target.document.parent))) return;
         if (!hasAllyNear(actor, attacker, [target], 5)) return;
         debug(`Pack Tactics | ${actor.name} has an ally next to ${target.name}: Advantage`);
-        addRollModes(config, { advantage: true });
+        addRollModes(config, { advantage: true, source: packTactics?.name ?? game.i18n.localize("ND5T.RollModeSource.PackTactics") });
     } catch (err) {
         console.error(`${MODULE_ID} | Pack Tactics failed`, err);
     }

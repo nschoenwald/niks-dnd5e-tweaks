@@ -17,6 +17,106 @@ export const ABILITY_SHORTHANDS = {
 };
 
 /**
+ * English fallbacks of the breakdown's own labels (`ND5T.RollBreakdown.<key>`).
+ * @type {Record<string, string>}
+ */
+const LABEL_FALLBACKS = {
+    PB: "PB",
+    PBExpertise: "PB (Expertise)",
+    PBHalf: "PB (Half)",
+    ATK: "ATK",
+    MGC: "MGC",
+    AMMO: "AMMO",
+    Bonus: "Bonus",
+    ItemBonus: "Item Bonus",
+    Situational: "Situational",
+    Cover: "Cover",
+    HalfCover: "Half Cover",
+    ThreeQuartersCover: "Three-Quarters Cover",
+    Exhaustion: "Exhaustion {level}",
+    Rage: "Rage",
+    SneakAttack: "Sneak Attack",
+    DivineStrike: "Divine Strike",
+    BrutalStrike: "Brutal Strike",
+    BardicInspiration: "Bardic Inspiration",
+    SavageAttacker: "Savage Attacker",
+    SavageAttackerCrit: "Savage Attacker (Crit)",
+    Alert: "Alert",
+    Tiebreaker: "Tiebreaker",
+    Modifier: "Modifier",
+    SheetSetting: "Character sheet",
+    ModesCancel: "Advantage and disadvantage cancel out",
+    Minimum: "Minimum {value}",
+    Maximum: "Maximum {value}",
+    Rerolled: "Rerolled a 1"
+};
+
+/**
+ * One of the breakdown's own labels in the current language.
+ * @param {string} key    Key below `ND5T.RollBreakdown.`.
+ * @param {object} [data] Values for the label's placeholders.
+ * @returns {string}
+ */
+export function breakdownLabel(key, data) {
+    const full = `ND5T.RollBreakdown.${key}`;
+    if (game.i18n?.has?.(full)) return data ? game.i18n.format(full, data) : game.i18n.localize(full);
+    let text = LABEL_FALLBACKS[key] ?? key;
+    for (const [k, v] of Object.entries(data ?? {})) text = text.replaceAll(`{${k}}`, String(v));
+    return text;
+}
+
+/**
+ * The flavor tags our formula tagging writes into rolls, by label key. Rolls store these English tags, so the
+ * breakdown shows them in the language of whoever looks at it, old rolls included.
+ * @type {Record<string, string>}
+ */
+const STORED_TAGS = {
+    "pb": "PB",
+    "pb (expertise)": "PBExpertise",
+    "pb (half)": "PBHalf",
+    "atk": "ATK",
+    "mgc": "MGC",
+    "ammo": "AMMO",
+    "bonus": "Bonus",
+    "item bonus": "ItemBonus",
+    "situational": "Situational",
+    "cover": "Cover",
+    "half cover": "HalfCover",
+    "three-quarters cover": "ThreeQuartersCover",
+    "rage": "Rage",
+    "sneak attack": "SneakAttack",
+    "divine strike": "DivineStrike",
+    "brutal strike": "BrutalStrike",
+    "bardic inspiration": "BardicInspiration",
+    "savage attacker": "SavageAttacker",
+    "savage attacker (crit)": "SavageAttackerCrit",
+    "alert": "Alert",
+    "tiebreaker": "Tiebreaker",
+    "modifier": "Modifier"
+};
+
+/**
+ * Show a stored breakdown tag in the current language: `PB` → `ÜB`, `STR` → `STÄ`, `Exhaustion 2` →
+ * `Erschöpfung 2`. Anything else (effect and item names) is returned unchanged.
+ * @param {string} label
+ * @returns {string}
+ */
+export function localizeBreakdownLabel(label) {
+    if (typeof label !== "string" || !label.trim()) return label;
+    const clean = label.trim();
+    const lower = clean.toLowerCase();
+    if (STORED_TAGS[lower]) return breakdownLabel(STORED_TAGS[lower]);
+    const exhaustion = clean.match(/^Exhaustion (\d+)$/i);
+    if (exhaustion) return breakdownLabel("Exhaustion", { level: exhaustion[1] });
+    const ability = Object.entries(ABILITY_SHORTHANDS).find(([, short]) => short === clean);
+    if (ability) {
+        const abbr = CONFIG.DND5E?.abilities?.[ability[0]]?.abbreviation;
+        return abbr ? game.i18n.localize(abbr).toUpperCase() : clean;
+    }
+    return label;
+}
+
+/**
  * Shorten a long modifier label to the tag our own formula tagging uses: "Strength" → "STR",
  * "Proficiency" → "PB", "Magical Bonus" → "MGC", "Ammunition" → "AMMO", "Attack Bonus" → "ATK". midi-qol (14.6.7,
  * `labelAttackParts` on `dnd5e.postBuildAttackRollConfig`) tags attack parts with these localized
@@ -137,20 +237,3 @@ export function isDamageRoll(roll) {
     return false;
 }
 
-/**
- * Extract an explicit damage or healing type from a formula part string if present in bracketed syntax.
- * (e.g. `1d8[radiant]` -> `"radiant"`).
- *
- * @param {string} part
- * @returns {string|null} The normalized lower-case damage type key, or null if no valid damage type tag was found.
- */
-export function getExplicitDamageTypeFromPart(part) {
-    if (typeof part !== "string") return null;
-    for (const match of part.matchAll(/\[([a-zA-Z0-9_-]+)\]/g)) {
-        const cleanType = match[1]?.trim().toLowerCase();
-        if (CONFIG.DND5E?.damageTypes?.[cleanType] || CONFIG.DND5E?.healingTypes?.[cleanType]) {
-            return cleanType;
-        }
-    }
-    return null;
-}

@@ -9,6 +9,7 @@
  * @updated v14.119.0 (the save is triggered by the melee attack's damage roll, no AC check)
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getMidiWorkflow, isMidiActive } from "../../utils/module-compat.js";
@@ -165,9 +166,10 @@ function _onPreRollSavingThrow(config) {
     try {
         if (!getSetting("enableHolyAura")) return;
         const actor = config.subject;
-        if (!getHolyAuraProtection(actor)) return;
+        const protection = getHolyAuraProtection(actor);
+        if (!protection) return;
         debug(`Holy Aura | ${actor.name} is protected — Advantage on the ${config.ability ?? ""} save`);
-        addRollModes(config, { advantage: true });
+        addRollModes(config, { advantage: true, source: protection.item?.name ?? protection.effect?.name });
     } catch (err) {
         console.error(`${MODULE_ID} | Holy Aura: error while adjusting a saving throw`, err);
     }
@@ -191,7 +193,7 @@ function _onPreRollAttack(config) {
         const own = getHolyAuraProtection(attacker);
         if (own && protection.item && (own.item === protection.item)) return;
         debug(`Holy Aura | ${target.name} is protected — Disadvantage for ${attacker.name}`);
-        addRollModes(config, { disadvantage: true });
+        addRollModes(config, { disadvantage: true, source: protection.item?.name ?? protection.effect?.name });
     } catch (err) {
         console.error(`${MODULE_ID} | Holy Aura: error while adjusting an attack roll`, err);
     }

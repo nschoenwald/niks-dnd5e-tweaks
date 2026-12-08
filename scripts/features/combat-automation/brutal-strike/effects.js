@@ -255,7 +255,7 @@ export function onPreRollSavingThrow(config) {
         const effect = _activeEffect(config.subject, "staggering",
             e => !e.flags[MODULE_ID][FLAG].saveUsed && !staggerUsed.has(e.uuid));
         if (!effect) return;
-        addRollModes(config, { disadvantage: true });
+        addRollModes(config, { disadvantage: true, source: effect.name });
         for (const roll of config.rolls ?? []) {
             roll.options ??= {};
             roll.options.nd5tStaggered = effect.uuid;

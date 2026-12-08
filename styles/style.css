@@ -4171,6 +4171,50 @@ body.crlngn-ui.nft-crlngn-theme-active.nd5t-chat-card-styling .chat-popout .mess
     border-radius: 2px;
 }
 
+/* Notes: roll mode reasons, minimum / maximum, Halfling Lucky, Elven Accuracy (v14.156.0) */
+.nd5t-roll-breakdown .nd5t-breakdown-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 4px;
+    border-top: 1px dotted var(--color-border-subtle, rgba(0, 0, 0, 0.18));
+}
+
+.nd5t-roll-breakdown .nd5t-breakdown-note {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 5px;
+    font-family: var(--dnd5e-font-roboto-condensed, sans-serif);
+    font-size: var(--font-size-12, 12px);
+    line-height: 1.35;
+    color: var(--color-text-secondary, #59574d);
+}
+
+.nd5t-roll-breakdown .nd5t-breakdown-note > i {
+    width: 12px;
+    flex: none;
+    text-align: center;
+    font-size: var(--font-size-10, 10px);
+}
+
+.nd5t-roll-breakdown .nd5t-breakdown-note .nd5t-note-label {
+    font-weight: 700;
+    color: var(--color-text-primary, #191813);
+}
+
+.nd5t-roll-breakdown .nd5t-breakdown-note .nd5t-note-label:has(+ .nd5t-note-text)::after {
+    content: ":";
+}
+
+.nd5t-roll-breakdown .nd5t-note-advantage > i {
+    color: var(--dnd5e-color-success, #2b6537);
+}
+
+.nd5t-roll-breakdown .nd5t-note-disadvantage > i {
+    color: var(--dnd5e-color-failure, #8b0000);
+}
+
 /* Total Summary Row */
 .nd5t-roll-breakdown .nd5t-total-row {
     border-top: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.25));

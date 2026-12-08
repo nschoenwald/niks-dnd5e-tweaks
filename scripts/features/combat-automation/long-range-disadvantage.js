@@ -6,6 +6,7 @@
  *              out of its melee reach, and back in a melee mode when the target is within reach.
  *
  * @introduced v14.134.0
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  */
 import { MODULE_ID, getSetting, isFeatureActive, debug } from "../../context.js";
 import { getMidiWorkflow, isAc5eActive, midiHandlesRangeCheck } from "../../utils/module-compat.js";
@@ -226,7 +227,7 @@ function _onPreRollAttack(config) {
             return;
         }
         debug(`Long Range Disadvantage | ${actor.name} attacks ${target.name} at ${distance} (normal range ${ranges.normal}): Disadvantage`);
-        addRollModes(config, { disadvantage: true });
+        addRollModes(config, { disadvantage: true, source: game.i18n.localize("ND5T.RollModeSource.LongRange") });
     } catch (err) {
         console.error(`${MODULE_ID} | Long Range Disadvantage: preRollAttack failed`, err);
     }

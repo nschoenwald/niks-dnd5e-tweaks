@@ -6,6 +6,7 @@
  * @introduced v14.140.0
  * @updated v14.147.0 (the GM only removes a mark for a user who targets the marked creature)
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  *
  * The PHB spell (identifier `guiding-bolt`, 2014 and 2024 alike here) has an effect "Guiding Bolt" on its attack
  * activity: no changes, the Marked status, expiry `sourceEnd` (dnd5e ends it at the end of the caster's next turn, or
@@ -98,7 +99,7 @@ function _onPreRollAttack(config) {
         const target = singleAttackTarget(getMidiWorkflow(config));
         const mark = _activeMark(target?.actor);
         if (!mark) return;
-        addRollModes(config, { advantage: true });
+        addRollModes(config, { advantage: true, source: mark.name });
         for (const roll of config.rolls ?? []) {
             roll.options ??= {};
             roll.options[ROLL_OPTION] = mark.uuid;

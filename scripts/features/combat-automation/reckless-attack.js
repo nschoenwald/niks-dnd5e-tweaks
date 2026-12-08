@@ -19,6 +19,7 @@
  *   that don't qualify: unticked, with the reason as its hint, so a missed first choice can be corrected; combats on
  *   other scenes count)
  * @updated v14.121.1 (per-turn attack counts forgotten when the combat ends)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { getMidiWorkflow } from "../../utils/module-compat.js";
@@ -323,11 +324,14 @@ function _onPreRollAttack(config) {
         const actor = activity?.actor;
         if (!actor) return;
         let advantage = false;
+        const sources = [];
+        const featureName = a => _feature(a)?.name ?? game.i18n.localize("ND5T.RollModeSource.RecklessAttack");
 
         const actionType = activity.getActionType?.(config.attackMode);
         if (config[FIELD]) {
             // Chosen in the prompt before a skipped dialog
             advantage = true;
+            sources.push(featureName(actor));
             for (const roll of config.rolls ?? []) {
                 roll.options ??= {};
                 roll.options[FIELD] = true;
@@ -339,6 +343,7 @@ function _onPreRollAttack(config) {
                 if (_qualifies(state.rules, config.ability, actionType)
                     && ((state.rules === "2024") || _startedThisTurn(state.effect))) {
                     advantage = true;
+                    sources.push(state.effect?.name || featureName(actor));
                     debug(`Reckless Attack | ${actor.name} is Reckless: Advantage`);
                 }
             } else {
@@ -353,15 +358,19 @@ function _onPreRollAttack(config) {
         // Attacks against a Reckless creature
         const workflow = getMidiWorkflow(config);
         const target = singleAttackTarget(workflow);
-        if (target?.actor && _recklessState(target.actor)) {
+        const targetState = target?.actor ? _recklessState(target.actor) : null;
+        if (targetState) {
             const attacker = attackerToken(actor, workflow);
             if (attacker !== target) {
                 advantage = true;
+                sources.push(game.i18n.format("ND5T.RollModeSource.Target", {
+                    condition: targetState.effect?.name || featureName(target.actor)
+                }));
                 debug(`Reckless Attack | ${target.name} is Reckless: Advantage for ${actor.name}`);
             }
         }
 
-        if (advantage) addRollModes(config, { advantage: true });
+        if (advantage) addRollModes(config, { advantage: true, source: sources });
     } catch (err) {
         console.error(`${MODULE_ID} | Reckless Attack: preRollAttack failed`, err);
     }

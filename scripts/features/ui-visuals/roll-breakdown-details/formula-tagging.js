@@ -1,155 +1,32 @@
 /**
- * Detailed Roll Breakdown Overlay: Tags the formula parts of a roll while dnd5e builds it, and splits typed bonus damage.
+ * Detailed Roll Breakdown Overlay: Tags the formula parts of a roll while dnd5e builds it.
  * Part of the feature in `./index.js` (history and overview there).
  */
 import { isFeatureActive } from "../../../context.js";
-import { ABILITY_SHORTHANDS, getExplicitDamageTypeFromPart } from "./labels.js";
+import { ABILITY_SHORTHANDS } from "./labels.js";
+import { cleanSourceLabel, splitBonusSources } from "./bonus-sources.js";
 import { detectActiveEffectSource, findActiveEffectForDamageBonus, findMatchingActorEffect, isAc5eOptinActive, isStandardDamageOrAttributeTag } from "./effect-sources.js";
 
 /**
- * Splits a composite formula string on top-level addition and subtraction operators (+ and -),
- * respecting nested parentheses, bracket tags and hyphenated roll data paths.
- *
- * @param {string} formulaStr
- * @returns {string[]}
+ * The title of the Scale Value advancement behind a `@scale.<item>.<scale>` reference, e.g. "Sneak Attack" for
+ * `@scale.rogue.sneak-attack.die`. Only names set on the advancement count, not its generic "Scale Value".
+ * @param {Actor} actor
+ * @param {string} scaleKey  The reference without `@scale.`.
+ * @returns {string|null}
  */
-export function splitAdditiveFormulaParts(formulaStr) {
-    if (typeof formulaStr !== "string") return [formulaStr];
-    const parts = [];
-    let depth = 0;
-    let current = "";
-    // Inside an @-reference, "-" belongs to the key (e.g. "@scale.barbarian.rage-damage"),
-    // matching Foundry's own Roll.replaceFormulaData pattern /@([a-z.0-9_-]+)/i.
-    let inDataPath = false;
-    for (let i = 0; i < formulaStr.length; i++) {
-        const char = formulaStr[i];
-        if (char === "@") inDataPath = true;
-        else if (inDataPath && !/[\w.-]/.test(char)) inDataPath = false;
-
-        if (char === "[" || char === "(") depth++;
-        else if (char === "]" || char === ")") depth = Math.max(0, depth - 1);
-
-        if (depth === 0 && !inDataPath && (char === "+" || char === "-") && current.trim()) {
-            parts.push(current.trim());
-            current = char === "-" ? "-" : "";
-        } else {
-            current += char;
-        }
+function scaleValueTitle(actor, scaleKey) {
+    const [itemId, scaleId] = String(scaleKey ?? "").split(".");
+    if (!actor?.items || !itemId || !scaleId) return null;
+    for (const item of actor.items) {
+        if (item.identifier !== itemId) continue;
+        const adv = item.advancement?.byType?.ScaleValue?.find(a => a.identifier === scaleId);
+        if (!adv) continue;
+        // dnd5e 6.1 stores the advancement's own name in `name`; `title` falls back to "Scale Value"
+        const title = cleanSourceLabel(adv._source?.name || adv.title || "");
+        const generic = game.i18n.localize(adv.constructor?.metadata?.title ?? "");
+        if (title && (title !== generic)) return title;
     }
-    if (current.trim()) parts.push(current.trim());
-    return parts;
-}
-
-/**
- * Inspects a pending damage roll configuration and splits any formula parts that declare an
- * explicit damage type differing from the parent roll's damage type into their own distinct
- * roll configuration entry (e.g. `1d8[radiant]` from Radiant Strikes / Divine Favor).
- *
- * @param {DamageRollProcessConfiguration} config
- * @param {DamageRollDialogConfiguration} [dialog]
- * @param {DamageRollMessageConfiguration} [message]
- */
-export function splitTypedDamageParts(config, dialog, message) {
-    if (!isFeatureActive("enableRollBreakdownDetails", "clientEnableRollBreakdownDetails")) return;
-    if (!config?.rolls?.length) return;
-
-    const newRolls = [];
-    for (const rollConfig of config.rolls) {
-        if (!Array.isArray(rollConfig.parts) || rollConfig.parts.length === 0) {
-            newRolls.push(rollConfig);
-            continue;
-        }
-
-        // Avoid re-splitting conditional damage rolls, AC5e synthetic bonus rolls, or already split rolls
-        if (
-            rollConfig.options?._nd5tTypedBonus
-            || rollConfig.options?._nd5tConditionalId
-            || rollConfig.options?.["automated-conditions-5e"]?.syntheticBonusRoll
-            || rollConfig.options?.ac5e?.syntheticBonusRoll
-        ) {
-            newRolls.push(rollConfig);
-            continue;
-        }
-
-        const baseType = (typeof rollConfig.options?.type === "string") ? rollConfig.options.type.trim().toLowerCase() : "";
-
-        // Flatten any composite formula parts by top-level addition/subtraction
-        const flattenedParts = [];
-        for (const rawPart of rollConfig.parts) {
-            if (typeof rawPart === "string" && (rawPart.includes("+") || rawPart.includes("-")) && rawPart.includes("[")) {
-                flattenedParts.push(...splitAdditiveFormulaParts(rawPart));
-            } else {
-                flattenedParts.push(rawPart);
-            }
-        }
-
-        const partsToKeep = [];
-        const typedPartsByType = new Map(); // damageType -> string[]
-
-        for (const part of flattenedParts) {
-            const detectedType = getExplicitDamageTypeFromPart(part);
-            if (detectedType && detectedType !== baseType) {
-                if (!typedPartsByType.has(detectedType)) {
-                    typedPartsByType.set(detectedType, []);
-                }
-                typedPartsByType.get(detectedType).push(part);
-            } else {
-                partsToKeep.push(part);
-            }
-        }
-
-        if (!typedPartsByType.size) {
-            rollConfig.parts = flattenedParts;
-            newRolls.push(rollConfig);
-            continue;
-        }
-
-        // If all parts were typed and belong to a single new type, retype rollConfig in-place
-        if (partsToKeep.length === 0 && typedPartsByType.size === 1) {
-            const [singleType, parts] = typedPartsByType.entries().next().value;
-            rollConfig.parts = parts;
-            rollConfig.options = rollConfig.options ?? {};
-            rollConfig.options.type = singleType;
-            rollConfig.options.types = [singleType];
-            if (rollConfig.data?.roll?.damage) {
-                rollConfig.data.roll.damage.type = singleType;
-            }
-            newRolls.push(rollConfig);
-            continue;
-        }
-
-        // Keep remaining parts in rollConfig (if any)
-        if (partsToKeep.length > 0) {
-            rollConfig.parts = partsToKeep;
-            newRolls.push(rollConfig);
-        }
-
-        // Create new roll configurations for each distinct typed damage part
-        for (const [damageType, parts] of typedPartsByType.entries()) {
-            const newRollConfig = foundry.utils.deepClone(rollConfig);
-            newRollConfig.parts = parts;
-
-            newRollConfig.options = newRollConfig.options ?? {};
-            newRollConfig.options.type = damageType;
-            newRollConfig.options.types = [damageType];
-            newRollConfig.options._nd5tTypedBonus = true;
-
-            newRollConfig.data = newRollConfig.data ?? {};
-            if (newRollConfig.data.roll?.damage) {
-                newRollConfig.data.roll.damage.type = damageType;
-            }
-
-            // Propagate critical hit flag if present on parent process config or roll
-            if (config.isCritical || rollConfig.options?.isCritical || rollConfig.data?.roll?.isCritical) {
-                newRollConfig.options.isCritical = true;
-                foundry.utils.setProperty(newRollConfig, "data.roll.isCritical", true);
-            }
-
-            newRolls.push(newRollConfig);
-        }
-    }
-
-    config.rolls = newRolls;
+    return null;
 }
 
 /**
@@ -230,6 +107,9 @@ export function tagRollConfigParts(processConfig, rollConfig, index = 0, hookOpt
         }
     }
     const claimedEffectIds = processConfig?._claimedDamageEffectIds ?? new Set();
+
+    // Exact sources of the bonuses dnd5e combined into one part (`@ruleBonus` → `1d4[Bless] + 1[Ring]`)
+    splitBonusSources(processConfig, rollConfig, index, { isDamage });
 
     // Pre-populate claimedEffectIds from any parts that already contain flavor tags
     const partsToScan = [];
@@ -367,7 +247,9 @@ export function tagRollConfigParts(processConfig, rollConfig, index = 0, hookOpt
                 if (String(scaleVal).includes("[")) return match;
 
                 let tag = null;
-                if (scaleKey.includes("rage")) {
+                const title = scaleValueTitle(actor, scaleKey);
+                if (title) tag = title;
+                else if (scaleKey.includes("rage")) {
                     const effectName = (actor && isDamage) ? findActiveEffectForDamageBonus(actor, match, {
                         rollData: data,
                         isDamageRoll: isDamage,
@@ -399,6 +281,17 @@ export function tagRollConfigParts(processConfig, rollConfig, index = 0, hookOpt
                 ? game.i18n.localize(CONFIG.DND5E.conditionTypes[statusKey].label)
                 : statusKey.capitalize();
             return `@reductions.${statusKey}[${statusLabel}]`;
+        }
+
+        if (clean === "@alert") {
+            clean = `${clean}[Alert]`;
+            modified = true;
+        }
+
+        // dnd5e's Dexterity tiebreaker: the ability score / 100 as a plain number (e.g. "0.14")
+        if (isInitiative && /^0\.\d+$/.test(clean) && actor?.system?.abilities
+            && Object.values(actor.system.abilities).some(a => Number.isNumeric(a?.value) && String(a.value / 100) === clean)) {
+            return `${clean}[Tiebreaker]`;
         }
 
         if (clean === "@situational") {

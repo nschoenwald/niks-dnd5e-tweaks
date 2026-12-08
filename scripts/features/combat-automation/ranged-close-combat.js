@@ -5,6 +5,7 @@
  *              Crossbow Expert, Sharpshooter, Spell Sniper (2024) and Gunner lift it for the attacks they cover.
  *
  * @introduced v14.106.0
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getMidiWorkflow, isAc5eActive, midiHandlesNearbyFoe } from "../../utils/module-compat.js";
@@ -218,7 +219,7 @@ function _onPreRollAttack(config) {
             return;
         }
         debug(`Ranged Attacks in Close Combat | ${actor.name} makes a ranged attack next to ${enemy.name}: Disadvantage`);
-        addRollModes(config, { disadvantage: true });
+        addRollModes(config, { disadvantage: true, source: game.i18n.localize("ND5T.RollModeSource.CloseCombat") });
     } catch (err) {
         console.error(`${MODULE_ID} | Ranged Attacks in Close Combat: preRollAttack failed`, err);
     }

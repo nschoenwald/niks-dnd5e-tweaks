@@ -15,6 +15,7 @@
  * @updated v14.80.0 (Steps aside for midi-qol's Condition Rules; attacker / target lookup moved to utils/attack-context.js, shared with Condition Advantage & Disadvantage)
  * @updated v14.111.0 (a companion sharing its summoner's turn counts as acting on its own turn)
  * @updated v14.121.1 (stand-up notices localized)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -448,9 +449,13 @@ function _onPreRollAttack(config) {
         if (!actor) return;
         let advantage = false;
         let disadvantage = false;
+        const advantageSource = [];
+        const disadvantageSource = [];
+        const prone = game.i18n.localize(CONFIG.DND5E.conditionTypes?.prone?.name ?? "Prone");
 
         if (_isProne(actor)) {
             disadvantage = true;
+            disadvantageSource.push(game.i18n.format("ND5T.RollModeSource.Attacker", { condition: prone }));
             debug(`Prone Rules | ${actor.name} attacks while Prone: Disadvantage`);
         }
 
@@ -461,13 +466,19 @@ function _onPreRollAttack(config) {
             const attacker = attackerToken(actor, workflow);
             if (attacker && (attacker !== target) && (attacker.document.parent === target.document.parent)) {
                 const distance = tokenDistance(attacker, target);
-                if (distance <= feetToSceneUnits(PRONE_ADVANTAGE_RANGE_FT) + 1e-6) advantage = true;
-                else disadvantage = true;
+                const label = game.i18n.format("ND5T.RollModeSource.Target", { condition: prone });
+                if (distance <= feetToSceneUnits(PRONE_ADVANTAGE_RANGE_FT) + 1e-6) {
+                    advantage = true;
+                    advantageSource.push(label);
+                } else {
+                    disadvantage = true;
+                    disadvantageSource.push(label);
+                }
                 debug(`Prone Rules | ${target.name} is Prone, attacker ${distance} away: ${advantage ? "Advantage" : "Disadvantage"}`);
             }
         }
 
-        addRollModes(config, { advantage, disadvantage });
+        addRollModes(config, { advantage, disadvantage, advantageSource, disadvantageSource });
     } catch (err) {
         console.error(`${MODULE_ID} | Prone Rules: preRollAttack failed`, err);
     }

@@ -21,11 +21,12 @@
  * @updated v14.118.1 (socket requests are checked against the sender; the GM builds the effects itself)
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.121.0 (the checkbox is never disabled or hidden for the turn: off-turn, after Brutal Strike was used,
- * @updated v14.147.0 (Shared responsible-user rule)
  *   without Strength, Reckless, or with Disadvantage or several targets it stays unticked with the reason as its hint,
  *   and a tick is taken as the player's correction; Disadvantage no longer drops the choice; combats on other scenes
  *   count)
+ * @updated v14.147.0 (Shared responsible-user rule)
  * @updated v14.155.1 (split into a folder; socket requests sent only to the user who handles them)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  *
  * Files: `rules.js` (constants, state, feature lookup), `turns.js` (turn checks), `attack.js` (attack and damage rolls),
  *   `picker.js` (effect picker), `effects.js` (effects), `socket.js` (GM requests), `index.js` (hooks)

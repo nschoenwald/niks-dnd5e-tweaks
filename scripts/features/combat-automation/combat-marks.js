@@ -6,6 +6,7 @@
  *
  * @introduced v14.145.0
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
+ * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  *
  * The official modules give these features an Active Effect without changes ("can be used for tracking but does
  * not automate the Advantage", in their Foundry Notes), because dnd5e's effect changes only see the roller's own
@@ -436,7 +437,7 @@ function _onPreRollAttack(config) {
             const r = rule.against;
             if (!r || (_matchesOther(r.who, source, actor) !== true)) continue;
             if (rule.when && !rule.when({ attacker, attackerActor: actor, target, targetActor, distance, sourceActor: source })) continue;
-            modes[r.mode].push(`${rule.label} on ${target.name}`);
+            modes[r.mode].push(game.i18n.format("ND5T.RollModeSource.Target", { condition: effect.name || rule.label }));
             if (r.consume) consumed.push(effect);
         }
 
@@ -447,12 +448,15 @@ function _onPreRollAttack(config) {
             let match = _matchesOther(r.versus, source, targetActor);
             if (match && (r.versus === "notSource") && r.exemptTarget?.(targetActor)) match = false;
             if (match !== true) continue;
-            modes[r.mode].push(`${rule.label} on the attacker`);
+            modes[r.mode].push(game.i18n.format("ND5T.RollModeSource.Attacker", { condition: effect.name || rule.label }));
             if (r.consume) consumed.push(effect);
         }
 
         if (!modes.advantage.length && !modes.disadvantage.length) return;
-        addRollModes(config, { advantage: modes.advantage.length > 0, disadvantage: modes.disadvantage.length > 0 });
+        addRollModes(config, {
+            advantage: modes.advantage.length > 0, disadvantage: modes.disadvantage.length > 0,
+            advantageSource: modes.advantage, disadvantageSource: modes.disadvantage
+        });
         _rememberConsumed(config, consumed);
         debug(`Combat Marks | ${actor.name} attacks${target ? ` ${target.name}` : ""}`, modes);
     } catch (err) {
@@ -530,11 +534,14 @@ function _onPreRollSave(config, _dialog, message) {
                 saveSource ??= resolveSaveSource(config, message);
                 if (!_saveFromMatches(r.from, source, saveSource)) continue;
             }
-            modes[r.mode].push(rule.label);
+            modes[r.mode].push(effect.name || rule.label);
             if (r.consume) consumed.push(effect);
         }
         if (!modes.advantage.length && !modes.disadvantage.length) return;
-        addRollModes(config, { advantage: modes.advantage.length > 0, disadvantage: modes.disadvantage.length > 0 });
+        addRollModes(config, {
+            advantage: modes.advantage.length > 0, disadvantage: modes.disadvantage.length > 0,
+            advantageSource: modes.advantage, disadvantageSource: modes.disadvantage
+        });
         _rememberConsumed(config, consumed);
         debug(`Combat Marks | ${actor.name} saves${ability ? ` (${ability})` : ""}`, modes);
     } catch (err) {
@@ -551,13 +558,16 @@ function _onPreRollAbilityCheck(config) {
         if (!getSetting("enableCombatMarks")) return;
         const actor = _subjectActor(config);
         const modes = { advantage: [], disadvantage: [] };
-        for (const { rule } of _marks(actor)) {
+        for (const { effect, rule } of _marks(actor)) {
             const r = rule.checks;
             if (!r || (r.abilities && !r.abilities.includes(config.ability))) continue;
-            modes[r.mode].push(rule.label);
+            modes[r.mode].push(effect.name || rule.label);
         }
         if (!modes.advantage.length && !modes.disadvantage.length) return;
-        addRollModes(config, { advantage: modes.advantage.length > 0, disadvantage: modes.disadvantage.length > 0 });
+        addRollModes(config, {
+            advantage: modes.advantage.length > 0, disadvantage: modes.disadvantage.length > 0,
+            advantageSource: modes.advantage, disadvantageSource: modes.disadvantage
+        });
         debug(`Combat Marks | ${actor.name} makes a check${config.ability ? ` (${config.ability})` : ""}`, modes);
     } catch (err) {
         console.error(`${MODULE_ID} | Combat Marks: preRollAbilityCheck failed`, err);

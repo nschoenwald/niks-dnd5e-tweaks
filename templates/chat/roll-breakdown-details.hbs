@@ -398,10 +398,23 @@
         </div>
     {{/if}}
 
+    {{!-- Notes: advantage / disadvantage reasons, minimum and maximum, Halfling Lucky, Elven Accuracy --}}
+    {{#if notes.length}}
+    <div class="nd5t-breakdown-notes">
+        {{#each notes}}
+        <div class="nd5t-breakdown-note nd5t-note-{{ kind }}">
+            <i class="fa-solid {{ icon }}" inert></i>
+            <span class="nd5t-note-label">{{ label }}</span>
+            {{#if text}}<span class="nd5t-note-text">{{ text }}</span>{{/if}}
+        </div>
+        {{/each}}
+    </div>
+    {{/if}}
+
     {{!-- Total Summary Footer --}}
     <div class="nd5t-breakdown-row nd5t-total-row">
         <div class="nd5t-row-left">
-            <span class="nd5t-total-label">{{#if totalLabel}}{{ totalLabel }}{{else}}TOTAL{{/if}}</span>
+            <span class="nd5t-total-label">{{#if totalLabel}}{{ totalLabel }}{{else}}{{ localize "ND5T.RollBreakdownDetails.Total" }}{{/if}}</span>
         </div>
         <div class="nd5t-row-right">
             <strong class="nd5t-total-value">{{ total }}</strong>

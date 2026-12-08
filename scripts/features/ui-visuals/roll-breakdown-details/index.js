@@ -14,11 +14,15 @@
  * @updated v14.121.1 (breakdown rebuilt when a message's rolls change)
  * @updated v14.155.1 (split into a folder; Bless, Guidance, Bane, Emboldening Bond and Rage recognized by their item's
  *   identifier first)
+ * @updated v14.156.0 (exact bonus sources instead of guesses; notes for advantage / disadvantage reasons, minimums and
+ *   maximums, Halfling Lucky and Elven Accuracy; scale values named by their advancement; Alert and the Dexterity
+ *   tiebreaker labelled; labels in the viewer's language; damage rolls are no longer split by damage type)
  *
  * Files:
  *  - `labels.js`: short labels for modifiers, damage type colors and icons, small roll tests.
- *  - `formula-tagging.js`: tags each formula part while dnd5e builds the roll (`dnd5e.postBuildRollConfig`) and splits
- *    typed bonus damage into parts of their own (`dnd5e.preRollDamage`).
+ *  - `formula-tagging.js`: tags each formula part while dnd5e builds the roll (`dnd5e.postBuildRollConfig`).
+ *  - `bonus-sources.js`: records which effect gave which piece of the bonuses, roll modes and minimums dnd5e combines
+ *    (`D20RollModificationField.combineFields`, damage rules) and splits the combined bonus into tagged parts.
  *  - `effect-sources.js`: finds the active effect (or Automated Conditions 5e entry) behind a bonus.
  *  - `breakdown.js`: builds the breakdown rows of a roll (dice, dice pools, modifiers) and sorts them.
  *  - `chat.js`: renders the breakdown into roll tooltips, damage chat cards, the damage tray's calculation and
@@ -26,7 +30,8 @@
  *  - `index.js` (this file): lazy rendering of the popovers and the hooks.
  */
 import { log, isFeatureActive } from "../../../context.js";
-import { splitTypedDamageParts, tagRollConfigParts } from "./formula-tagging.js";
+import { tagRollConfigParts } from "./formula-tagging.js";
+import { patchCombineFields } from "./bonus-sources.js";
 import { enhanceDamageChatMessageBreakdown, enhanceMidiSectionBreakdowns, patchDamageApplicationCalculateDamage, wrapBasicRollGetTooltip } from "./chat.js";
 
 let isInitialized = false;
@@ -73,14 +78,11 @@ export function initRollBreakdownDetails() {
     isInitialized = true;
 
     patchDamageApplicationCalculateDamage();
+    patchCombineFields();
 
     log("Initializing Detailed Roll Breakdown Overlay");
 
-    // Tier 1: Proactive formula tagging and typed bonus damage splitting during roll construction
-    Hooks.on("dnd5e.preRollDamage", (config, dialog, message) => {
-        splitTypedDamageParts(config, dialog, message);
-    });
-
+    // Tier 1: Proactive formula tagging during roll construction
     // dnd5e.postBuildRollConfig fires exactly once for all roll types (attacks, damage, checks, saves, tools)
     Hooks.on("dnd5e.postBuildRollConfig", (processConfig, rollConfig, index, hookOptions) => {
         tagRollConfigParts(processConfig, rollConfig, index, hookOptions);

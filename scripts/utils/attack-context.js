@@ -5,6 +5,7 @@
  *              Condition Advantage & Disadvantage.
  *
  * @introduced v14.80.0
+ * @updated v14.156.0 (addRollModes records the reason for the Roll Breakdown)
  */
 
 /**
@@ -46,16 +47,30 @@ export function singleAttackTarget(workflow) {
 /**
  * Add Advantage and / or Disadvantage to a roll process configuration and its rolls. dnd5e cancels the two out
  * when both apply, and keeps a mode another source already set.
+ * The source names go into each roll's `options.nd5tModeSources`, which the Roll Breakdown shows as the reason.
  * @param {object} config  Roll process configuration (from a dnd5e.preRoll… hook).
- * @param {{advantage?: boolean, disadvantage?: boolean}} modes
+ * @param {object} modes
+ * @param {boolean} [modes.advantage]
+ * @param {boolean} [modes.disadvantage]
+ * @param {string|string[]} [modes.source]               Why, for both modes (e.g. "Pack Tactics").
+ * @param {string|string[]} [modes.advantageSource]      Why advantage, when it differs from `source`.
+ * @param {string|string[]} [modes.disadvantageSource]   Why disadvantage, when it differs from `source`.
  */
-export function addRollModes(config, { advantage = false, disadvantage = false } = {}) {
+export function addRollModes(config, { advantage = false, disadvantage = false, source, advantageSource, disadvantageSource } = {}) {
     if (!advantage && !disadvantage) return;
     if (advantage) config.advantage = true;
     if (disadvantage) config.disadvantage = true;
+    const names = value => [value].flat().map(v => String(v ?? "").trim()).filter(Boolean);
+    const advNames = advantage ? names(advantageSource ?? source) : [];
+    const disNames = disadvantage ? names(disadvantageSource ?? source) : [];
     for (const roll of config.rolls ?? []) {
         roll.options ??= {};
         if (advantage) roll.options.advantage = true;
         if (disadvantage) roll.options.disadvantage = true;
+        if (advNames.length || disNames.length) {
+            const sources = roll.options.nd5tModeSources ??= { advantage: [], disadvantage: [] };
+            for (const n of advNames) if (!sources.advantage.includes(n)) sources.advantage.push(n);
+            for (const n of disNames) if (!sources.disadvantage.includes(n)) sources.disadvantage.push(n);
+        }
     }
 }

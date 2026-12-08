@@ -225,7 +225,7 @@ async function _renderDamageBreakdown(message, damageRolls) {
 
         if (!typeMap.size) return null;
 
-        const totalLabel = game.i18n?.localize ? (game.i18n.localize("DND5E.PropertyTotal") || game.i18n.localize("ND5T.RollBreakdownDetails.Total") || "Total") : "Total";
+        const totalLabel = game.i18n.localize("ND5T.RollBreakdownDetails.Total");
 
         const sections = Array.from(typeMap.values()).map(group => {
             const sortedDice = sortBreakdownDiceRows(group.diceRows);
