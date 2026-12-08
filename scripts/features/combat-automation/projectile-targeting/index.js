@@ -8,6 +8,7 @@
  * @introduced v14.157.0
  * @updated v14.157.1 (the clicked creatures are no longer targeted: each roll carries its creature, Smart Target shows nothing)
  * @updated v14.157.2 (Automated Animations and Boss Loot FX animate each roll toward its creature again)
+ * @updated v14.159.0 (enemies marked as likely targets, cursor hint, the caster's sheet minimized; core 14.34.0)
  */
 
 /*

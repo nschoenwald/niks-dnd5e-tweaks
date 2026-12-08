@@ -17,6 +17,7 @@ import { MODULE_ID, debug, getSetting } from "../../../context.js";
 import { coreApi } from "../../../core-integration.js";
 import { tokenDistance } from "../../../utils/token-distance.js";
 import { withAttackTargets } from "../../../utils/attack-context.js";
+import { allySide } from "../../../utils/allies.js";
 import { nounLabels, projectileCount, projectileRange, projectileSpec, rollingActivity, scaledActivity } from "./config.js";
 
 /** Usage card ids with a running session. */
@@ -107,6 +108,9 @@ export async function runSession(card, { spec, activity, count, token }) {
             distinct: !!spec.distinct,
             mode: (spec.kind === "darts") ? "collect" : "fire",
             measure: tokenDistance,
+            cursorHint: game.i18n.localize("ND5T.ProjectileTargeting.CursorHint"),
+            prefer: likelyTargetTest(token),
+            minimize: [activity.actor?.sheet, activity.item?.sheet],
             canPick: spec.distinct
                 ? target => !shotUuids.has(target.document.uuid) || game.i18n.localize("NFT.TokenPicking.AlreadyPicked")
                 : null,
@@ -135,6 +139,41 @@ export async function runSession(card, { spec, activity, count, token }) {
             console.error("Nik's DnD5e Tweaks | Projectile Targeting: saving progress failed:", err);
         });
     }
+}
+
+/**
+ * Which creatures the picking mode marks as likely targets: the caster's enemies. Allies, neutral creatures (for a
+ * caster with a side) and creatures at 0 HP or dead can still be clicked; the cursor says why they aren't marked.
+ * Player characters and player-owned actors count as friendly whatever their token's disposition (`allySide`).
+ * @param {Token} caster
+ * @returns {(token: Token) => true|string}
+ */
+function likelyTargetTest(caster) {
+    const { FRIENDLY, NEUTRAL, HOSTILE, SECRET } = CONST.TOKEN_DISPOSITIONS;
+    const side = allySide(caster.document);
+    return token => {
+        const actor = token.actor;
+        if (actor && isDown(actor)) {
+            return game.i18n.localize("ND5T.ProjectileTargeting.NoteDown");
+        }
+        const other = allySide(token.document);
+        // Unknown sides (no disposition, Secret): no filter
+        if ((side === null) || (side === SECRET) || (other === null) || (other === SECRET)) return true;
+        if (other === side) return game.i18n.localize("ND5T.ProjectileTargeting.NoteAlly");
+        if ((other === NEUTRAL) && [FRIENDLY, HOSTILE].includes(side)) return game.i18n.localize("ND5T.ProjectileTargeting.NoteNeutral");
+        return true;
+    };
+}
+
+/**
+ * Dead, or at 0 Hit Points.
+ * @param {Actor5e} actor
+ * @returns {boolean}
+ */
+function isDown(actor) {
+    if (actor.statuses?.has("dead")) return true;
+    const hp = actor.system?.attributes?.hp;
+    return Boolean((hp?.max > 0) && (hp.value <= 0));
 }
 
 /**

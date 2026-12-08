@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.159.0] - 2026-12-08
+### Changed
+- **Projectile Targeting**: It's now clearer that you're meant to pick targets. With Nik's Foundry Tweaks 14.34.0, the character sheet minimizes while you pick, enemies in range are marked with target arrows from the start, and a label at the cursor says what to click. Allies, neutral creatures and creatures at 0 HP aren't marked, but you can still click them. The label then says why they weren't marked (for example *Ally*).
+
 ## [14.158.0] - 2026-12-08
 ### Changed
 - **Roll Mode Highlight**: Damage dialogs highlight their recommended button too: Critical after a critical hit, otherwise Normal. The highlight now covers every roll dialog that offers a choice of buttons, and follows Automated Conditions 5e's pick there as well.
