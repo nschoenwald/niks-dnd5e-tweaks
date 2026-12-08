@@ -3,6 +3,7 @@
  * Part of the feature in `./index.js` (history and overview there).
  */
 import { MODULE_ID, getSetting, debug } from "../../../context.js";
+import { parseListValue } from "../../../utils/list-value.js";
 import { ACTIVITY_BEHAVIOR_TYPE, DAMAGE_EMANATION_BEHAVIOR_TYPE, DEFAULT_TRIGGERS, getProfile } from "./config.js";
 
 /**
@@ -150,9 +151,7 @@ export function getTriggers(behavior, item) {
  */
 export function isListedSpell(item) {
     if (!item) return false;
-    const raw = getSetting("damageEmanationSpells");
-    if (!raw || typeof raw !== "string") return false;
-    const listed = new Set(raw.split(",").map(s => s.trim().slugify({ strict: true })).filter(Boolean));
+    const listed = new Set(parseListValue(getSetting("damageEmanationSpells")).map(s => s.slugify({ strict: true })).filter(Boolean));
     const identifier = item.system?.identifier || item.name?.slugify({ strict: true });
     return listed.has(identifier) || listed.has(item.name?.slugify({ strict: true }));
 }

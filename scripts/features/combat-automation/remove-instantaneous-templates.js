@@ -8,8 +8,10 @@
  * @introduced v14.74.0
  * @updated v14.90.0 (Template Exceptions: per-spell removal time for instantaneous spells whose area lasts)
  * @updated v14.126.0 (Template Exceptions also take spells with a duration; new "turnChange" mode; snapshot-area spells by default)
+ * @updated v14.154.0 (Template Exceptions stored as an array)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
+import { parseListValue } from "../../utils/list-value.js";
 
 /**
  * Remove Instantaneous Templates
@@ -66,7 +68,7 @@ export const TEMPLATE_EXCEPTIONS_SNAPSHOT = [
 export const TEMPLATE_EXCEPTIONS_DEFAULT = [
     "eruption=casterTurnEnd", "heroes-feast", "ice-storm=casterTurnEnd", "plant-growth", "upheaval=casterTurnEnd",
     ...TEMPLATE_EXCEPTIONS_SNAPSHOT
-].sort((a, b) => a.localeCompare(b)).join(", ");
+].sort((a, b) => a.localeCompare(b));
 
 // ── Initialisation ───────────────────────────────────────────────────
 
@@ -162,12 +164,8 @@ function _getCombatScenes(combat) {
  * @returns {Map<string, string>}
  */
 function _getExceptions() {
-    const raw = getSetting("removeInstantaneousTemplatesKeep");
     const map = new Map();
-    if (!raw || (typeof raw !== "string")) return map;
-    for (const part of raw.split(",")) {
-        const text = part.trim();
-        if (!text) continue;
+    for (const text of parseListValue(getSetting("removeInstantaneousTemplatesKeep"))) {
         const index = text.lastIndexOf("=");
         const name = (index > 0 ? text.slice(0, index) : text).trim().slugify({ strict: true });
         const mode = (index > 0) ? text.slice(index + 1).trim() : "never";

@@ -26,6 +26,7 @@
  * where it was put and can roll. Resetting its initiative makes it follow again.
  *
  * @updated v14.111.0 (Shared Companion Turns)
+ * @updated v14.154.0 (item lists stored as arrays)
  *
  * Shared Companion Turns (`getSharedTurnLeader`): companions whose rules say they act *during* the summoner's turn
  * (`sharedTurnItems`) don't get a turn of their own. Both combatants stay in `Combat#turns`, so turn numbers never
@@ -44,6 +45,7 @@
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
+import { parseListValue } from "../../utils/list-value.js";
 
 /** Official items whose rules place the creature with its summoner's initiative or turn. */
 export const DEFAULT_SUMMON_INITIATIVE_ITEMS = [
@@ -55,17 +57,17 @@ export const DEFAULT_SUMMON_INITIATIVE_ITEMS = [
     "stone-of-controlling-earth-elementals", "summon-aberration", "summon-beast", "summon-celestial",
     "summon-construct", "summon-dinosaur", "summon-dragon", "summon-elemental", "summon-fey", "summon-fiend",
     "summon-plant", "summon-undead", "vestige-companion", "yellow-elemental-gem"
-].join(", ");
+];
 
 /** Official items whose rules say the creature acts during the summoner's turn. */
-export const DEFAULT_SHARED_TURN_ITEMS = "primal-companion, reanimated-companion, steel-defender, vestige-companion";
+export const DEFAULT_SHARED_TURN_ITEMS = ["primal-companion", "reanimated-companion", "steel-defender", "vestige-companion"];
 
 const RELEASED_FLAG = "summonInitiativeReleased";
 const SYNC_OPTION = "nd5tSummonInitiative";
 const SHARED_CONTEXT = "nd5tSharedTurn";
 const BODY_CLASS = "nd5t-shared-companion-turns";
 
-/** @type {Map<string, {source: string, ids: Set<string>}>} Parsed list settings. */
+/** @type {Map<string, {source: string[], ids: Set<string>}>} Parsed list settings, by the setting's value. */
 const _lists = new Map();
 
 /** @type {Set<Combat>} Combats waiting for a sync. */
@@ -78,10 +80,10 @@ let _syncChain = Promise.resolve();
  * @returns {Set<string>}
  */
 function _itemList(key) {
-    const source = String(getSetting(key) ?? "");
+    const source = getSetting(key);
     let list = _lists.get(key);
     if (list?.source !== source) {
-        list = { source, ids: new Set(source.split(",").map(s => s.trim().toLowerCase()).filter(Boolean)) };
+        list = { source, ids: new Set(parseListValue(source).map(s => s.toLowerCase())) };
         _lists.set(key, list);
     }
     return list.ids;

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.154.0] - 2026-12-08
+### Changed
+- **Self Effect Application** (was *Self Effect Application Prompt*): Abilities that only affect their user (Rage, Shield, Mirror Image) now work through the effect tray of their own chat card instead of a second, whispered card. The tray applies their effects to the user even if an enemy is still targeted, marks each effect as *Applied* (with *Undo*) or already *Active*, and is shown to the player even when D&D 5e's *Allow Player Effect Application* is off. The effects are created by D&D 5e itself, so spells cast at a higher level now scale correctly.
+- **Self Effect Application**: The *Auto-Apply Effects* list grew from 41 to about 145 effects from all official books (feats, class features, self-only spells, potions and magic items). Saved lists get the new entries; entries you removed stay removed.
+- **Self Effect Application**: Potions and monsters' copies of spells such as Mirror Image are recognized when their effect is on the Auto-Apply list. *Always Prompt Features* is now called *Always Treat as Self*. The player setting now only turns off the automatic application.
+- **Self Effect Application**: Whispered cards from older versions no longer apply effects.
+- **Settings Dashboard lists** (Auto-Apply Effects, Template Exceptions, Area Spells, Hidden Statuses, Languages and the summon lists): Entries may now contain commas, such as *Giant Stature (Perfected, Large)*. Your saved lists are converted on their own. Needs Nik's Foundry Tweaks 14.32.0.
+
+### Fixed
+- **Self Effect Application**: Casting a spell like Bless on yourself and allies no longer collapses the effect tray you still need for the allies.
+- **Self Effect Application**: Blink no longer makes you Ethereal as soon as you cast it (that needs an 11 or higher on the d20 at the end of your turn). Three other default entries that never matched anything were removed; Steps of the Fey's Disappearing Step now applies its Invisible effect.
+
 ## [14.153.0] - 2026-12-07
 ### Added
 - **Dodging Ends on Your Turn**: Dodging now ends at the start of the dodging creature's next turn, also when it was turned on in the token HUD, where it used to last until removed, or applied by someone else's feature.

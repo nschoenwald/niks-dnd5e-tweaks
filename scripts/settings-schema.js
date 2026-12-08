@@ -16,6 +16,7 @@
  * @introduced v14.69.0 (moved out of settings-app.js)
  * @updated v14.70.0 (system-independent entries moved to Nik's Foundry Tweaks; tab order, status picker condition check)
  * @updated v14.148.0 (every feature has a `kind`; Retroactive Advantage to Attack & Damage Rolls; Summons, Companions & Leveling and Fixes sections)
+ * @updated v14.154.0 (list settings have type "Array" and array defaults)
  */
 import { DEFAULT_HIDDEN_STATUSES, isSystemCondition } from "./features/canvas-tokens/condition-hud.js";
 import { overrideSchemaChoices } from "./utils/personal-override.js";
@@ -205,8 +206,8 @@ export function getSettingsSchema() {
                             key: "clientEnableSelfEffectApplication",
                             introduced: "14.28.5",
                             pairedWith: "enableSelfEffectApplication",
-                            name: "Self Effect Application Prompt",
-                            hint: "Whispers an Apply button when you use an ability that grants Active Effects to yourself (if enabled by the GM).",
+                            name: "Apply My Self Effects Automatically",
+                            hint: "Applies the effects of your abilities that only affect you (e.g. Rage, Shield) as soon as you use them, if they are on the GM's Auto-Apply list (if enabled by the GM). When off, you apply them yourself from the chat card's effect tray.",
                             type: "Boolean",
                             default: true,
                             scope: "client"
@@ -565,8 +566,8 @@ export function getSettingsSchema() {
                                 mode: (readValue) => (readValue("languageFilterMode") === "allow" ? "select" : "hide")
                             },
                             hint: "The languages to hide, or the only ones offered, depending on Filter Mode. Picking a category (All Standard Languages) or a language with dialects (Primordial) covers everything under it. Nothing picked filters nothing.",
-                            type: "String",
-                            default: "",
+                            type: "Array",
+                            default: [],
                             scope: "world",
                             parentKey: "enableLanguageFilter"
                         },
@@ -856,7 +857,7 @@ export function getSettingsSchema() {
                             list: true,
                             statusPicker: { isCondition: isSystemCondition },
                             hint: "Statuses left out of the Token HUD palette for everyone. A hidden status still shows while a token has it, so it can be removed.",
-                            type: "String",
+                            type: "Array",
                             default: DEFAULT_HIDDEN_STATUSES,
                             scope: "world",
                             parentKey: "enableConditionHud"
@@ -1056,7 +1057,7 @@ export function getSettingsSchema() {
                             ],
                             listChoiceDefault: "never",
                             hint: "By identifier or name, pick when a spell's template is removed. Instantaneous spells whose area lasts (e.g. Ice Storm's Difficult Terrain) stay longer. Spells with a duration whose area only picks the targets when cast (e.g. Faerie Fire, Slow) are removed too; other spells with a duration keep their templates.",
-                            type: "String",
+                            type: "Array",
                             default: TEMPLATE_EXCEPTIONS_DEFAULT,
                             scope: "world",
                             parentKey: "enableRemoveInstantaneousTemplates"
@@ -1178,7 +1179,7 @@ export function getSettingsSchema() {
                             name: "Summons That Follow",
                             list: true,
                             hint: "Identifiers of the spells, features and items whose summoned creatures follow their summoner. Add homebrew summons here.",
-                            type: "String",
+                            type: "Array",
                             default: DEFAULT_SUMMON_INITIATIVE_ITEMS,
                             scope: "world",
                             parentKey: "enableSummonInitiative"
@@ -1201,7 +1202,7 @@ export function getSettingsSchema() {
                             name: "Companions That Share a Turn",
                             list: true,
                             hint: "Identifiers of the features whose summoned creatures act during their summoner's turn. Add homebrew companions here.",
-                            type: "String",
+                            type: "Array",
                             default: DEFAULT_SHARED_TURN_ITEMS,
                             scope: "world",
                             parentKey: "enableSharedCompanionTurns"
@@ -2591,8 +2592,16 @@ export function getSettingsSchema() {
                             name: "Area Spells",
                             list: true,
                             hint: "Spell identifiers (or names) that get the automation. Other spells can add \"Area Spell Trigger\" in an activity's Behaviors tab or to a region by hand.",
-                            type: "String",
-                            default: "black-tentacles, blade-barrier, cacophonic-shield, cloud-of-daggers, cloudkill, conjure-woodland-beings, control-water, dirge, doomtide, forbiddance, grease, gust-of-wind, incendiary-cloud, insect-plague, moonbeam, sleet-storm, spirit-guardians, stinking-cloud, storm-of-radiance, wall-of-fire, wall-of-thorns, web, yolandes-regal-presence, lightning-ring, grave-ground, spellfire-storm, hunger-of-hadar, cordon-of-arrows, consecration, hand-of-guldan, rain-of-fire, starfall",
+                            type: "Array",
+                            default: [
+                                "black-tentacles", "blade-barrier", "cacophonic-shield", "cloud-of-daggers",
+                                "cloudkill", "conjure-woodland-beings", "control-water", "dirge", "doomtide",
+                                "forbiddance", "grease", "gust-of-wind", "incendiary-cloud", "insect-plague",
+                                "moonbeam", "sleet-storm", "spirit-guardians", "stinking-cloud", "storm-of-radiance",
+                                "wall-of-fire", "wall-of-thorns", "web", "yolandes-regal-presence", "lightning-ring",
+                                "grave-ground", "spellfire-storm", "hunger-of-hadar", "cordon-of-arrows",
+                                "consecration", "hand-of-guldan", "rain-of-fire", "starfall"
+                            ],
                             scope: "world",
                             parentKey: "enableDamageEmanation"
                         },
@@ -2679,10 +2688,10 @@ export function getSettingsSchema() {
                             key: "enableSelfEffectApplication",
                             kind: "workflow",
                             introduced: "14.13.0",
-                            docs: "self-effect-application-prompt",
-                            keywords: ["Rage", "Mirror Image", "buff", "apply effect"],
-                            name: "Self Effect Application Prompt",
-                            hint: "Whispers a one-click Apply button when using abilities that grant Active Effects to Self (e.g. Rage, Mirror Image).",
+                            docs: "self-effect-application",
+                            keywords: ["Rage", "Mirror Image", "Shield", "buff", "apply effect", "effect tray", "self"],
+                            name: "Self Effect Application",
+                            hint: "Abilities that only affect their user (e.g. Rage, Shield, Mirror Image): the chat card's effect tray applies their effects to the user, shows which are applied with an Undo button, and is shown to the player even when D&D 5e's \"Allow Player Effect Application\" is off. Effects on the Auto-Apply list are applied as soon as the ability is used.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -2690,11 +2699,11 @@ export function getSettingsSchema() {
                         {
                             key: "selfEffectAlwaysPromptFeatures",
                             introduced: "14.14.11",
-                            name: "Always Prompt Features",
+                            name: "Always Treat as Self",
                             list: true,
-                            hint: "Item or feature names that always get the self-effect message, even when not self-targeted (e.g. Mage Armor).",
-                            type: "String",
-                            default: "Mage Armor",
+                            hint: "Items that can also target others but are usually used on yourself (e.g. Mage Armor), by name or identifier. Their effects on the Auto-Apply list are applied to the user, and the effect tray shows which are applied. The tray still applies to the creatures targeted.",
+                            type: "Array",
+                            default: ["Mage Armor"],
                             scope: "world",
                             parentKey: "enableSelfEffectApplication"
                         },
@@ -2702,7 +2711,7 @@ export function getSettingsSchema() {
                             key: "selfEffectAutoApply",
                             introduced: "14.107.0",
                             name: "Automatically Apply Effects",
-                            hint: "Applies the effects named in the Auto-Apply Effects list directly to the source token. When off, those effects get a normal Apply button on the self-effect message instead.",
+                            hint: "Applies the effects in the Auto-Apply Effects list as soon as their ability is used. When off, they are applied from the chat card's effect tray like the others.",
                             type: "Boolean",
                             default: true,
                             scope: "world",
@@ -2713,9 +2722,45 @@ export function getSettingsSchema() {
                             introduced: "14.49.1",
                             name: "Auto-Apply Effects",
                             list: true,
-                            hint: "Effect names that are applied directly to the source token (e.g. Bladesong, Rage). The self-effect message still shows them as applied, with an Undo button.",
-                            type: "String",
-                            default: "Ambusher's Leap, Avenging Angel, Bestial Communication, Bladesong, Cloak of Shadows, Comprehension, Dashing, Defensive Duelist, Disappearing Step, Disengaged, Disguised, Divine Favor, Dodging, Draconic Flight, Duplicate A, Duplicate B, Duplicate C, Endless Ammunition, Ethereal, Evasive AC, Glib, Heavenly Wings, Imperceptible Barrier, Innate Sorcery, Large Form, Living Legend: Charismatic, Majestic Presence, Merged with Shadows, Patient Defense (Focus Point), Peerless Athlete, Psi-Powered Leap, Rage, Rage of the Gods, See Invisibility, Stonecunning, Superior Defense, Trance of Order, Unearthly Appearance, Veiled, Winged, Wreathed in Light",
+                            hint: "Effects applied as soon as their ability is used (e.g. Rage, Bladesong). The effect tray shows them as applied, with an Undo button. An ability without a target and with range Self also counts as affecting only its user when one of its effects is listed here (e.g. potions, monsters' copies of spells). Punctuation and capitalization are ignored when names are compared.",
+                            type: "Array",
+                            default: [
+                                "+2 AC", "+2 AC Bonus", "+3 AC", "Active Contingency", "Air Bubble",
+                                "Alchemical Mind Reading", "Altered Appearance", "Ambusher's Leap", "Animated Shield",
+                                "Antitoxin", "Antitoxin Protection", "Apotheosis Benefits", "Aura Light",
+                                "Avenging Angel", "Bestial Communication", "Bladesong", "Blessed with Heroism", "Blur",
+                                "Climber", "Cloak of Shadows", "Cloaked", "Comprehend Languages", "Comprehension",
+                                "Condition Immunities", "Damage Immunity (Bloodied)", "Damage Resistance (Bloodied)",
+                                "Darkvision", "Dashing", "Dazzling Light", "Deception Advantage", "Defensive Duelist",
+                                "Detection", "Devourer", "Disengaged", "Disguised", "Dispelling Evil and Good",
+                                "Divine Favor", "Divine Foreknowledge", "Divine Sense", "Dodging", "Doom Winds",
+                                "Draconic Flight", "Drunken Technique", "Duplicate A", "Duplicate B", "Duplicate C",
+                                "Elminster's Elusion", "Enlarged", "Expeditious Retreat", "False Life", "Fly Speed",
+                                "Fly Speed 60 Ft.", "Flyer", "Form of Dread", "Form of Dread (Necrotic Husk)",
+                                "Full of Vitality", "Ghost Walk", "Giant Stature", "Giant Stature (Perfected, Huge)",
+                                "Giant Stature (Perfected, Large)", "Glib", "Greater Comprehension", "Halo", "Hastened",
+                                "Havoc", "Heavenly Wings", "Hide in Plain Sight", "Hood Up: Invisible",
+                                "Ignore Difficult Terrain", "Immunity: All Damage", "Imperceptible Barrier",
+                                "Influence over Lord Soth", "Innate Sorcery", "Invisibility", "Invisible",
+                                "Invisible Passage", "Invulnerability", "Jump", "Ki: Empty Body",
+                                "Killer's Fortune (Attack Advantage)", "Large Form", "Living Legend: Charismatic",
+                                "Mage Armor", "Magical Augmentation: Speed Increase", "Majestic Presence",
+                                "Melded into Stone", "Merged with Shadows", "Metal Shell", "Mindless Rage",
+                                "Mirror Image 1", "Mirror Image 2", "Mirror Image 3", "Misleading", "Moonlight Step",
+                                "Natural Weapon", "Noble Scion", "Orbiting Spheres", "Partially Frozen",
+                                "Patient Defense (Focus Point)", "Peerless Athlete",
+                                "Power from Pain (Bloodied Damage)", "Primordial Bond", "Psi-Powered Leap", "Rage",
+                                "Rage of the Bear", "Rage of the Falcon", "Rage of the Gods", "Rage of the Wolf",
+                                "Reckless", "Resistant", "Sacrificial Resistance", "See Invisibility", "Seeing",
+                                "Semi-Incorporeal Form", "Shadowy Energy", "Shield", "Shifted: Beasthide",
+                                "Shifted: Swiftstride", "Speak with Animals", "Speed +30 Ft.", "Speed is 0",
+                                "Speed: -20 ft.", "Speed: Wolf Form", "Spells Enhanced", "Spirit Lantern",
+                                "Stonecunning", "STR Score 25", "Strengthened Attack or Check", "Superior Defense",
+                                "Suppressed Condition: Deafened", "Syluné's Viper", "Tireless", "Trance of Order",
+                                "Tree Form", "Truesight 60 ft.", "Unearthly Appearance", "Vampiric Blood", "Veiled",
+                                "Vengeance", "Vigilant", "Water Breather", "Winged", "Wondrous Alteration",
+                                "Wreathed in Light", "X-Ray Vision"
+                            ],
                             scope: "world",
                             parentKey: "enableSelfEffectApplication"
                         },

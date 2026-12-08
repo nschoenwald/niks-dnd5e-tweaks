@@ -14,11 +14,13 @@
  * @updated v14.151.0 (GM: only when every target's player is connected; healing mistargets no longer reopen old
  *                     trays; one wrapper instead of three render paths; no cached decisions; shared tray helper;
  *                     GM effect trays collapse when the players apply the effects themselves)
+ * @updated v14.154.0 (effect trays of Self Effect Application's self cards are left to that feature)
  */
 import { getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { getConnectedPlayerOwners } from "../../utils/responsible-user.js";
 import { DAMAGE_TRAY, EFFECT_TRAY, collapseTrayOnce, resetTrayCollapse, rootElement } from "../../utils/tray-state.js";
+import { isSelfEffectCard } from "../combat-automation/self-effect-application.js";
 
 /**
  * Auto-Collapse Damage Trays (GM & Players)
@@ -168,7 +170,8 @@ function _gmShouldCollapseEffects(el, targets) {
  * @param {HTMLElement} el
  */
 function _applyTrayRules(message, el) {
-    if (game.user?.isGM && el.querySelector(EFFECT_TRAY)) {
+    // Self Effect Application decides about the effect trays of its self cards
+    if (game.user?.isGM && el.querySelector(EFFECT_TRAY) && !isSelfEffectCard(message)) {
         const targets = _resolveDamageTargets(message, el);
         if (_gmShouldCollapseEffects(el, targets)) collapseTrayOnce(message, el, EFFECT_TRAY);
     }

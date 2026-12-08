@@ -6,9 +6,11 @@
  *
  * @introduced v14.99.0
  * @updated v14.100.0 (Languages picked from the world's languages in the dashboard, with Nik's Foundry Tweaks 14.7.0)
+ * @updated v14.154.0 (Languages list stored as an array)
  */
 import { debug, getSetting } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
+import { parseListValue } from "../../utils/list-value.js";
 
 /**
  * Background
@@ -52,8 +54,8 @@ export function initLanguageFilter() {
  */
 function getFilter() {
     if (!getSetting("enableLanguageFilter")) return null;
-    const raw = String(getSetting("languageFilterList") ?? "");
-    if (_cache?.raw !== raw) _cache = { raw, keys: resolveKeys(raw) };
+    const raw = getSetting("languageFilterList");
+    if (_cache?.raw !== raw) _cache = { raw, keys: resolveKeys(parseListValue(raw)) };
     if (!_cache.keys.size) return null;
     return { mode: getSetting("languageFilterMode") === "allow" ? "allow" : "hide", keys: _cache.keys };
 }
@@ -114,16 +116,15 @@ export function getLanguageGroups() {
 
 /**
  * Turn the listed entries (keys or labels) into config keys.
- * @param {string} raw  Comma-separated list.
+ * @param {string[]} entries
  * @returns {Set<string>}
  */
-function resolveKeys(raw) {
+function resolveKeys(entries) {
     const keys = new Set();
-    for (const entry of raw.split(",")) {
-        if (!entry.trim()) continue;
+    for (const entry of entries) {
         const key = findLanguageKey(entry);
         if (key) keys.add(key);
-        else debug(`Language filter: "${entry.trim()}" matches no language.`);
+        else debug(`Language filter: "${entry}" matches no language.`);
     }
     return keys;
 }

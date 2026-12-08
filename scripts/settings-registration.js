@@ -6,13 +6,16 @@
  * Tweaks does. Name and hint are registered anyway (from the schema), since Foundry and other modules may show them.
  *
  * @introduced v14.120.1 (replaces the registrations written out in main.js)
+ * @updated v14.154.0 (schema type "Array" for list settings)
  */
 import { MODULE_ID } from "./context.js";
 import { getSettingsSchema } from "./settings-schema.js";
 import { SETTING_HANDLERS } from "./settings-handlers.js";
+import { ListSettingType } from "./utils/list-value.js";
 
-/** Schema type → setting data type. */
+/** Schema type → setting data type. "Array": list settings (`list: true`) stored as arrays of strings. */
 const SETTING_TYPES = Object.freeze({
+    Array: ListSettingType,
     Boolean: Boolean,
     Number: Number,
     String: String,

@@ -12,7 +12,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 ---
 
 > [!IMPORTANT]
-> **Requires [Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks)** (14.30.0 or newer). The system-independent tweaks (Readable Text Size, Sheet Pop-out Button, Context Menu Styling, Clear Targets, Toolbar Limitation, the teleport UI and more) and the settings dashboard moved there, so they work in any game system. Your settings for them are copied over automatically.
+> **Requires [Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks)** (14.32.0 or newer). The system-independent tweaks (Readable Text Size, Sheet Pop-out Button, Context Menu Styling, Clear Targets, Toolbar Limitation, the teleport UI and more) and the settings dashboard moved there, so they work in any game system. Your settings for them are copied over automatically.
 
 > [!TIP]
 > **Modular by Design**: Every single tweak can be toggled independently. GMs configure global world defaults, while players customize prompts, auto-rolls, and visuals for their own screen right inside each feature (**On your screen**).
@@ -125,7 +125,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Effects Only on Failed Saves](https://nschoenwald.github.io/tweaks/conditions-effects/#effects-only-on-failed-saves)** | Conditions & Effects | ✅ Enabled | No |
 | **[Apply Attack Effects with Damage](https://nschoenwald.github.io/tweaks/conditions-effects/#apply-attack-effects-with-damage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Repeat Saves at End of Turn](https://nschoenwald.github.io/tweaks/conditions-effects/#repeat-saves-at-end-of-turn)** | Conditions & Effects | ✅ Enabled | No |
-| **[Self Effect Application Prompt](https://nschoenwald.github.io/tweaks/conditions-effects/#self-effect-application-prompt)** | Conditions & Effects | ✅ Enabled | Yes |
+| **[Self Effect Application](https://nschoenwald.github.io/tweaks/conditions-effects/#self-effect-application)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Self-Targeted Activities Target Self](https://nschoenwald.github.io/tweaks/conditions-effects/#self-targeted-activities-target-self)** | Conditions & Effects | ✅ Enabled | No |
 | **[Disable Active Effect Expiry](https://nschoenwald.github.io/tweaks/conditions-effects/#disable-active-effect-expiry)** | Conditions & Effects | ❌ Disabled | No |
 | **[Pact Magic Formula Scaling Fix](https://nschoenwald.github.io/tweaks/utilities/#pact-magic-formula-scaling-fix)** | Utilities & Fixes | ✅ Enabled | No |
@@ -175,7 +175,7 @@ https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest/download/module
 
 ### Requirements
 * **Foundry VTT**: Version 14.371 or later (maximum 14)
-* **[Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks)**: 14.30.0 or later (Foundry offers to install it along with this module)
+* **[Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks)**: 14.32.0 or later (Foundry offers to install it along with this module)
 * **DnD5e System**: Version 6.1.2 to 6.1.x (verified with 6.1.2)
 
 ---

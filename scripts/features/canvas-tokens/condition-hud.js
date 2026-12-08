@@ -11,6 +11,7 @@
  * @updated v14.64.0 (gear in the hint line opens the Hidden Statuses setting)
  * @updated v14.71.3 (suppresses Monk's Little Details' Token HUD status changes while active; groups sorted A–Z)
  * @updated v14.71.4 (Personal setting: Use World Setting / On / Off, can turn it on when the GM left it off)
+ * @updated v14.154.0 (Hidden Statuses stored as an array)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { isFeatureOnForUser } from "../../utils/personal-override.js";
@@ -44,7 +45,7 @@ import { coreApi } from "../../core-integration.js";
 const BODY_CLASS = "nd5t-condition-hud";
 
 /** Statuses hidden by default: the long-term survival conditions rarely used in combat. */
-export const DEFAULT_HIDDEN_STATUSES = "dehydration, malnutrition, suffocation";
+export const DEFAULT_HIDDEN_STATUSES = ["dehydration", "malnutrition", "suffocation"];
 
 function _isActive() {
     return isFeatureOnForUser("enableConditionHud", "clientConditionHud");
