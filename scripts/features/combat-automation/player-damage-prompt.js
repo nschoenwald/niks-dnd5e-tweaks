@@ -13,12 +13,13 @@
  * @updated v14.120.2 (attack lookup through the shared attack-lookup helper; no guessing an attack for unlinked damage)
  * @updated v14.121.1 (Apply and Undo work only once per click; half damage rounded like dnd5e; flag sync reads V14 deletions; notices localized)
  * @updated v14.147.0 (No longer writes or reads dnd5e message flags; dropped 6.0 fallbacks)
+ * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { midiAutoAppliesDamage, isMidiMessage, isWm5eActive } from "../../utils/module-compat.js";
 import { evasionAppliesToActivity } from "./evasion.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitSocket, emitToActiveGM } from "../../utils/socket-router.js";
 import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
 
 /**
@@ -2063,12 +2064,20 @@ function _requestMarkApplied(messageId, deltas) {
         _markMessageApplied(messageId, deltas);
     } else {
         debug("Player Damage Prompt | Emitting socket to mark message applied:", messageId);
-        game.socket.emit(`module.${MODULE_ID}`, {
-            type: "damagePromptApplied",
-            messageId,
-            deltas
-        });
+        _emitToFlagWriter({ type: "damagePromptApplied", messageId, deltas }, authorId);
     }
+}
+
+/**
+ * Send a flag request to the client that writes it: the active GM, else the prompt's author (the handler accepts
+ * either, see onSocketMessage).
+ * @param {object} data
+ * @param {string} authorId
+ */
+function _emitToFlagWriter(data, authorId) {
+    if (game.users.activeGM) emitToActiveGM(data);
+    else if (game.users.get(authorId)?.active) emitSocket(data, { to: authorId });
+    else ui.notifications?.warn("ND5T.NoGMConnected", { localize: true });
 }
 
 /**
@@ -2083,10 +2092,7 @@ function _requestUnmarkApplied(messageId) {
         _unmarkMessageApplied(messageId);
     } else {
         debug("Player Damage Prompt | Emitting socket to unmark message applied:", messageId);
-        game.socket.emit(`module.${MODULE_ID}`, {
-            type: "damagePromptUnapplied",
-            messageId
-        });
+        _emitToFlagWriter({ type: "damagePromptUnapplied", messageId }, authorId);
     }
 }
 

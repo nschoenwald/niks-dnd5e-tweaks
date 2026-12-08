@@ -418,6 +418,7 @@
   "ND5T.AttackEffectsOnDamage.Dialog.OnlyTarget": "Nur auf {target}",
   "ND5T.AttackEffectsOnDamage.Dialog.AllTargets": "Auf jedes Ziel",
   "ND5T.AttackEffectsOnDamage.NoGM": "Dafür muss eine Spielleitung verbunden sein.",
+  "ND5T.NoGMConnected": "Dafür muss eine Spielleitung verbunden sein.",
   "ND5T.AttackEffectsOnDamage.Error": "Die Änderung ist fehlgeschlagen. Details in der Konsole.",
   "ND5T.AttackEffectsOnDamage.Skipped.size": "Nicht angewendet: Ziel ist zu groß",
   "ND5T.AttackEffectsOnDamage.Skipped.crit": "Nicht angewendet: nur bei kritischem Treffer",

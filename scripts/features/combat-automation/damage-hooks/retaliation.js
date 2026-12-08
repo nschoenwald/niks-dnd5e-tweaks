@@ -22,6 +22,7 @@ import { MODULE_ID, debug } from "../../../context.js";
 import { postRoll } from "./rolls.js";
 import { areTokensWithin } from "../../../utils/token-distance.js";
 import { attackInfo, attackerToken, effectSource, tokenOf } from "./source.js";
+import { matchesItem } from "../../../utils/item-match.js";
 
 export const AGATHYS_FLAG = "armorOfAgathys";
 
@@ -39,10 +40,7 @@ const _done = new Set();
  * @returns {boolean}
  */
 function _isAgathys(item) {
-    if (!item) return false;
-    const identifier = item.system?.identifier;
-    if (identifier) return identifier === "armor-of-agathys";
-    return /^armor of agathys$/i.test(item.name ?? "");
+    return matchesItem(item, { identifiers: ["armor-of-agathys"], names: /^armor of agathys$/i });
 }
 
 /**

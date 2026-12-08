@@ -5,6 +5,10 @@
  * new message can't be forgotten in a central list (the delegated Area Spell damage roll was dropped that way in
  * 14.92.0 – 14.118.0). A message's name is its `action`, or its `type` for the older payloads.
  *
+ * Sending goes through `emitSocket` (everyone, or named users only, through the server's `recipients` option) and
+ * `emitToActiveGM` (the active GM only; tells the user when no GM is connected instead of dropping the request).
+ * Payloads keep their own fields: handlers may still check a `userId` in them.
+ *
  * The server passes the real sender's id as the listener's second argument; handlers authorize with it, never with
  * ids in the payload.
  *
@@ -13,6 +17,7 @@
  *
  * @introduced v14.120.0
  * @updated v14.147.0 (started first in "ready", before the migrations)
+ * @updated v14.155.1 (emitSocket and emitToActiveGM)
  */
 import { MODULE_ID, debug } from "../context.js";
 
@@ -43,6 +48,38 @@ export function initSocketRouter() {
     _listening = true;
     game.socket.on(`module.${MODULE_ID}`, _dispatch);
     debug(`Socket router | Listening for ${_handlers.size} message types`);
+}
+
+/**
+ * Send a message on the module's channel. The sender's own client never receives it.
+ * @param {object} data  The payload; its `action` names the handler.
+ * @param {object} [options]
+ * @param {User|string|Array<User|string>} [options.to]  Only these users (or user ids). Omitted: every connected client.
+ * @returns {boolean}  False when `to` named nobody.
+ */
+export function emitSocket(data, { to } = {}) {
+    const recipients = (to === undefined) ? null : [to].flat().map(u => u?.id ?? u).filter(id => typeof id === "string");
+    if (recipients && !recipients.length) return false;
+    game.socket.emit(`module.${MODULE_ID}`, data, recipients ? { recipients } : {});
+    return true;
+}
+
+/**
+ * Send a message to the active GM only.
+ * @param {object} data  The payload; its `action` names the handler.
+ * @param {object} [options]
+ * @param {string|(() => void)} [options.notify]  When no GM is connected: a localization key to show as a warning, or
+ *   a function that tells the user itself. Omitted: nothing is shown.
+ * @returns {boolean}  False when no GM is connected (nothing was sent).
+ */
+export function emitToActiveGM(data, { notify } = {}) {
+    const gm = game.users.activeGM;
+    if (!gm) {
+        if (typeof notify === "function") notify();
+        else if (notify) ui.notifications?.warn(notify, { localize: true });
+        return false;
+    }
+    return emitSocket(data, { to: gm });
 }
 
 /**

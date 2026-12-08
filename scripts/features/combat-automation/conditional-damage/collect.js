@@ -263,7 +263,7 @@ export function getActiveConditionalBonuses(actor, { item = null, activity = nul
     }
 
     // --- 5. Brutal Strike (2024 Modern Rules: @scale.barbarian.brutal-strike on Barbarian's turn, once per turn) ---
-    // Not offered while Brutal Strike automation (brutal-strike.js) adds the damage to the attacks it was chosen on.
+    // Not offered while Brutal Strike automation (brutal-strike/) adds the damage to the attacks it was chosen on.
     // Off-turn, already used or not Strength-based: offered unticked, so a player can still correct a missed choice.
     const brutalCheck = (isModernRules() && !brutalStrikeAutomated() && actorHasBrutalStrike(actor))
         ? strengthAttackCheck(item, activity, config, actor)

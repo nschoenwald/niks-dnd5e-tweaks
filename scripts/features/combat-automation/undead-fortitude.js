@@ -4,8 +4,10 @@
  * (DC 5 + the damage taken) and stays at 1 HP on a success. Radiant damage and critical hits skip the save.
  *
  * @introduced v14.65.0
+ * @updated v14.155.1 (feature found through the shared item matcher)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
+import { matchesItem } from "../../utils/item-match.js";
 
 /**
  * Undead Fortitude
@@ -35,10 +37,10 @@ import { MODULE_ID, getSetting, debug } from "../../context.js";
 const HP_KEY = "system.attributes.hp.value";
 
 /** Known item identifiers (2014 & 2024 Zombie, Ogre Zombie, …). */
-const KNOWN_IDENTIFIERS = new Set(["undead-fortitude"]);
+const KNOWN_IDENTIFIERS = ["undead-fortitude"];
 
-/** Name fallbacks for feats without an identifier (homebrew / imported statblocks), lowercase. */
-const NAME_FALLBACKS = ["undead fortitude"];
+/** Name fallback for feats without the identifier (homebrew / imported statblocks). */
+const NAME_FALLBACKS = /\bundead fortitude\b/i;
 
 /**
  * Whether Radiant damage got through, per damage application options object.
@@ -64,9 +66,7 @@ const _pending = new Set();
 function _getUndeadFortitude(actor) {
     for (const item of actor.items ?? []) {
         if (item.type !== "feat") continue;
-        const identifier = item.identifier ?? item.system?.identifier ?? "";
-        const name = (item.name ?? "").toLowerCase();
-        if (KNOWN_IDENTIFIERS.has(identifier) || NAME_FALLBACKS.some(f => name.includes(f))) {
+        if (matchesItem(item, { identifiers: KNOWN_IDENTIFIERS, names: NAME_FALLBACKS })) {
             return { name: item.name };
         }
     }

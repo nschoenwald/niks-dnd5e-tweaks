@@ -8,11 +8,12 @@
  * @updated v14.118.1 (socket requests are checked against the sender)
  * @updated v14.119.0 (the save is triggered by the melee attack's damage roll, no AC check)
  * @updated v14.120.0 (socket messages registered with the socket router)
+ * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getMidiWorkflow, isMidiActive } from "../../utils/module-compat.js";
 import { singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 
 /**
  * Holy Aura
@@ -264,11 +265,9 @@ function _requestSave(item, token) {
         _runSave(item.uuid, token.uuid).catch(err => console.error(`${MODULE_ID} | Holy Aura: save failed`, err));
         return;
     }
-    if (!gm) {
-        ui.notifications?.warn(game.i18n.format("ND5T.HolyAura.NoGM", { name: token.name }));
-        return;
-    }
-    game.socket.emit(`module.${MODULE_ID}`, { action: SOCKET_ACTION, userId: gm.id, itemUuid: item.uuid, tokenUuid: token.uuid });
+    emitToActiveGM({ action: SOCKET_ACTION, userId: gm?.id, itemUuid: item.uuid, tokenUuid: token.uuid }, {
+        notify: () => ui.notifications?.warn(game.i18n.format("ND5T.HolyAura.NoGM", { name: token.name }))
+    });
 }
 
 /**

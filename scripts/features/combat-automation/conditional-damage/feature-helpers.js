@@ -4,11 +4,9 @@
  */
 import { MODULE_ID, debug } from "../../../context.js";
 import { resolveAttackForDamage } from "./attack-cache.js";
+import { findItem, identifierOf, safeFromUuid } from "../../../utils/item-match.js";
 
-/** Identifier of an item, lower case. */
-export function identifierOf(item) {
-    return (item?.system?.identifier || item?.identifier || "").toLowerCase();
-}
+export { identifierOf };
 
 /**
  * Find a feature item on an actor by identifier, or by an anchored name pattern for items without one.
@@ -20,10 +18,7 @@ export function identifierOf(item) {
  * @returns {Item5e|null}
  */
 export function findFeature(actor, identifiers, namePattern = null, filter = () => true) {
-    if (!actor?.items) return null;
-    return actor.items.find(i => (i.type === "feat") && filter(i)
-        && (identifiers.includes(identifierOf(i))
-            || Boolean(namePattern?.test((i.name || "").replace(/[‘’`]/g, "'").trim())))) ?? null;
+    return findItem(actor, { identifiers, names: namePattern }, { types: ["feat"], filter });
 }
 
 /**
@@ -376,11 +371,7 @@ export function effectsFrom(actor, namePattern, identifiers, originActor = null)
  * @returns {object|null}
  */
 export function safeUuid(uuid) {
-    try {
-        return fromUuidSync(uuid, { strict: false }) ?? null;
-    } catch {
-        return null;
-    }
+    return safeFromUuid(uuid);
 }
 
 /**

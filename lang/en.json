@@ -432,6 +432,7 @@
   "ND5T.AttackEffectsOnDamage.Dialog.OnlyTarget": "Only to {target}",
   "ND5T.AttackEffectsOnDamage.Dialog.AllTargets": "To every target",
   "ND5T.AttackEffectsOnDamage.NoGM": "A GM must be connected to change this.",
+  "ND5T.NoGMConnected": "A GM must be connected to do this.",
   "ND5T.AttackEffectsOnDamage.Error": "The change failed. See the console for details.",
   "ND5T.AttackEffectsOnDamage.Skipped.size": "Not applied: the target is too large",
   "ND5T.AttackEffectsOnDamage.Skipped.crit": "Not applied: only on a Critical Hit",

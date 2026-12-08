@@ -9,6 +9,7 @@ import { getBehaviorActivity, getConcentrationEffect } from "./activity.js";
 import { hasManualDamage } from "./config.js";
 import { pendingDamageTargets } from "./state.js";
 import { getResponsiblePlayer } from "../../../utils/responsible-user.js";
+import { emitSocket } from "../../../utils/socket-router.js";
 
 /**
  * Use the emanation's damage activity against the given tokens without consuming resources,
@@ -85,13 +86,13 @@ export async function executeAreaSpell(behavior, tokens) {
             }
         });
         if (damageRoller && results?.message?.id && activity.damage?.parts?.length) {
-            game.socket.emit(`module.${MODULE_ID}`, {
+            emitSocket({
                 action: "damageEmanationRollDamage",
                 userId: damageRoller.id,
                 messageId: results.message.id,
                 targets: messageSystem.targets,
                 kind: activity.type
-            });
+            }, { to: damageRoller });
             debug(`Area Spells | Asked ${damageRoller.name} to roll the damage of ${activity.item.name}`);
         }
     } finally {

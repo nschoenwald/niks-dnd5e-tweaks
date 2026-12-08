@@ -6,10 +6,12 @@
  * @introduced v14.50.0
  * @updated v14.105.0 (Source helpers shared with Circle of Power; German name fallbacks removed)
  * @updated v14.139.0 (Spell Resistance: resistance to the damage of spells)
+ * @updated v14.155.1 (features found through the shared item matcher)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getMidiSourceItem, isMidiActive } from "../../utils/module-compat.js";
 import { patchMethod } from "../../utils/patch-helper.js";
+import { findItem, identifierOf, matchesName } from "../../utils/item-match.js";
 
 /**
  * Magic Resistance
@@ -68,8 +70,8 @@ const KNOWN_IDENTIFIERS = {
  * @type {Array<[string, Omit<MagicResistanceProfile, "name">]>}
  */
 const NAME_FALLBACKS = [
-    ["magic resistance", KNOWN_IDENTIFIERS["magic-resistance"]],
-    ["spell resistance", KNOWN_IDENTIFIERS["spell-resistance"]]
+    [/\bmagic resistance\b/i, KNOWN_IDENTIFIERS["magic-resistance"]],
+    [/\bspell resistance\b/i, KNOWN_IDENTIFIERS["spell-resistance"]]
 ];
 
 /** Consumable subtypes that are always magical. */
@@ -109,11 +111,9 @@ function _getResistanceProfiles(actor) {
     }
 
     for (const item of actor.items ?? []) {
-        const identifier = item.identifier ?? item.system?.identifier ?? "";
-        let profile = KNOWN_IDENTIFIERS[identifier];
+        let profile = KNOWN_IDENTIFIERS[identifierOf(item)];
         if (!profile && (item.type === "feat")) {
-            const name = (item.name ?? "").toLowerCase();
-            profile = NAME_FALLBACKS.find(([fragment]) => name.includes(fragment))?.[1];
+            profile = NAME_FALLBACKS.find(([pattern]) => matchesName(item.name, pattern))?.[1];
         }
         if (profile && _isItemActive(item)) profiles.push({ ...profile, name: item.name });
     }
@@ -240,8 +240,7 @@ function _onPreRollSavingThrow(config, _dialog, message) {
  * @returns {boolean}
  */
 function _hasSpellResistance(actor) {
-    return actor?.items?.some(i => (i.type === "feat") && ((i.system?.identifier === "spell-resistance")
-        || /^spell resistance$/i.test((i.name ?? "").trim()))) ?? false;
+    return Boolean(findItem(actor, { identifiers: ["spell-resistance"], names: /^spell resistance$/i }, { types: ["feat"] }));
 }
 
 /**

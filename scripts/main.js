@@ -12,7 +12,7 @@ import { initCompendiumBrowserColumns } from "./features/ui-visuals/compendium-b
 import { initCompendiumBrowserThumbnails } from "./features/ui-visuals/compendium-browser-thumbnails.js";
 import { initRollModeHighlight } from "./features/ui-visuals/roll-mode-highlight.js";
 import { initChatCardStyling, enableChatCardStyling } from "./features/ui-visuals/chat-card-styling.js";
-import { initRollBreakdownDetails } from "./features/ui-visuals/roll-breakdown-details.js";
+import { initRollBreakdownDetails } from "./features/ui-visuals/roll-breakdown-details/index.js";
 import { initRetroactiveAdvantage } from "./features/ui-visuals/retroactive-advantage.js";
 import { initAutoCollapseDamageTrays } from "./features/ui-visuals/auto-collapse-damage-trays.js";
 
@@ -33,7 +33,7 @@ import { initTeleportTargeting } from "./features/canvas-tokens/teleport-targeti
 
 // Combat & Automation
 import { initAutoRollInitiative } from "./features/combat-automation/auto-roll-initiative.js";
-import { initLegendaryActionPlaceholders } from "./features/combat-automation/legendary-action-placeholders.js";
+import { initLegendaryActionPlaceholders } from "./features/combat-automation/legendary-action-placeholders/index.js";
 import { initAutoRollSaveDamage } from "./features/combat-automation/auto-roll-save-damage.js";
 import { initHealerFeat } from "./features/combat-automation/healer-feat.js";
 import { initLifeDomain } from "./features/combat-automation/life-domain.js";
@@ -77,7 +77,7 @@ import { initConditionRollModes } from "./features/combat-automation/condition-r
 import { initRangedCloseCombat } from "./features/combat-automation/ranged-close-combat.js";
 import { initLongRangeDisadvantage } from "./features/combat-automation/long-range-disadvantage.js";
 import { initRecklessAttack } from "./features/combat-automation/reckless-attack.js";
-import { initBrutalStrike } from "./features/combat-automation/brutal-strike.js";
+import { initBrutalStrike } from "./features/combat-automation/brutal-strike/index.js";
 import { initNoTargetWarning } from "./features/combat-automation/no-target-warning/index.js";
 import { initIndomitableMight } from "./features/combat-automation/indomitable-might.js";
 import { initBladesongBladework, refreshBladesongActors } from "./features/combat-automation/bladesong-bladework.js";
@@ -90,7 +90,7 @@ import { initSuppressBloodiedDead } from "./features/combat-automation/suppress-
 import { initCombatExpTracker } from "./features/combat-automation/combat-exp-tracker.js";
 import { initPreventGroupActorRolls } from "./features/combat-automation/prevent-group-actor-rolls.js";
 import { initAggregateShortRestRolls } from "./features/combat-automation/aggregate-short-rest-rolls.js";
-import { initWeaponMasteries } from "./features/combat-automation/weapon-masteries.js";
+import { initWeaponMasteries } from "./features/combat-automation/weapon-masteries/index.js";
 import { initConditionalDamage } from "./features/combat-automation/conditional-damage/index.js";
 import { initGreatWeaponFighting } from "./features/combat-automation/great-weapon-fighting.js";
 import { initElementalAdept } from "./features/combat-automation/elemental-adept.js";

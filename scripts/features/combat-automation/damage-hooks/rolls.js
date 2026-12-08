@@ -20,7 +20,7 @@
  * passed to dnd5e's roll workflow: it would make the prompt card the roll's origin.
  */
 import { MODULE_ID, debug, getSetting } from "../../../context.js";
-import { registerSocketHandlers } from "../../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../../utils/socket-router.js";
 import { DAMAGE_TRAY, collapseTrayOnce } from "../../../utils/tray-state.js";
 import { tokenOf, whisperTargets } from "./source.js";
 
@@ -134,12 +134,9 @@ async function _apply(message, actor) {
  */
 async function _requestApply(message, actor) {
     if (actor.isOwner) return _apply(message, actor);
-    const gm = game.users.activeGM;
-    if (!gm) {
-        ui.notifications?.warn(game.i18n.format("ND5T.DamageHooks.NoGM", { name: actor.name }));
-        return;
-    }
-    game.socket.emit(`module.${MODULE_ID}`, { action: APPLY_ACTION, userId: gm.id, messageId: message.id, actorUuid: actor.uuid });
+    emitToActiveGM({ action: APPLY_ACTION, userId: game.users.activeGM?.id, messageId: message.id, actorUuid: actor.uuid }, {
+        notify: () => ui.notifications?.warn(game.i18n.format("ND5T.DamageHooks.NoGM", { name: actor.name }))
+    });
 }
 
 /**

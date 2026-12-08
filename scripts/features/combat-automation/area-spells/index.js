@@ -38,6 +38,7 @@
  * @updated v14.147.0 (Player executor picked with the shared responsible-user rule)
  * @updated v14.151.0 (Open prompt lookup reads the newest messages without copying the message collection)
  * @updated v14.154.0 (Area Spells list stored as an array)
+ * @updated v14.155.1 (socket messages sent only to the user who handles them)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";

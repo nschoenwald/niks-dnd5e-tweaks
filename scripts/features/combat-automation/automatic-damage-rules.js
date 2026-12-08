@@ -12,9 +12,11 @@
  * @updated v14.143.1 (Healer's reroll on healing spells removed: Healer Feat Automation does it, behind its own
  *   sub-setting and only for the 2024 feat; Tavern Brawler's reroll only for the 2024 feat, the 2014 feat keeps the d4)
  * @updated v14.144.0 (Vorpal weapons ignore Resistance to Slashing damage)
+ * @updated v14.155.1 (Unholy Rune recognized by its feature's identifier first)
  */
 import { MODULE_ID, isFeatureActive, log, debug } from "../../context.js";
 import { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedThisTurn } from "./conditional-damage/index.js";
+import { matchesEffect } from "../../utils/item-match.js";
 
 /**
  * Automatic Damage Rules
@@ -268,7 +270,9 @@ function _applyVorpal(config, activity) {
 function _limitUnholyRune(config, activity, actor) {
     const item = activity.item;
     if (item?.type !== "weapon") return;
-    const rune = item.effects?.find(e => (e.type === "enchantment") && !e.disabled && /^unholy rune$/i.test(e.name ?? ""));
+    // The enchantment comes from the World of Warcraft feature with the identifier "unholy"; English name as fallback
+    const rune = item.effects?.find(e => (e.type === "enchantment") && !e.disabled
+        && matchesEffect(e, { identifiers: ["unholy"], names: /^unholy rune$/i }));
     if (!rune) return;
     const turnKey = getCombatTurnKey(getActiveCombat(actor), actor);
     if (!turnKey) return;

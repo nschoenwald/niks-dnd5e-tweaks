@@ -5,6 +5,7 @@
  *
  * @introduced v14.140.0
  * @updated v14.147.0 (the GM only removes a mark for a user who targets the marked creature)
+ * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  *
  * The PHB spell (identifier `guiding-bolt`, 2014 and 2024 alike here) has an effect "Guiding Bolt" on its attack
  * activity: no changes, the Marked status, expiry `sourceEnd` (dnd5e ends it at the end of the caster's next turn, or
@@ -27,7 +28,7 @@ import { getMidiWorkflow, isMidiActive, midiAppliesItemEffects } from "../../uti
 import { addRollModes, singleAttackTarget } from "../../utils/attack-context.js";
 import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 
 const FLAG = "guidingBolt";
 const ROLL_OPTION = "nd5tGuidingBolt";
@@ -128,8 +129,7 @@ async function _removeMark(uuid) {
         await deleteEffect(effect);
         return;
     }
-    const gm = game.users.activeGM;
-    if (gm) game.socket.emit(`module.${MODULE_ID}`, { action: SOCKET_ACTION, userId: gm.id, uuid });
+    emitToActiveGM({ action: SOCKET_ACTION, userId: game.users.activeGM?.id, uuid }, { notify: "ND5T.NoGMConnected" });
 }
 
 /**

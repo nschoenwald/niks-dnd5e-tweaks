@@ -5,8 +5,10 @@
  *
  * @introduced v14.66.0
  * @updated v14.67.0 (Fix load error: flag key no longer read from MODULE_ID at import time)
+ * @updated v14.155.1 (Death Ward effects recognized through the shared item matcher)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
+import { matchesEffect } from "../../utils/item-match.js";
 
 /**
  * Death Ward
@@ -30,8 +32,8 @@ const HP_KEY = "system.attributes.hp.value";
  */
 const flagKey = () => `flags.${MODULE_ID}.deathWard`;
 
-/** Effect names, lowercase: the spell's own name and the PHB 2024 effect name. */
-const EFFECT_NAMES = ["death ward", "protection from death"];
+/** Death Ward effects: from the spell, or (English fallback) named after it or the PHB 2024 effect. */
+const DEATH_WARD = { identifiers: ["death-ward"], names: /\b(?:death ward|protection from death)\b/i };
 
 /**
  * Effects whose deletion is already on its way, by UUID, so two quick hits don't both use the ward.
@@ -46,22 +48,12 @@ const _consumed = new Set();
  * @returns {boolean}
  */
 function _isDeathWard(effect) {
-    const name = (effect.name ?? "").toLowerCase();
-    if (EFFECT_NAMES.some(n => name.includes(n))) return true;
+    if (matchesEffect(effect, DEATH_WARD)) return true;
 
     const changes = effect.system?.changes ?? effect.changes ?? [];
     if (changes.some?.(c => c.key === flagKey())) return true;
 
-    if (effect.getFlag?.(MODULE_ID, "deathWard")) return true;
-
-    try {
-        const origin = effect.origin ? fromUuidSync(effect.origin) : null;
-        const item = origin instanceof Item ? origin : (origin?.parent instanceof Item ? origin.parent : null);
-        if (item?.system?.identifier === "death-ward") return true;
-    } catch {
-        // Origin in an unloaded compendium or a deleted actor
-    }
-    return false;
+    return Boolean(effect.getFlag?.(MODULE_ID, "deathWard"));
 }
 
 /**

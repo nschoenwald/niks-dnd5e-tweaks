@@ -4,6 +4,7 @@
  * initiative with an ally in the same combat, until the next turn starts.
  *
  * @introduced v14.136.0
+ * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  *
  * Alert (PHB 2024): "Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one
  * willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition."
@@ -29,7 +30,7 @@
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { getSummonLeader } from "./summon-initiative.js";
 
 const FLAG = "alertSwap";
@@ -312,12 +313,8 @@ async function _requestSwap(combatId, combatantId, allyId) {
         await _performSwap(combat, holder, allyId, game.user);
         return;
     }
-    const gm = game.users.activeGM;
-    if (!gm) {
-        ui.notifications.warn("ND5T.AlertSwap.NoGM", { localize: true });
-        return;
-    }
-    game.socket.emit(`module.${MODULE_ID}`, { action: SOCKET_ACTION, userId: gm.id, combatId, combatantId, allyId });
+    emitToActiveGM({ action: SOCKET_ACTION, userId: game.users.activeGM?.id, combatId, combatantId, allyId },
+        { notify: "ND5T.AlertSwap.NoGM" });
 }
 
 /**

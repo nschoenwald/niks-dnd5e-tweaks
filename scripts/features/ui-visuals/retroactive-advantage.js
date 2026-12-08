@@ -7,6 +7,7 @@
  * @updated v14.118.1 (socket requests are authorized by the sender id from the server)
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.149.0 (default style: arrows beside the total, after Carolingian UI; paused while Carolingian UI shows its own buttons)
+ * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  *
  * Two styles (setting `retroactiveAdvantageStyle`):
  *  - "arrows" (default): an up arrow left of the roll's total button and a down arrow right of it, the look of
@@ -20,10 +21,10 @@
  * attack, check and save cards when its "Retroactive advantage buttons" setting is on. Then this feature adds
  * nothing (`compactCardsRetroAdvantage`), and the dashboard shows it as handled by that module.
  */
-import { MODULE_ID, getSetting, log, debug, isFeatureActive } from "../../context.js";
+import { getSetting, log, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { compactCardsRetroAdvantage, isMidiMessage } from "../../utils/module-compat.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 
 /**
  * Check if the current user has permission to change the advantage mode on this message.
@@ -181,13 +182,13 @@ export async function requestAdvantageChange(message, mode, rollIndex) {
     if (message.canUserModify(game.user, "update")) {
         await updateMessageRoll(message, mode, rollIndex);
     } else {
-        game.socket.emit(`module.${MODULE_ID}`, {
+        emitToActiveGM({
             action: "retroactiveAdvantageUpdate",
             messageId: message.id,
             mode,
             rollIndex,
             userId: game.user.id
-        });
+        }, { notify: "ND5T.NoGMConnected" });
     }
 }
 

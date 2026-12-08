@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.155.1] - 2026-12-08
+### Changed
+- **Requests that need a GM** (Battle Medic, Brutal Strike, Weapon Masteries, Combat Marks, Guiding Bolt, Repeat Saves, Player Damage Prompt, Retroactive Advantage and others): A player's request now goes only to the GM or player who handles it. When no GM is connected, a notice says so instead of the request silently doing nothing.
+- **Detailed Roll Breakdown**: Bless, Guidance, Bane and Rage are recognized by the spell or feature they come from, so they are labelled in every language, under the effect's own name. Effects that merely contain "rage" in their name (such as *Courage*) are no longer taken for Rage.
+- **Death Ward, Armor of Agathys, Mage Slayer, Battle Medic's Healer's Kit, Pack Tactics, Magic Resistance, Undead Fortitude, Unholy Rune and Guided Precision's Faerie Fire check**: Recognized by their identifier first, the English name only as a fallback.
+
 ## [14.155.0] - 2026-12-08
 ### Added
 - **No-Target Warning**: Spells and features that target someone without rolling an attack or damage (Bless, Aid, Hold Person) now warn in their spell slot dialog too, and targeting a token there puts it on the chat card. A new GM option switches this off.

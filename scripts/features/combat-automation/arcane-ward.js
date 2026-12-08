@@ -4,6 +4,7 @@
  * absorbs the wizard's damage, and Projected Ward offers to absorb damage a nearby creature took.
  *
  * @introduced v14.139.0
+ * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  *
  * The PHB item (identifier `arcane-ward`, 2014 and 2024 alike here) keeps the ward's Hit Points as its uses (maximum
  * `2 × wizard level + Int`, emptied on a Long Rest) and has buttons for creating, damaging and restoring it. This
@@ -25,7 +26,7 @@
  *   with midi-qol, its Reaction marker counts too. Outside combat there is no limit.
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { castWithSlot } from "../../utils/spell-casting.js";
 import { areTokensWithin, tokenDistance } from "../../utils/token-distance.js";
 import { canSee } from "../../utils/creature-sight.js";
@@ -394,12 +395,8 @@ function _requestProject(message) {
         _resolveProject(message, game.user).catch(err => console.error(`${MODULE_ID} | Arcane Ward: Projected Ward failed`, err));
         return;
     }
-    const gm = game.users.activeGM;
-    if (!gm) {
-        ui.notifications.warn("ND5T.ArcaneWard.NoGM", { localize: true });
-        return;
-    }
-    game.socket.emit(`module.${MODULE_ID}`, { action: SOCKET_ACTION, userId: gm.id, messageId: message.id });
+    emitToActiveGM({ action: SOCKET_ACTION, userId: game.users.activeGM?.id, messageId: message.id },
+        { notify: "ND5T.ArcaneWard.NoGM" });
 }
 
 /**

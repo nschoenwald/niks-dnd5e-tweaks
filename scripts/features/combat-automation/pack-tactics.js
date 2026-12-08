@@ -4,6 +4,7 @@
  *              attack roll against a creature if one of their allies who isn't Incapacitated is within 5 feet of it.
  *
  * @introduced v14.145.0
+ * @updated v14.155.1 (feature found through the shared item matcher)
  *
  * How it works
  *  - dnd5e.preRollAttack: the attacker has a feature with the identifier `pack-tactics` (English name "Pack Tactics"
@@ -18,6 +19,7 @@ import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { getMidiWorkflow } from "../../utils/module-compat.js";
 import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
 import { hasAllyNear } from "../../utils/allies.js";
+import { findItem } from "../../utils/item-match.js";
 
 const IDENTIFIER = "pack-tactics";
 
@@ -28,8 +30,7 @@ const IDENTIFIER = "pack-tactics";
  */
 function _packTactics(actor) {
     if (actor.getFlag?.(MODULE_ID, "packTactics")) return true;
-    const item = actor.items?.find(i => (i.type === "feat") && ((i.system?.identifier === IDENTIFIER)
-        || /^pack tactics\b/i.test((i.name ?? "").trim())));
+    const item = findItem(actor, { identifiers: [IDENTIFIER], names: /^pack tactics\b/i }, { types: ["feat"] });
     if (!item) return null;
     // Summon Beast: only the Land and Water forms have it
     if (/land and water/i.test(item.name ?? "") && (Number(actor.system?.attributes?.movement?.fly) > 0)) return null;

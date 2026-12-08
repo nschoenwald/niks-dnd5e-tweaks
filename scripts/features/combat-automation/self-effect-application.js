@@ -21,6 +21,7 @@
  *                    dnd5e's own code; self cards recognized by the activity's Self target; player opt-out only
  *                    turns off automatic application; old whispered cards are inactive)
  * @updated v14.155.0 (isAlwaysTreatedAsSelf, so No-Target Warning skips Always Treat as Self items)
+ * @updated v14.155.1 (Apply on self cards runs through the shared effect tray helper)
  */
 import { MODULE_ID, getSetting, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -28,6 +29,7 @@ import { midiAppliesItemEffects } from "../../utils/module-compat.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
 import { EFFECT_TRAY, collapseTrayOnce } from "../../utils/tray-state.js";
 import { parseListValue } from "../../utils/list-value.js";
+import { registerEffectTrayHandler, applyEffectsToActor } from "../../utils/effect-tray.js";
 
 /*
  * Self cards
@@ -54,9 +56,9 @@ import { parseListValue } from "../../utils/list-value.js";
  *    with Undo for owners) or runs from an earlier use ("Active"). Read from the actor's effects on every refresh
  *    (`system.origin.message` and `_stats` source), so nothing is stored on the card. Effect create / update / delete
  *    refreshes the rendered trays of that actor.
- *  - `EffectApplicationElement#_onApplyEffects` (self cards only): applies to the card's actor, whatever is targeted
- *    or selected. Effects Only on Failed Saves wraps the same method; self cards have no save results, so it hands
- *    them on unchanged.
+ *  - Apply (self cards only, through the shared effect tray helper `utils/effect-tray.js`): applies to the card's
+ *    actor, whatever is targeted or selected. Effects Only on Failed Saves runs after it; self cards have no save
+ *    results, so it leaves them unchanged.
  *  - `EffectApplicationElement#_prepareEffectData` (self cards only): an effect named only "Use", "Cast", "Utility"
  *    or "Effect" gets the item's name.
  *  - The tray collapses once per client when every effect is applied or active; otherwise the first effect still to
@@ -83,13 +85,13 @@ export function initSelfEffectApplication() {
     }
 
     patchMethod(USAGE_CONTEXT, _prepareUsageContext, "WRAPPER");
+    registerEffectTrayHandler({ owner: "Self Effect Application", order: 0, prepare: _prepareTrayPlan });
 
     let patchedTray = false;
     const patchTray = () => {
         if (patchedTray) return;
         patchedTray = true;
         patchMethod(`${TRAY}.buildEffectsList`, _buildEffectsList, "WRAPPER");
-        patchMethod(`${TRAY}._onApplyEffects`, _onApplyEffects, "MIXED");
         patchMethod(`${TRAY}._prepareEffectData`, _prepareEffectData, "WRAPPER");
     };
     if (foundry.utils.getProperty(globalThis, `${TRAY}.buildEffectsList`)) patchTray();
@@ -252,31 +254,6 @@ function _effectState(actor, sourceUuid, message) {
 // ── Applying ─────────────────────────────────────────────────────────
 
 /**
- * Apply effects to an actor the way the tray's Apply button does, through dnd5e's `_prepareEffectData`.
- * @param {EffectApplicationElement} tray  A tray (rendered or detached) whose `chatMessage` is the usage card.
- * @param {Actor5e} actor
- * @param {ActiveEffect5e[]} effects
- * @returns {Promise<number>}  How many effects were created or turned back on.
- */
-async function _applyToActor(tray, actor, effects) {
-    const data = [];
-    const updates = [];
-    for (const effect of effects) {
-        try {
-            const operation = await tray._prepareEffectData(effect, actor);
-            (operation.action === "create" ? data : updates).push(operation.data);
-        } catch (err) {
-            Hooks.onError("EffectApplicationElement._prepareEffectData", err, { notify: "warn", log: "warn" });
-        }
-    }
-    const operations = [];
-    if (data.length) operations.push({ data, action: "create", documentName: "ActiveEffect", parent: actor });
-    if (updates.length) operations.push({ updates, action: "update", documentName: "ActiveEffect", parent: actor });
-    if (operations.length) await foundry.documents.modifyBatch(operations);
-    return data.length + updates.length;
-}
-
-/**
  * Hook dnd5e.postUseActivity: apply the card's effects that are on the Auto-Apply list.
  * @param {Activity} activity
  * @param {object} usageConfig
@@ -299,7 +276,7 @@ async function _onPostUseActivity(activity, usageConfig, results) {
         const tray = document.createElement("effect-application");
         if (typeof tray._prepareEffectData !== "function") return;
         tray.chatMessage = message;
-        const count = await _applyToActor(tray, card.actor, effects);
+        const count = await applyEffectsToActor(tray, card.actor, effects);
         debug(`Self Effect Application | Applied ${count} effect(s) of "${activity.item?.name}" to ${card.actor.name}: ${effects.map(e => e.name).join(", ")}`);
     } catch (err) {
         console.error("Nik's DnD5e Tweaks | Self Effect Application: could not apply the effects automatically", err);
@@ -346,20 +323,16 @@ function _buildEffectsList(wrapped, ...args) {
 }
 
 /**
- * Wrapper for EffectApplicationElement#_onApplyEffects: on self cards, apply to the card's actor.
- * @this {EffectApplicationElement}
- * @param {Function} wrapped
- * @returns {Promise<void>}
+ * Effect tray handler: on self cards, apply to the card's actor.
+ * @param {EffectApplicationElement} tray
+ * @param {import("../../utils/effect-tray.js").EffectTrayPlan} plan
  */
-async function _onApplyEffects(wrapped, ...args) {
-    const card = getSelfCard(this.chatMessage);
-    if ((card?.kind !== "self") || !card.actor.isOwner) return wrapped(...args);
-
-    const effects = this.effects.filter(e => this.effectChecked(e.uuid));
-    await _applyToActor(this, card.actor, effects);
-    if (game.settings.get("dnd5e", "autoCollapseChatTrays") !== "manual") {
-        this.querySelector(".collapsible")?.dispatchEvent(new PointerEvent("click", { bubbles: true, cancelable: true }));
-    }
+function _prepareTrayPlan(tray, plan) {
+    if (!_isActive()) return;
+    const card = getSelfCard(tray.chatMessage);
+    if ((card?.kind !== "self") || !card.actor.isOwner) return;
+    plan.targets = [{ uuid: card.actor.uuid, doc: card.actor, actor: card.actor, effects: plan.checked }];
+    plan.changed = true;
 }
 
 /**

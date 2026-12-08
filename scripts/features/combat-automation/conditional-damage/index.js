@@ -41,6 +41,7 @@
  * @updated v14.143.0 (Cunning Strike: one or two dropdowns under Sneak Attack take the option's dice off and post its card)
  * @updated v14.145.0 (Sneak Attack's ally check moved to utils/allies.js, shared with Pack Tactics)
  * @updated v14.147.0 (Attack check by message type instead of the pre-6.0 flag)
+ * @updated v14.155.1 (feature lookups through the shared item matcher; Faerie Fire outline recognized by the spell's identifier first)
  */
 import { log, debug } from "../../../context.js";
 import { lastAttackRollsByActor, meleeHits, pruneStaleAttackRolls, recordAttackRoll, recordMeleeHit } from "./attack-cache.js";

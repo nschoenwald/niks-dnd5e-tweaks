@@ -7,6 +7,7 @@
  * @introduced v14.141.0
  * @updated v14.146.0 (saves only on damage: Dominate Person, Dominate Beast, Dominate Monster, Enslave…)
  * @updated v14.147.0 (Shared responsible-user rule)
+ * @updated v14.155.1 (socket requests sent only to the user who handles them)
  *
  * Which effects (`_repeatSaveFor`): active effects on the creature whose source activity or item says the target
  * repeats the save at the end of each of its turns and a success ends it. Known spells by identifier (2014 and 2024),
@@ -44,7 +45,7 @@
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { deleteEffects } from "../../utils/effect-deletion.js";
 import { addRollModes } from "../../utils/attack-context.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitSocket, emitToActiveGM } from "../../utils/socket-router.js";
 import { getResponsiblePlayer } from "../../utils/responsible-user.js";
 
 const CARD_FLAG = "repeatSave";
@@ -295,7 +296,7 @@ function _requestDialog(message, actor) {
         _rollSave(message.id);
         return;
     }
-    game.socket.emit(`module.${MODULE_ID}`, { action: "repeatSaveDialog", userId: player.id, messageId: message.id });
+    emitSocket({ action: "repeatSaveDialog", userId: player.id, messageId: message.id }, { to: player });
 }
 
 /**
@@ -392,8 +393,8 @@ function _onRollSavingThrow(rolls, { ability, subject } = {}) {
             .catch(err => console.error(`${MODULE_ID} | Repeat Saves: could not resolve the save`, err));
         return;
     }
-    const gm = game.users.activeGM;
-    if (gm) game.socket.emit(`module.${MODULE_ID}`, { action: "repeatSaveResult", userId: gm.id, messageId: pending.messageId, result });
+    emitToActiveGM({ action: "repeatSaveResult", userId: game.users.activeGM?.id, messageId: pending.messageId, result },
+        { notify: "ND5T.NoGMConnected" });
 }
 
 /**

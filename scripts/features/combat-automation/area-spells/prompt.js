@@ -7,7 +7,7 @@ import { getBehaviorActivity } from "./activity.js";
 import { CLAIM_TIMEOUT_MS } from "./config.js";
 import { executeAreaSpell, rollDelegatedDamage } from "./execute.js";
 import { claimedPrompts, pendingClaims, promptLocks, triggeredLocal } from "./state.js";
-import { registerSocketHandlers } from "../../../utils/socket-router.js";
+import { registerSocketHandlers, emitSocket } from "../../../utils/socket-router.js";
 import { newestMessages } from "../../../utils/recent-messages.js";
 
 /**
@@ -307,9 +307,9 @@ async function _claimPrompt(message, affected) {
             pendingClaims.delete(requestId);
             resolve(granted);
         });
-        game.socket.emit(`module.${MODULE_ID}`, {
+        emitSocket({
             action: "damageEmanationResolve", requestId, userId: game.user.id, ...data
-        });
+        }, { to: authority });
     });
 }
 
@@ -398,9 +398,9 @@ function onSocketMessage(data, senderId) {
         })
         .then(granted => {
             if (!data.requestId) return;
-            game.socket.emit(`module.${MODULE_ID}`, {
+            emitSocket({
                 action: "damageEmanationClaimResult", requestId: data.requestId, userId: sender.id, granted
-            });
+            }, { to: sender });
         });
 }
 

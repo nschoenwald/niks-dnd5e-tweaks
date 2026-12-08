@@ -5,6 +5,7 @@
  *              rolls, saving throws and ability checks. Marks the rules use up after one roll are removed by it.
  *
  * @introduced v14.145.0
+ * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  *
  * The official modules give these features an Active Effect without changes ("can be used for tracking but does
  * not automate the Advantage", in their Foundry Notes), because dnd5e's effect changes only see the roller's own
@@ -47,7 +48,7 @@ import { addRollModes, attackerToken, singleAttackTarget } from "../../utils/att
 import { canSee, senseRange, setInvisibilityOverride } from "../../utils/creature-sight.js";
 import { areTokensWithin, tokenDistance } from "../../utils/token-distance.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { resolveSaveSource } from "./magic-resistance.js";
 
 const FLAG = "combatMark";
@@ -589,7 +590,7 @@ async function _removeMark(uuid) {
         await deleteEffect(effect);
         return;
     }
-    if (game.users.activeGM) game.socket.emit(`module.${MODULE_ID}`, { action: SOCKET_ACTION, uuid });
+    emitToActiveGM({ action: SOCKET_ACTION, uuid }, { notify: "ND5T.NoGMConnected" });
 }
 
 /**

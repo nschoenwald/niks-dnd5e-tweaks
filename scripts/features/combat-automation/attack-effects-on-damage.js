@@ -11,12 +11,13 @@
  *                    random and combined effects)
  * @updated v14.146.0 (attack result lookup moved to utils/attack-lookup.js)
  * @updated v14.151.0 (effect tray collapsed through the shared tray helper)
+ * @updated v14.155.1 (sends only to the active GM)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { getAttackOutcome, getUsageCard } from "../../utils/attack-lookup.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { EFFECT_TRAY, collapseTrayOnce } from "../../utils/tray-state.js";
 
 /*
@@ -620,11 +621,7 @@ async function _request(request) {
     const message = game.messages.get(request.messageId);
     const needsGM = (request.op !== "status") || !message?.isOwner;
     if (!needsGM || game.user.isGM) return _execute(request, game.user);
-    if (!game.users.activeGM) {
-        ui.notifications.warn(game.i18n.localize("ND5T.AttackEffectsOnDamage.NoGM"));
-        return;
-    }
-    game.socket.emit(`module.${MODULE_ID}`, { action: "attackEffectCard", ...request });
+    emitToActiveGM({ action: "attackEffectCard", ...request }, { notify: "ND5T.AttackEffectsOnDamage.NoGM" });
 }
 
 /**

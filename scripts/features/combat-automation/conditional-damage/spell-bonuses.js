@@ -7,6 +7,10 @@ import { castTurnOf, hasUsedBonusThisTurn } from "./combat-turn.js";
 import { castWithSlot } from "../../../utils/spell-casting.js";
 import { isModernRules } from "./core-bonuses.js";
 import { activeFeatureEffects, classLevels, findFeature, getRollTypes, identifierOf, resolveTargetDocs, resource, safeUuid, sizeRank, usesText } from "./feature-helpers.js";
+import { matchesEffect } from "../../../utils/item-match.js";
+
+/** Faerie Fire's outline: from the spell, or (English fallback) named Outlined / Faerie Fire. */
+const FAERIE_FIRE = { identifiers: ["faerie-fire"], names: /^(?:outlined|faerie fire)\b/i };
 
 /** Spells of the Cartographer Spells table (Forge of the Artificer). */
 const CARTOGRAPHER_SPELLS = new Set([
@@ -170,7 +174,7 @@ export function addSpellBonuses(ctx, out) {
         let outlined = false;
         if (!listed && isAttack) {
             outlined = resolveTargetDocs(actor, { config, dialog, message, activity }).some(doc =>
-                (doc.actor?.appliedEffects ?? []).some(e => /^(?:outlined|faerie fire)\b/i.test(e.name ?? "")
+                (doc.actor?.appliedEffects ?? []).some(e => matchesEffect(e, FAERIE_FIRE)
                     && (!e.origin || e.origin.includes(actor.id))));
         }
         // An attack against a creature that doesn't look outlined is offered unticked

@@ -6,9 +6,12 @@
  * @updated v14.67.1 (Pending disadvantage is cleared on every client after the save; entries expire after 2 minutes)
  * @updated v14.118.1 (socket flags are checked against the sender and the attacker's Mage Slayer)
  * @updated v14.120.0 (socket messages registered with the socket router)
+ * @updated v14.155.1 (sends through the socket router's emitSocket)
+ * @updated v14.155.1 (Mage Slayer found through the shared item matcher)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitSocket } from "../../utils/socket-router.js";
+import { findItem } from "../../utils/item-match.js";
 
 /**
  * Mage Slayer — Concentration Breaker
@@ -76,15 +79,7 @@ function _hasMageSlayer(actor) {
 
     if (!actor.items) return false;
 
-    for (const item of actor.items) {
-        const identifier = item.identifier ?? item.system?.identifier ?? "";
-        if (identifier === "mage-slayer" || identifier.startsWith("mage-slayer")) return true;
-
-        const name = (item.name ?? "").toLowerCase();
-        if (name.includes("mage slayer")) return true;
-    }
-
-    return false;
+    return Boolean(findItem(actor, { identifiers: ["mage-slayer"], names: /^mage slayer\b/i }));
 }
 
 /**
@@ -219,7 +214,7 @@ function _processDamageForMageSlayer(defenderActor, amount, options) {
         }
 
         // Sync flag to other clients so the player client has it when rolling
-        game.socket.emit(`module.${MODULE_ID}`, {
+        emitSocket({
             type: "mageSlayerConcentrationDisadvantage",
             attackerUuid: attackerActor.uuid,
             actorId: defenderActor.id,
@@ -301,7 +296,7 @@ function _onRollConcentration(rolls, { subject } = {}) {
         // The entry was synced to every client; clear it there too, or a later concentration save
         // rolled on another client (e.g. the GM's) would still get disadvantage.
         if (getSetting("enableMageSlayerConcentration")) {
-            game.socket.emit(`module.${MODULE_ID}`, {
+            emitSocket({
                 type: "mageSlayerConcentrationCleared",
                 actorId: actor.id,
                 actorUuid: actor.uuid,

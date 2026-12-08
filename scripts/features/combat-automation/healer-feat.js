@@ -8,6 +8,8 @@
  * @updated v14.151.0 (Newest messages read without copying the message collection; Battle Medic dialog: pick the
  *   creature and its Hit Point Die, then use, roll, apply and spend automatically; an explicitly chosen activity's die
  *   is respected; spending happens locally when the applier owns everything; roll card targets were not recognized)
+ * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
+ * @updated v14.155.1 (Healer's Kit found through the shared item matcher)
  *
  * Healer (PHB 2024), Battle Medic: "If you have a Healer's Kit, you can expend one use of it and tend to a creature
  * within 5 feet of yourself as a Utilize action. That creature can expend one of its Hit Point Dice, and you then roll
@@ -47,10 +49,11 @@
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { newestMessages } from "../../utils/recent-messages.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { DAMAGE_TRAY, collapseTrayOnce } from "../../utils/tray-state.js";
+import { findItem } from "../../utils/item-match.js";
 
 const FLAG = "battleMedic";
 const SOCKET_ACTION = "battleMedicSpend";
@@ -138,9 +141,8 @@ function _activityDie(activity) {
  * @returns {Item5e|null}
  */
 function _healersKit(actor) {
-    return actor?.items?.find(i => ((i.system?.identifier === "healers-kit")
-        || /^healer['’]?s kit$/i.test(i.name?.trim() ?? ""))
-        && (Number(i.system?.uses?.max) > 0) && (Number(i.system.uses.value) > 0)) ?? null;
+    return findItem(actor, { identifiers: ["healers-kit"], names: /^healer'?s kit$/i },
+        { filter: i => (Number(i.system?.uses?.max) > 0) && (Number(i.system.uses.value) > 0) });
 }
 
 /**
@@ -406,12 +408,8 @@ async function _healWithChoice(activities, choice) {
         await _applyHealing(card);
         return;
     }
-    const gm = game.users.activeGM;
-    if (!gm) {
-        ui.notifications.warn("ND5T.HealerFeat.NoGM", { localize: true });
-        return;
-    }
-    game.socket.emit(`module.${MODULE_ID}`, { action: APPLY_ACTION, userId: gm.id, messageId: card.id });
+    emitToActiveGM({ action: APPLY_ACTION, userId: game.users.activeGM?.id, messageId: card.id },
+        { notify: "ND5T.HealerFeat.NoGM" });
 }
 
 /**
@@ -565,12 +563,8 @@ function _onApplyDamage(actor, amount, options) {
         _spend(card, game.user).catch(err => console.error(`${MODULE_ID} | Healer Feat: could not spend`, err));
         return;
     }
-    const gm = game.users.activeGM;
-    if (!gm) {
-        ui.notifications.warn("ND5T.HealerFeat.NoGM", { localize: true });
-        return;
-    }
-    game.socket.emit(`module.${MODULE_ID}`, { action: SOCKET_ACTION, userId: gm.id, messageId: card.id });
+    emitToActiveGM({ action: SOCKET_ACTION, userId: game.users.activeGM?.id, messageId: card.id },
+        { notify: "ND5T.HealerFeat.NoGM" });
 }
 
 /**

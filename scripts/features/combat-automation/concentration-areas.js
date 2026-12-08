@@ -7,6 +7,7 @@
  * @introduced v14.142.0
  * @updated v14.144.0 (Regions dnd5e deletes as dependents are recognised by id: no "Region … does not exist" error
  *   when one is linked under its MeasuredTemplate uuid, e.g. by midi-qol)
+ * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  *
  * dnd5e (6.1) deletes a concentration effect's dependents (effects, activities, items, actors) when it ends, but its
  * placed areas are Regions, which it never links to the effect. They carry `flags.dnd5e.item` (the item's UUID) and
@@ -30,7 +31,7 @@
  * exists again is skipped.
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 
 const CARD_FLAG = "concentrationAreas";
 const SOCKET_ACTION = "restoreConcentrationAreas";
@@ -161,13 +162,9 @@ function _onRenderChatMessage(message, html) {
             _restore(message, game.user).catch(err => console.error(`${MODULE_ID} | Concentration Areas: restore failed`, err));
             return;
         }
-        const gm = game.users.activeGM;
-        if (!gm) {
-            ui.notifications.warn("ND5T.ConcentrationAreas.NoGM", { localize: true });
-            button.disabled = false;
-            return;
-        }
-        game.socket.emit(`module.${MODULE_ID}`, { action: SOCKET_ACTION, userId: gm.id, messageId: message.id });
+        const sent = emitToActiveGM({ action: SOCKET_ACTION, userId: game.users.activeGM?.id, messageId: message.id },
+            { notify: "ND5T.ConcentrationAreas.NoGM" });
+        if (!sent) button.disabled = false;
     });
 }
 
