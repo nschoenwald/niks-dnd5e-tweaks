@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.157.1] - 2026-12-08
+### Fixed
+- **Projectile Targeting**: The creatures you click are no longer targeted along the way. Each ray's and dart's roll still goes against the creature you clicked, but your own targets stay as they were, so modules that show targets (such as Smart Target) no longer mark every creature you click.
+
 ## [14.157.0] - 2026-12-08
 ### Added
 - **Projectile Targeting**: *Magic Missile*, *Scorching Ray*, *Eldritch Blast*, *Spellfire Flare* and *Steel Wind Strike* no longer need targets before casting. After casting, the canvas shows how many darts, rays or beams the spell level gives, and you click a creature for each one within range. Each ray's attack is rolled against the creature you click, followed by its damage on a hit. Magic Missile's darts are placed first and then strike together. Every creature gets its own damage card, so applying damage needs no unchecking. Esc stops, and the chat card's Continue button picks up the rest.

@@ -6,6 +6,7 @@
  *              then damage on a hit); darts are placed first and rolled together, one damage card per target.
  *
  * @introduced v14.157.0
+ * @updated v14.157.1 (the clicked creatures are no longer targeted: each roll carries its creature, Smart Target shows nothing)
  */
 
 /*

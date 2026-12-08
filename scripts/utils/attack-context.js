@@ -6,7 +6,29 @@
  *
  * @introduced v14.80.0
  * @updated v14.156.0 (addRollModes records the reason for the Roll Breakdown)
+ * @updated v14.157.1 (target override: Projectile Targeting rolls each ray against its creature without targeting it)
  */
+
+/** Tokens that stand in for the user's targets while a roll made by code runs (see `withAttackTargets`). */
+let _override = null;
+
+/**
+ * Run a roll with these tokens as the attack's targets for the module's target-based rules, without changing the
+ * user's own targets (which other users and modules such as Smart Target would see). One at a time: the override is
+ * cleared when `fn` settles.
+ * @template T
+ * @param {Token[]} tokens
+ * @param {() => Promise<T>} fn
+ * @returns {Promise<T>}
+ */
+export async function withAttackTargets(tokens, fn) {
+    _override = tokens;
+    try {
+        return await fn();
+    } finally {
+        _override = null;
+    }
+}
 
 /**
  * The attacker's token on the viewed scene.
@@ -28,7 +50,7 @@ export function attackerToken(actor, workflow) {
  * @returns {Token[]}
  */
 export function attackTargets(workflow) {
-    const source = workflow?.targets?.size ? workflow.targets : game.user.targets;
+    const source = workflow?.targets?.size ? workflow.targets : (_override ?? game.user.targets);
     return Array.from(source ?? [], t => t?.object ?? t).filter(t => t?.document);
 }
 

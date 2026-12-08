@@ -1,13 +1,14 @@
 /**
  * Projectile Targeting: the picking session and the rolls.
  *
- * - Attacks ("fire"): each click makes the clicked token the user's only target, rolls the attack (dialog unless the
- *   personal setting or a modifier key skips it) and on a hit the damage (crit from that attack). Making the token
- *   the user's target is what dnd5e's hit check and the module's single-target features (conditions, Prone, Pack
- *   Tactics, Long Range…) read.
+ * - Attacks ("fire"): each click rolls the attack against the clicked token (dialog unless the personal setting or
+ *   a modifier key skips it) and on a hit the damage (crit from that attack). The user's own targets are never
+ *   changed (other users and Smart Target would show every ray's target): the token goes into the roll as dnd5e's
+ *   hit check (`config.target` = its AC) and the card's targets, and `withAttackTargets` hands it to the module's
+ *   single-target rules (conditions, Prone, Pack Tactics, Long Range…).
  * - Darts ("collect"): the clicks are gathered first (the darts strike at once), then each target in turn gets one
  *   damage card with one roll per dart, or one combined roll (One Damage Roll per Target).
- * - The user's targets from before are put back at the end. Every roll is linked to the usage card
+ * - Every roll is linked to the usage card
  *   (`system.origin`) and carries `flags.niks-dnd5e-tweaks.projectile` (`card`, `run`, `index`, `attack`, `darts`).
  * - Progress is stored on the usage card (`flags.niks-dnd5e-tweaks.projectiles`), which shows it and a Continue
  *   button (`card.js`).
@@ -15,6 +16,7 @@
 import { MODULE_ID, debug, getSetting } from "../../../context.js";
 import { coreApi } from "../../../core-integration.js";
 import { tokenDistance } from "../../../utils/token-distance.js";
+import { withAttackTargets } from "../../../utils/attack-context.js";
 import { nounLabels, projectileCount, projectileRange, projectileSpec, rollingActivity, scaledActivity } from "./config.js";
 
 /** Usage card ids with a running session. */
@@ -86,7 +88,6 @@ export async function runSession(card, { spec, activity, count, token }) {
     if (remaining <= 0) return;
 
     _running.add(card.id);
-    const savedTargets = Array.from(game.user.targets, t => t.id);
     const run = foundry.utils.randomID();
     const showDialogs = getSetting("projectileRollDialogs") !== false;
     const noun = nounLabels(spec);
@@ -130,7 +131,6 @@ export async function runSession(card, { spec, activity, count, token }) {
     } finally {
         // Not running any more before the last save, so the card's re-render can offer Continue
         _running.delete(card.id);
-        restoreTargets(savedTargets);
         await saveProgress(card, { ...base, shots, status: finalStatus }).catch(err => {
             console.error("Nik's DnD5e Tweaks | Projectile Targeting: saving progress failed:", err);
         });
@@ -138,21 +138,13 @@ export async function runSession(card, { spec, activity, count, token }) {
 }
 
 /**
- * Make one token the user's only target.
+ * dnd5e's target descriptor of a token (what chat cards store in `system.targets`).
  * @param {Token} token
+ * @returns {object|null}
  */
-function targetOnly(token) {
-    canvas.tokens.setTargets([token.id], { mode: "replace" });
-}
-
-/**
- * Put back the targets from before the session (those still on the scene).
- * @param {string[]} ids
- */
-function restoreTargets(ids) {
-    if (!canvas?.ready) return;
-    const present = ids.filter(id => canvas.tokens.get(id));
-    canvas.tokens.setTargets(present, { mode: "replace" });
+function descriptorOf(token) {
+    const field = dnd5e?.dataModels?.chatMessage?.fields?.TargetsField;
+    return field?.getDescriptors?.([token])?.[0] ?? null;
 }
 
 /**
@@ -199,13 +191,15 @@ function isHit(roll) {
  */
 async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots }) {
     const shot = fired + index;
-    targetOnly(target);
+    const descriptor = descriptorOf(target);
+    const targets = descriptor ? [descriptor] : [];
     const flag = { card: card.id, run, index: shot };
-    const rolls = await activity.rollAttack(
-        { event },
+    // The hit check against this token's AC (null: Total Cover / no AC, no check), whatever the user has targeted
+    const rolls = await withAttackTargets([target], () => activity.rollAttack(
+        { event, target: descriptor?.ac ?? null },
         showDialogs ? {} : { configure: false },
-        { data: { system: { origin: card.id }, flags: { [MODULE_ID]: { projectile: flag } } } }
-    );
+        { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: flag } } } }
+    ));
     if (!rolls?.length) return false;
 
     const roll = rolls[0];
@@ -220,11 +214,11 @@ async function fireAttack({ card, activity, target, index, fired, event, run, sh
     const isCritical = !!roll.isCritical;
     const dialog = showDialogs ? {} : { configure: false };
     if (isCritical) dialog.options = { defaultButton: "critical" };
-    await activity.rollDamage(
+    await withAttackTargets([target], () => activity.rollDamage(
         { ability, ammunition, attackMode, isCritical },
         dialog,
-        { data: { system: { origin: card.id }, flags: { [MODULE_ID]: { projectile: { ...flag, attack: attack?.id ?? null } } } } }
-    );
+        { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: { ...flag, attack: attack?.id ?? null } } } } }
+    ));
     return true;
 }
 
@@ -240,13 +234,13 @@ async function rollDarts({ card, activity, picks, run, showDialogs, shots }) {
     let index = 0;
     for (const [token, darts] of groups) {
         if (token.destroyed) continue;
-        targetOnly(token);
+        const descriptor = descriptorOf(token);
         const flag = { card: card.id, run, index: index++, darts, aggregate };
-        const rolls = await activity.rollDamage(
+        const rolls = await withAttackTargets([token], () => activity.rollDamage(
             {},
             showDialogs ? {} : { configure: false },
-            { data: { system: { origin: card.id }, flags: { [MODULE_ID]: { projectile: flag } } } }
-        );
+            { data: { system: { origin: card.id, targets: descriptor ? [descriptor] : [] }, flags: { [MODULE_ID]: { projectile: flag } } } }
+        ));
         if (!rolls?.length) continue;
         shots.push({ token: token.document.uuid, name: token.name, result: "dart", darts });
     }
