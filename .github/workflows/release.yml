@@ -51,13 +51,3 @@ jobs:
             module.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # GitHub can briefly answer 504 for a release asset uploaded seconds earlier; the publish step downloads module.json from the release.
-      - name: Wait for release assets
-        run: sleep 15
-
-      - name: Publish to Foundry VTT
-        uses: cs96and/FoundryVTT-release-package@v1
-        with:
-          package-token: ${{ secrets.FOUNDRY_PACKAGE_TOKEN }}
-          manifest-url: https://github.com/${{ github.repository }}/releases/download/${{ steps.get_version.outputs.VERSION }}/module.json

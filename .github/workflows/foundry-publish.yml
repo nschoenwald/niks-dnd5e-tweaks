@@ -1,0 +1,64 @@
+name: Publish to Foundry VTT
+
+# Pushes the newest GitHub release to the Foundry package list at most once a day, so a run of quick releases
+# lands there as one update. release.yml builds and uploads module.zip / module.json; this workflow only publishes.
+on:
+  schedule:
+    - cron: "0 9 * * *"
+      timezone: "Europe/Berlin"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Publish the newest release even if it was already published"
+        type: boolean
+        default: false
+
+concurrency:
+  group: foundry-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Find the newest release not yet published
+        id: check
+        run: |
+          release=$(gh release view --json tagName,publishedAt,assets)
+          tag=$(jq -r '.tagName' <<< "$release")
+          published=$(jq -r '.publishedAt' <<< "$release")
+
+          # The last successful run of this workflow already published everything released before it started.
+          # Without one (first run), look back one day.
+          since=$(gh run list --workflow foundry-publish.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty')
+          since=${since:-$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)}
+
+          echo "Newest release: $tag, published $published. Last publish run: $since."
+          if [ "${{ inputs.force }}" != "true" ] && [[ ! "$published" > "$since" ]]; then
+            echo "Nothing new to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Fail rather than skip when release.yml hasn't uploaded the manifest, so the next run tries again.
+          if ! jq -e '.assets[] | select(.name == "module.json")' <<< "$release" > /dev/null; then
+            echo "::error::Release $tag has no module.json asset yet."
+            exit 1
+          fi
+
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Foundry VTT
+        if: steps.check.outputs.publish == 'true'
+        uses: cs96and/FoundryVTT-release-package@v1
+        with:
+          package-token: ${{ secrets.FOUNDRY_PACKAGE_TOKEN }}
+          manifest-url: https://github.com/${{ github.repository }}/releases/download/${{ steps.check.outputs.tag }}/module.json
