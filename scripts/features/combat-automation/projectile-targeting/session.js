@@ -77,10 +77,10 @@ export function prepare(card, used) {
 /**
  * Start (or continue) picking for a usage card.
  * @param {ChatMessage} card
- * @param {object} prepared  From `prepare`.
+ * @param {object} prepared  From `prepare`, plus `initialTarget` (the token targeted before casting) on the first run.
  * @returns {Promise<void>}
  */
-export async function runSession(card, { spec, activity, count, token }) {
+export async function runSession(card, { spec, activity, count, token, initialTarget = null }) {
     if (_running.has(card.id)) return;
     const stored = progressOf(card);
     const shots = Array.isArray(stored?.shots) ? [...stored.shots] : [];
@@ -111,6 +111,8 @@ export async function runSession(card, { spec, activity, count, token }) {
             cursorHint: game.i18n.localize("ND5T.ProjectileTargeting.CursorHint"),
             prefer: likelyTargetTest(token),
             minimize: [activity.actor?.sheet, activity.item?.sheet],
+            // Only on the first run (not when continuing from the chat card)
+            initialPicks: (initialTarget && !shots.length) ? [initialTarget] : [],
             canPick: spec.distinct
                 ? target => !shotUuids.has(target.document.uuid) || game.i18n.localize("NFT.TokenPicking.AlreadyPicked")
                 : null,

@@ -10,6 +10,7 @@
  * @updated v14.157.2 (Automated Animations and Boss Loot FX animate each roll toward its creature again)
  * @updated v14.159.0 (enemies marked as likely targets, cursor hint, the caster's sheet minimized; core 14.34.0)
  * @updated v14.159.2 (a single projectile with exactly one creature targeted keeps dnd5e's own flow)
+ * @updated v14.160.0 (the creature targeted before casting takes the first projectile; core 14.35.0)
  */
 
 /*
@@ -23,7 +24,9 @@
  * Flow: `dnd5e.postUseActivity` sets `usageConfig.subsequentActions = false` (dnd5e reads it right after the hook,
  * so its own first attack / damage roll doesn't open) and starts the session with the usage card. Exception: one
  * projectile (Eldritch Blast below level 5, Spellfire Flare at level 1) while the user has exactly one token
- * targeted: dnd5e's flow runs against that target (`usesOwnTarget`). It does not return
+ * targeted: dnd5e's flow runs against that target (`usesOwnTarget`). With several projectiles and exactly one token
+ * targeted, that token takes the first one (core's `initialPicks`: the first ray is rolled at once, the first dart is
+ * placed). It does not return
  * false, so other modules' listeners still run. Without the caster's token on the viewed scene, or without core's
  * API (Nik's Foundry Tweaks 14.33.0), dnd5e's flow runs as before.
  *
@@ -90,6 +93,9 @@ function onPostUseActivity(activity, usageConfig, results) {
             return;
         }
         usageConfig.subsequentActions = false;
+        // The creature targeted before casting takes the first projectile (read now, before anything changes it)
+        const targets = Array.from(game.user.targets).filter(t => t?.document && !t.destroyed);
+        if (targets.length === 1) prepared.initialTarget = targets[0];
         // After dnd5e finished the use (the hook is synchronous)
         setTimeout(() => runSession(card, prepared), 0);
     } catch (err) {

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.160.0] - 2026-12-08
+### Changed
+- **Projectile Targeting**: If you had exactly one creature targeted before casting, it takes the first ray, beam or dart: the first attack is rolled against it right away, or the first dart is placed on it, and you click for the rest. Needs Nik's Foundry Tweaks 14.35.0, which also animates the target arrows.
+
 ## [14.159.2] - 2026-12-08
 ### Changed
 - **Projectile Targeting**: A spell with only one projectile (*Eldritch Blast* below level 5, *Spellfire Flare* at level 1) works as usual when you already have exactly one creature targeted: no clicking on the canvas, the attack goes against your target. With no target or several, you pick on the canvas as before.
