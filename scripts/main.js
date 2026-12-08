@@ -79,6 +79,7 @@ import { initLongRangeDisadvantage } from "./features/combat-automation/long-ran
 import { initRecklessAttack } from "./features/combat-automation/reckless-attack.js";
 import { initBrutalStrike } from "./features/combat-automation/brutal-strike/index.js";
 import { initNoTargetWarning } from "./features/combat-automation/no-target-warning/index.js";
+import { initProjectileTargeting } from "./features/combat-automation/projectile-targeting/index.js";
 import { initIndomitableMight } from "./features/combat-automation/indomitable-might.js";
 import { initBladesongBladework, refreshBladesongActors } from "./features/combat-automation/bladesong-bladework.js";
 import { initAutoEndConcentration } from "./features/combat-automation/auto-end-concentration.js";
@@ -277,6 +278,7 @@ Hooks.once("setup", () => {
     // After Reckless Attack: its hooks must run first, and Brutal Strike plugs into its dialog and prompt
     initBrutalStrike();
     initNoTargetWarning();
+    initProjectileTargeting();
     initIndomitableMight();
     initBladesongBladework();
     // Actors were prepared before this patch existed

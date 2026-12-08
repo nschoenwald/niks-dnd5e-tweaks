@@ -1,0 +1,101 @@
+/**
+ * Projectile Targeting: which spells, how many projectiles, their range, and the activity that rolls them.
+ */
+import { matchesItem } from "../../../utils/item-match.js";
+import { convertLength } from "../../../utils/dnd5e-compat.js";
+
+/**
+ * Spells by identifier (English name only as the fallback for copies without one).
+ *  - `kind`: "attack" (each click rolls an attack, then damage on a hit) or "darts" (clicks are collected, then
+ *    one damage card per target).
+ *  - `noun`: lang key part (`ND5T.ProjectileTargeting.Noun.<noun>.one|other`).
+ *  - `count({ level, cantripIncrease })`: projectiles for the cast level.
+ *  - `distinct`: each creature at most once. `upTo`: fewer is normal (Enter finishes without asking).
+ * @type {Array<{id: string, names: RegExp, kind: "attack"|"darts", noun: string, count: Function, distinct?: boolean}>}
+ */
+export const PROJECTILE_SPELLS = [
+    { id: "magic-missile", names: /^magic missile$/i, kind: "darts", noun: "Dart", count: ({ level }) => 2 + level },
+    { id: "scorching-ray", names: /^scorching ray$/i, kind: "attack", noun: "Ray", count: ({ level }) => 1 + level },
+    { id: "eldritch-blast", names: /^eldritch blast$/i, kind: "attack", noun: "Beam", count: ({ cantripIncrease }) => 1 + cantripIncrease },
+    { id: "spellfire-flare", names: /^spellfire flare$/i, kind: "attack", noun: "Blast", count: ({ level }) => Math.max(1, level) },
+    { id: "steel-wind-strike", names: /^steel wind strike$/i, kind: "attack", noun: "Strike", count: () => 5, distinct: true }
+];
+
+/**
+ * The projectile spell an item is, or null.
+ * @param {Item5e|null} item
+ * @returns {object|null}
+ */
+export function projectileSpec(item) {
+    if (item?.type !== "spell") return null;
+    return PROJECTILE_SPELLS.find(spec => matchesItem(item, { identifiers: [spec.id], names: spec.names })) ?? null;
+}
+
+/**
+ * The activity that rolls the projectiles: the used one when it has the roll, otherwise another activity of the
+ * item that has it and spends no slot (the SRD 2014 Scorching Ray: a "Cast" utility and a separate attack).
+ * @param {Activity} activity  The activity that was used (from the scaled item, see `scaledActivity`).
+ * @param {object} spec
+ * @returns {Activity|null}
+ */
+export function rollingActivity(activity, spec) {
+    const hasRoll = a => (spec.kind === "attack") ? (a?.type === "attack") : Boolean(a?.damage?.parts?.length);
+    if (hasRoll(activity)) return activity;
+    const others = activity?.item?.system?.activities?.filter?.(a => hasRoll(a)) ?? [];
+    return others.find(a => a.consumption?.spellSlot === false) ?? others[0] ?? null;
+}
+
+/**
+ * The activity of the usage card's item with the card's spell level applied, the way dnd5e's card buttons create it
+ * (`ActivityMixin#createActionActivity`: the item cloned with `flags.dnd5e.scaling`).
+ * @param {Activity} activity
+ * @param {ChatMessage} card
+ * @returns {Activity}
+ */
+export function scaledActivity(activity, card) {
+    const scaling = card?.system?.scaling ?? 0;
+    if (!scaling) return activity;
+    const item = activity.item.clone({ "flags.dnd5e.scaling": scaling }, { keepId: true });
+    return item.system.activities.get(activity.id) ?? activity;
+}
+
+/**
+ * Number of projectiles for a (scaled) activity.
+ * @param {Activity} activity
+ * @param {object} spec
+ * @returns {number}
+ */
+export function projectileCount(activity, spec) {
+    const item = activity.item;
+    const level = Number(activity.getRollData?.()?.item?.level ?? item.system.level) || 0;
+    const cantripIncrease = (item.system.level === 0) ? (Number(item.system.scalingIncrease) || 0) : 0;
+    return Math.max(1, Math.floor(spec.count({ level, cantripIncrease })) || 1);
+}
+
+/**
+ * The range of an activity in scene units, or null (Self, Touch, unlimited, unknown units).
+ * @param {Activity} activity
+ * @returns {number|null}
+ */
+export function projectileRange(activity) {
+    const range = activity?.range ?? activity?.item?.system?.range ?? {};
+    const value = Number(range.value);
+    if (!Number.isFinite(value) || (value <= 0)) return null;
+    const units = range.units;
+    const sceneUnits = canvas.grid?.units;
+    if (!units || !sceneUnits || (units === sceneUnits)) return value;
+    if (!(units in (CONFIG.DND5E?.movementUnits ?? {}))) return null;
+    return convertLength(value, units, sceneUnits) ?? value;
+}
+
+/**
+ * Lang label of a spec's projectile noun.
+ * @param {object} spec
+ * @returns {{one: string, other: string}}
+ */
+export function nounLabels(spec) {
+    return {
+        one: game.i18n.localize(`ND5T.ProjectileTargeting.Noun.${spec.noun}.one`),
+        other: game.i18n.localize(`ND5T.ProjectileTargeting.Noun.${spec.noun}.other`)
+    };
+}

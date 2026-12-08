@@ -14,6 +14,7 @@
  * @updated v14.121.1 (Apply and Undo work only once per click; half damage rounded like dnd5e; flag sync reads V14 deletions; notices localized)
  * @updated v14.147.0 (No longer writes or reads dnd5e message flags; dropped 6.0 fallbacks)
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
+ * @updated v14.157.0 (Projectile Targeting: a ray's or dart's damage card uses its own target and the attack it belongs to)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -21,6 +22,7 @@ import { midiAutoAppliesDamage, isMidiMessage, isWm5eActive } from "../../utils/
 import { evasionAppliesToActivity } from "./evasion.js";
 import { registerSocketHandlers, emitSocket, emitToActiveGM } from "../../utils/socket-router.js";
 import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
+import { projectileFlag } from "./projectile-targeting/index.js";
 
 /**
  * Player Damage Prompt
@@ -220,7 +222,12 @@ async function _onCreateChatMessage(message) {
         let attackMessage = null;
         let attackRoll = null;
 
-        if (activityType === "attack" || !activityType) {
+        // Projectile Targeting: each ray's damage belongs to the attack named in its flag, darts to no attack
+        const projectile = projectileFlag(message);
+        if (projectile) {
+            attackMessage = projectile.attack ? (game.messages.get(projectile.attack) ?? null) : null;
+            if (attackMessage) attackRoll = _getAttackD20Roll(attackMessage);
+        } else if (activityType === "attack" || !activityType) {
             attackMessage = getAttackForMessage(message);
             if (attackMessage) {
                 attackRoll = _getAttackD20Roll(attackMessage);
@@ -233,10 +240,12 @@ async function _onCreateChatMessage(message) {
         const originTargets = originatingMessage?.system?.targets;
         const attackTargets = attackMessage?.system?.targets;
         const damageTargets = message.system?.targets;
-        let targets = (originTargets?.length ? originTargets : null)
+        // A projectile's damage card names its one target; the usage card lists none or all of them
+        let targets = (projectile && damageTargets?.length) ? damageTargets
+            : ((originTargets?.length ? originTargets : null)
             || (attackTargets?.length ? attackTargets : null)
             || (damageTargets?.length ? damageTargets : null)
-            || [];
+            || []);
 
         // Fallback to canvas targets if message has no targets. This runs on the active GM's client,
         // so its targets only belong to the roll when the GM rolled it.
@@ -352,9 +361,10 @@ async function _onCreateChatMessage_Attack(message) {
         // Prefer targets from the originating (usage) message, fall back to the attack message
         const originTargets = originatingMessage?.system?.targets;
         const attackTargets = message.system?.targets;
-        let targets = (originTargets?.length ? originTargets : null)
+        let targets = (projectileFlag(message) && attackTargets?.length) ? attackTargets
+            : ((originTargets?.length ? originTargets : null)
             || (attackTargets?.length ? attackTargets : null)
-            || [];
+            || []);
 
         // Canvas targets fallback: this runs on the active GM's client, so only the GM's own rolls may use its targets
         if (!targets.length && message.author?.isSelf && game.user.targets?.size > 0) {

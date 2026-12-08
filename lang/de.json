@@ -563,5 +563,21 @@
   "ND5T.RetroAdvantage.ChangeTo": "Zu {mode} ändern",
   "ND5T.RetroAdvantage.BackToNormal": "Zurück zu einem normalen Wurf",
   "ND5T.DamageHooks.EffectName": "TP-Max. -{n} ({source})",
-  "ND5T.DamageHooks.EffectDescription": "Trefferpunktemaximum um {n} verringert. Endet mit einer langen Rast oder wenn der Effekt entfernt wird (z. B. durch Vollständige Genesung)."
+  "ND5T.DamageHooks.EffectDescription": "Trefferpunktemaximum um {n} verringert. Endet mit einer langen Rast oder wenn der Effekt entfernt wird (z. B. durch Vollständige Genesung).",
+  "ND5T.ProjectileTargeting.Hint": "Klicke für jedes Projektil auf eine Kreatur",
+  "ND5T.ProjectileTargeting.HintDarts": "Klicke für jedes Geschoss auf eine Kreatur, danach treffen alle zugleich",
+  "ND5T.ProjectileTargeting.UsageCount": "{count} {noun}: Ziele nach dem Wirken anklicken",
+  "ND5T.ProjectileTargeting.Summary": "{used} / {count} {noun}",
+  "ND5T.ProjectileTargeting.Continue": "Fortsetzen ({count} {noun})",
+  "ND5T.ProjectileTargeting.NoToken": "Projektil-Zielwahl braucht das Token des Wirkenden auf der angezeigten Szene. Nutze stattdessen die Knöpfe der Chatkarte.",
+  "ND5T.ProjectileTargeting.Noun.Dart.one": "Geschoss",
+  "ND5T.ProjectileTargeting.Noun.Dart.other": "Geschosse",
+  "ND5T.ProjectileTargeting.Noun.Ray.one": "Strahl",
+  "ND5T.ProjectileTargeting.Noun.Ray.other": "Strahlen",
+  "ND5T.ProjectileTargeting.Noun.Beam.one": "Strahl",
+  "ND5T.ProjectileTargeting.Noun.Beam.other": "Strahlen",
+  "ND5T.ProjectileTargeting.Noun.Blast.one": "Stoß",
+  "ND5T.ProjectileTargeting.Noun.Blast.other": "Stöße",
+  "ND5T.ProjectileTargeting.Noun.Strike.one": "Schlag",
+  "ND5T.ProjectileTargeting.Noun.Strike.other": "Schläge"
 }

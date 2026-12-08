@@ -5407,3 +5407,71 @@ body.nd5t-no-target-warning .nd5t-ntw-question .nd5t-ntw-picker {
     flex: none;
     font-size: var(--font-size-12);
 }
+
+/* ── Projectile Targeting: usage card summary and the usage dialog's count ── */
+/* Same theme scoping as the Self Effect Application rows: unscoped default = light. */
+
+.nd5t-projectile-summary {
+    --nd5t-projectile-hit: #2a7a3b;
+    --nd5t-projectile-miss: #a3262e;
+    --nd5t-projectile-dart: #4b3a8f;
+}
+
+@scope (.theme-light) to (.themed) {
+    .nd5t-projectile-summary {
+        --nd5t-projectile-hit: #2a7a3b;
+        --nd5t-projectile-miss: #a3262e;
+        --nd5t-projectile-dart: #4b3a8f;
+    }
+}
+
+@scope (.theme-dark) to (.themed) {
+    .nd5t-projectile-summary {
+        --nd5t-projectile-hit: #5fcf75;
+        --nd5t-projectile-miss: #ff7a80;
+        --nd5t-projectile-dart: #b5a6ff;
+    }
+}
+
+.nd5t-projectile-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin: 4px 0;
+    font-size: var(--font-size-12);
+}
+
+.nd5t-projectile-summary .nd5t-projectile-label {
+    font-weight: bold;
+}
+
+.nd5t-projectile-summary .nd5t-projectile-shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.nd5t-projectile-summary .nd5t-projectile-shot {
+    white-space: nowrap;
+}
+
+.nd5t-projectile-summary .nd5t-projectile-shot.hit > i {
+    color: var(--nd5t-projectile-hit);
+}
+
+.nd5t-projectile-summary .nd5t-projectile-shot.miss > i {
+    color: var(--nd5t-projectile-miss);
+}
+
+.nd5t-projectile-summary .nd5t-projectile-shot.dart > i {
+    color: var(--nd5t-projectile-dart);
+}
+
+.nd5t-projectile-summary .nd5t-projectile-continue {
+    flex: 1 0 100%;
+}
+
+.nd5t-projectile-count > i {
+    margin-inline-end: 2px;
+}

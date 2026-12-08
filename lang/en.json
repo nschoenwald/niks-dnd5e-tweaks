@@ -577,5 +577,21 @@
   "ND5T.RetroAdvantage.ChangeTo": "Change to {mode}",
   "ND5T.RetroAdvantage.BackToNormal": "Back to a normal roll",
   "ND5T.DamageHooks.EffectName": "HP Max. -{n} ({source})",
-  "ND5T.DamageHooks.EffectDescription": "Hit Point maximum reduced by {n}. Ends on a Long Rest, or when removed (e.g. by Greater Restoration)."
+  "ND5T.DamageHooks.EffectDescription": "Hit Point maximum reduced by {n}. Ends on a Long Rest, or when removed (e.g. by Greater Restoration).",
+  "ND5T.ProjectileTargeting.Hint": "Click a creature for each {noun}",
+  "ND5T.ProjectileTargeting.HintDarts": "Click a creature for each {noun}, then they strike together",
+  "ND5T.ProjectileTargeting.UsageCount": "{count} {noun}: click the targets after casting",
+  "ND5T.ProjectileTargeting.Summary": "{used} / {count} {noun}",
+  "ND5T.ProjectileTargeting.Continue": "Continue ({count} {noun})",
+  "ND5T.ProjectileTargeting.NoToken": "Projectile Targeting needs the caster's token on the viewed scene. Use the chat card's buttons instead.",
+  "ND5T.ProjectileTargeting.Noun.Dart.one": "Dart",
+  "ND5T.ProjectileTargeting.Noun.Dart.other": "Darts",
+  "ND5T.ProjectileTargeting.Noun.Ray.one": "Ray",
+  "ND5T.ProjectileTargeting.Noun.Ray.other": "Rays",
+  "ND5T.ProjectileTargeting.Noun.Beam.one": "Beam",
+  "ND5T.ProjectileTargeting.Noun.Beam.other": "Beams",
+  "ND5T.ProjectileTargeting.Noun.Blast.one": "Blast",
+  "ND5T.ProjectileTargeting.Noun.Blast.other": "Blasts",
+  "ND5T.ProjectileTargeting.Noun.Strike.one": "Strike",
+  "ND5T.ProjectileTargeting.Noun.Strike.other": "Strikes"
 }

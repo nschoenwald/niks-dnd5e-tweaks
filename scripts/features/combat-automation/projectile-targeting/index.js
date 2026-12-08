@@ -1,0 +1,180 @@
+/**
+ * Feature: Projectile Targeting
+ * Description: Magic Missile, Scorching Ray, Eldritch Blast, Spellfire Flare and Steel Wind Strike skip the normal
+ *              targeting: after the spell is used, the canvas switches to Nik's Foundry Tweaks' token picking mode and
+ *              the caster clicks a creature for each dart, ray or beam. Rays are rolled one click at a time (attack,
+ *              then damage on a hit); darts are placed first and rolled together, one damage card per target.
+ *
+ * @introduced v14.157.0
+ */
+
+/*
+ * Overview
+ *
+ * - `config.js`: the spells (by identifier), projectile count for the cast level, range, the rolling activity.
+ * - `session.js`: starts core's `api.tokenPicking`, rolls each ray / the darts, keeps the progress on the usage card.
+ * - `card.js`: the usage card's summary row and Continue button.
+ * - `state.js`: on/off check, the roll flag other features read.
+ *
+ * Flow: `dnd5e.postUseActivity` sets `usageConfig.subsequentActions = false` (dnd5e reads it right after the hook,
+ * so its own first attack / damage roll doesn't open) and starts the session with the usage card. It does not return
+ * false, so other modules' listeners still run. Without the caster's token on the viewed scene, or without core's
+ * API (Nik's Foundry Tweaks 14.33.0), dnd5e's flow runs as before.
+ *
+ * Darts: `dnd5e.preRollDamageV2` repeats the damage roll configuration once per dart on the same target, or (One
+ * Damage Roll per Target) scales its dice and flat numbers: 2 × "1d4 + 1" → "2d4 + 2". Formulas that can't be scaled
+ * term by term (multiplication, parentheses, functions) are repeated inside the one roll instead.
+ *
+ * Other features: Auto-Roll / Prompt Attack Damage skips attacks with the projectile flag (the session rolls their
+ * damage); Player Damage Prompt uses a flagged damage card's own target and the attack named in its flag.
+ *
+ * midi-qol: off (its workflow owns targeting and rolls).
+ */
+import { debug } from "../../../context.js";
+import { isActive, projectileFlag } from "./state.js";
+import { nounLabels, projectileSpec } from "./config.js";
+import { prepare, runSession } from "./session.js";
+import { onRenderChatMessage } from "./card.js";
+
+export { isActive as isProjectileTargetingActive, projectileFlag };
+
+/**
+ * Initialize. Called once in `setup`.
+ */
+export function initProjectileTargeting() {
+    Hooks.on("dnd5e.postUseActivity", onPostUseActivity);
+    Hooks.on("dnd5e.preRollDamageV2", onPreRollDamage);
+    Hooks.on("dnd5e.renderChatMessage", (message, html) => {
+        try {
+            onRenderChatMessage(message, html instanceof HTMLElement ? html : html?.[0]);
+        } catch (err) {
+            console.error("Nik's DnD5e Tweaks | Projectile Targeting: card summary failed:", err);
+        }
+    });
+    Hooks.on("renderActivityUsageDialog", onRenderUsageDialog);
+    debug("Projectile Targeting | Initialized");
+}
+
+/**
+ * Take over after a projectile spell was used.
+ * @param {Activity} activity
+ * @param {object} usageConfig
+ * @param {object} results
+ */
+function onPostUseActivity(activity, usageConfig, results) {
+    try {
+        if (!isActive() || !projectileSpec(activity?.item)) return;
+        const card = game.messages.get(results?.message?.id);
+        if (!card) return;
+        const prepared = prepare(card, activity);
+        if (!prepared) {
+            debug("Projectile Targeting | No caster token or no token picking API; dnd5e's flow runs.");
+            return;
+        }
+        usageConfig.subsequentActions = false;
+        // After dnd5e finished the use (the hook is synchronous)
+        setTimeout(() => runSession(card, prepared), 0);
+    } catch (err) {
+        console.error("Nik's DnD5e Tweaks | Projectile Targeting failed to start:", err);
+    }
+}
+
+/* -------------------------------------------- */
+/*  Several darts on one target                 */
+/* -------------------------------------------- */
+
+/**
+ * dnd5e.preRollDamageV2: one roll per dart on the card's target, or one scaled roll.
+ * @param {object} config
+ * @param {object} dialog
+ * @param {object} message
+ */
+function onPreRollDamage(config, dialog, message) {
+    const flag = message?.data?.flags ? projectileFlag({ flags: message.data.flags }) : null;
+    const darts = Number(flag?.darts) || 1;
+    if ((darts < 2) || !Array.isArray(config.rolls)) return;
+    if (flag.aggregate) {
+        for (const roll of config.rolls) {
+            roll.parts = (roll.parts ?? []).map(part => scalePart(part, roll.data, darts));
+        }
+    } else {
+        config.rolls = config.rolls.flatMap(roll => Array.from({ length: darts }, (_, i) => (i === 0) ? roll : {
+            ...roll,
+            parts: [...(roll.parts ?? [])],
+            options: foundry.utils.deepClone(roll.options ?? {})
+        }));
+    }
+}
+
+/**
+ * Multiply a formula part by a number of darts: dice counts and flat numbers ("1d4 + 1" → "2d4 + 2"). Anything else
+ * is repeated ("(2 * @mod) + (2 * @mod)").
+ * @param {string} part
+ * @param {object} data
+ * @param {number} n
+ * @returns {string}
+ */
+export function scalePart(part, data, n) {
+    const formula = String(part ?? "").trim();
+    if (!formula || formula.startsWith("@ruleBonus")) return formula;
+    const repeat = () => Array.from({ length: n }, () => `(${formula})`).join(" + ");
+    try {
+        const { Die, NumericTerm, OperatorTerm } = foundry.dice.terms;
+        const roll = new Roll(formula, data ?? {});
+        const terms = roll.terms;
+        const plain = terms.every(t => (t instanceof Die && (typeof t._number === "number"))
+            || (t instanceof NumericTerm)
+            || ((t instanceof OperatorTerm) && ["+", "-"].includes(t.operator)));
+        if (!plain) return repeat();
+        for (const term of terms) {
+            if (term instanceof Die) term.number = term._number * n;
+            else if (term instanceof NumericTerm) term.number = term.number * n;
+        }
+        return Roll.getFormula(terms);
+    } catch {
+        return repeat();
+    }
+}
+
+/* -------------------------------------------- */
+/*  Usage dialog: projectile count              */
+/* -------------------------------------------- */
+
+/**
+ * Show "4 darts" under the spell slot select, for the selected slot level.
+ * @param {ActivityUsageDialog} app
+ * @param {HTMLElement} html
+ */
+function onRenderUsageDialog(app, html) {
+    try {
+        if (!isActive()) return;
+        const activity = app.activity;
+        const spec = projectileSpec(activity?.item);
+        if (!spec) return;
+        const root = html instanceof HTMLElement ? html : app.element;
+        root?.querySelector(".nd5t-projectile-count")?.remove();
+        const item = activity.item;
+        let level = item.system.level;
+        let cantripIncrease = 0;
+        if (level === 0) cantripIncrease = Number(item.system.scalingIncrease) || 0;
+        else {
+            const slot = app.config?.spell?.slot;
+            const slotLevel = activity.actor?.system?.spells?.[slot]?.level;
+            if (Number.isFinite(slotLevel) && (slotLevel > level)) level = slotLevel;
+        }
+        const count = Math.max(1, Math.floor(spec.count({ level, cantripIncrease })) || 1);
+        const noun = nounLabels(spec);
+        const hint = document.createElement("p");
+        hint.className = "hint nd5t-projectile-count";
+        hint.innerHTML = `<i class="fa-solid fa-crosshairs" inert></i> `;
+        hint.append(document.createTextNode(game.i18n.format("ND5T.ProjectileTargeting.UsageCount", {
+            count, noun: (count === 1) ? noun.one : noun.other
+        })));
+        const slotGroup = root?.querySelector('[name="spell.slot"]')?.closest(".form-group");
+        if (slotGroup) slotGroup.after(hint);
+        else root?.querySelector(".window-content form, .window-content")?.prepend(hint);
+        app.setPosition?.({ height: "auto" });
+    } catch (err) {
+        console.error("Nik's DnD5e Tweaks | Projectile Targeting: usage dialog count failed:", err);
+    }
+}

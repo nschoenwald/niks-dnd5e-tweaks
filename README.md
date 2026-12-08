@@ -88,6 +88,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Reckless Attack Automation](https://nschoenwald.github.io/tweaks/rolls-damage/#reckless-attack-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Brutal Strike Automation](https://nschoenwald.github.io/tweaks/rolls-damage/#brutal-strike-automation)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[No-Target Warning](https://nschoenwald.github.io/tweaks/rolls-damage/#no-target-warning)** | Rolls & Damage | ✅ Enabled | Yes |
+| **[Projectile Targeting](https://nschoenwald.github.io/tweaks/rolls-damage/#projectile-targeting)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Indomitable Might Automation](https://nschoenwald.github.io/tweaks/rolls-damage/#indomitable-might-automation)** | Rolls & Damage | ✅ Enabled | No |
 | **[Intelligence for Weapon Attacks (Bladesong & Battle Ready)](https://nschoenwald.github.io/tweaks/rolls-damage/#intelligence-for-weapon-attacks-bladesong--battle-ready)** | Rolls & Damage | ✅ Enabled | No |
 | **[Weapon Mastery Automation (Slow, Sap, Topple & Vex)](https://nschoenwald.github.io/tweaks/rolls-damage/#weapon-mastery-automation)** | Rolls & Damage | ✅ Enabled | No |

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.157.0] - 2026-12-08
+### Added
+- **Projectile Targeting**: *Magic Missile*, *Scorching Ray*, *Eldritch Blast*, *Spellfire Flare* and *Steel Wind Strike* no longer need targets before casting. After casting, the canvas shows how many darts, rays or beams the spell level gives, and you click a creature for each one within range. Each ray's attack is rolled against the creature you click, followed by its damage on a hit. Magic Missile's darts are placed first and then strike together. Every creature gets its own damage card, so applying damage needs no unchecking. Esc stops, and the chat card's Continue button picks up the rest.
+- **Projectile Targeting**: GM option *One Damage Roll per Target*: two Magic Missile darts on the same creature are rolled as 2d4 + 2 instead of two rolls of 1d4 + 1.
+
+### Changed
+- **Requires Nik's Foundry Tweaks 14.33.0** (its new token picking mode).
+
 ## [14.156.0] - 2026-12-08
 ### Added
 - **Detailed Roll Breakdown**: Bonuses from Active Effects and from the character sheet's bonus fields are named exactly, one row per source (`+1d4 Bless`, `+1 Cloak of Protection`, `+2 Attack Bonus`), instead of one lump with a guessed name. Damage bonuses from effects and the sheet's damage bonuses are split the same way.

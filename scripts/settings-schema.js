@@ -128,6 +128,27 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableProjectileTargeting",
+                            introduced: "14.157.0",
+                            pairedWith: "enableProjectileTargeting",
+                            unavailableWith: "midi",
+                            name: "Projectile Targeting",
+                            hint: "After casting Magic Missile, Scorching Ray, Eldritch Blast and similar spells, click a creature for each dart, ray or beam (if enabled by the GM). Turn off to target and roll them yourself from the chat card.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
+                            key: "projectileRollDialogs",
+                            introduced: "14.157.0",
+                            name: "Show Roll Dialogs",
+                            hint: "Opens the attack and damage roll dialogs for each ray or dart target. When off, they are rolled without dialogs. Shift, Alt or Ctrl on the click skip the attack dialog either way, as everywhere in D&D 5e.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            parentKey: "clientEnableProjectileTargeting"
+                        },
+                        {
                             key: "clientEnableNoTargetWarning",
                             introduced: "14.115.0",
                             pairedWith: "enableNoTargetWarning",
@@ -1664,6 +1685,29 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableProjectileTargeting",
+                            kind: "workflow",
+                            introduced: "14.157.0",
+                            docs: "projectile-targeting",
+                            keywords: ["Magic Missile", "Scorching Ray", "Eldritch Blast", "Spellfire Flare", "Steel Wind Strike", "dart", "ray", "beam", "projectile", "target", "upcast"],
+                            unavailableWith: "midi",
+                            name: "Projectile Targeting",
+                            hint: "Spells that split darts, rays or beams between targets (Magic Missile, Scorching Ray, Eldritch Blast, Spellfire Flare, Steel Wind Strike) skip the normal targeting: after casting, the canvas shows how many there are for the spell level and you click a creature for each one, within range. Each ray's attack is rolled against the creature clicked, with its damage on a hit; Magic Missile's darts are placed first and rolled together. Every target gets its own damage card. Esc stops; a Continue button on the chat card picks up the rest. Disabled while midi-qol is active.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "projectileAggregateDamage",
+                            introduced: "14.157.0",
+                            name: "One Damage Roll per Target",
+                            hint: "Several darts on the same creature are rolled as one roll: two Magic Missile darts deal 2d4 + 2 instead of two rolls of 1d4 + 1.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "world",
+                            parentKey: "enableProjectileTargeting"
                         },
                         {
                             key: "enableNoTargetWarning",

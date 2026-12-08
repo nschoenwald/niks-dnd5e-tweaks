@@ -5,10 +5,12 @@
  * @introduced v14.19.0
  * @updated v14.120.2 (damage rolls belong to the usage card, like dnd5e's Damage button)
  * @updated v14.147.0 (Dropped pre-6.0 message flag reads; simpler activity lookup)
+ * @updated v14.157.0 (skips attacks of Projectile Targeting, which rolls their damage itself)
  */
 import { getSetting, debug } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { getUsageCard } from "../../utils/attack-lookup.js";
+import { projectileFlag } from "./projectile-targeting/index.js";
 
 /**
  * Auto-Prompt & Auto-Roll Attack Damage on Hit
@@ -253,6 +255,8 @@ async function _onCreateChatMessage(message, options, userId) {
         const activityType = message.system?.activity?.type ?? activity?.type;
         if (rollType !== "attack") return;
         if (activityType !== "attack") return;
+        // Projectile Targeting rolls the damage of each ray itself
+        if (projectileFlag(message)) return;
 
         // Determine appropriate roll mode matching the attack message
         let rollMode = undefined;
