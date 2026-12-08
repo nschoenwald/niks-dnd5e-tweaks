@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.159.1] - 2026-12-08
+### Fixed
+- **Private Roll Tags**: Attack and damage rolls made as private GM rolls, blind GM rolls or self rolls no longer give away their tags to players who can't see the roll. D&D 5e already hid the item and the result, but still showed the weapon mastery, the attack type and the damage tags, including **Critical**. Hidden saving throws no longer reveal their result either: the outcome of a death saving throw, the hit points regained on a natural 20, and the *Resisted* and *Concentration lost* notes are hidden too. The GM and the players the roll was whispered to see the full card as before.
+
 ## [14.159.0] - 2026-12-08
 ### Changed
 - **Projectile Targeting**: It's now clearer that you're meant to pick targets. With Nik's Foundry Tweaks 14.34.0, the character sheet minimizes while you pick, enemies in range are marked with target arrows from the start, and a label at the cursor says what to click. Allies, neutral creatures and creatures at 0 HP aren't marked, but you can still click them. The label then says why they weren't marked (for example *Ally*).

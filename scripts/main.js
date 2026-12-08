@@ -112,6 +112,7 @@ import { initFixUntypedHealing } from "./features/patches/fix-untyped-healing.js
 import { initFixRegionEffectDeletedToken } from "./features/patches/fix-region-effect-deleted-token.js";
 import { initFixRollDialogOffscreen } from "./features/patches/fix-roll-dialog-offscreen.js";
 import { initFixHofBladeworkBatch } from "./features/patches/fix-hof-bladework-batch.js";
+import { initFixPrivateRollTags } from "./features/patches/fix-private-roll-tags.js";
 
 // Nik's Foundry Tweaks: dashboard registration and extensions
 import { coreApi, registerWithCore, warnIfCoreMissing } from "./core-integration.js";
@@ -250,6 +251,7 @@ Hooks.once("setup", () => {
     initFixRegionEffectDeletedToken();
     initFixRollDialogOffscreen();
     initFixHofBladeworkBatch();
+    initFixPrivateRollTags();
 
     // Utilities
     initActorItemDragBehavior();
