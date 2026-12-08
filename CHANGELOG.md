@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.159.2] - 2026-12-08
+### Changed
+- **Projectile Targeting**: A spell with only one projectile (*Eldritch Blast* below level 5, *Spellfire Flare* at level 1) works as usual when you already have exactly one creature targeted: no clicking on the canvas, the attack goes against your target. With no target or several, you pick on the canvas as before.
+
 ## [14.159.1] - 2026-12-08
 ### Fixed
 - **Private Roll Tags**: Attack and damage rolls made as private GM rolls, blind GM rolls or self rolls no longer give away their tags to players who can't see the roll. D&D 5e already hid the item and the result, but still showed the weapon mastery, the attack type and the damage tags, including **Critical**. Hidden saving throws no longer reveal their result either: the outcome of a death saving throw, the hit points regained on a natural 20, and the *Resisted* and *Concentration lost* notes are hidden too. The GM and the players the roll was whispered to see the full card as before.

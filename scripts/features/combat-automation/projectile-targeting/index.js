@@ -9,6 +9,7 @@
  * @updated v14.157.1 (the clicked creatures are no longer targeted: each roll carries its creature, Smart Target shows nothing)
  * @updated v14.157.2 (Automated Animations and Boss Loot FX animate each roll toward its creature again)
  * @updated v14.159.0 (enemies marked as likely targets, cursor hint, the caster's sheet minimized; core 14.34.0)
+ * @updated v14.159.2 (a single projectile with exactly one creature targeted keeps dnd5e's own flow)
  */
 
 /*
@@ -20,7 +21,9 @@
  * - `state.js`: on/off check, the roll flag other features read.
  *
  * Flow: `dnd5e.postUseActivity` sets `usageConfig.subsequentActions = false` (dnd5e reads it right after the hook,
- * so its own first attack / damage roll doesn't open) and starts the session with the usage card. It does not return
+ * so its own first attack / damage roll doesn't open) and starts the session with the usage card. Exception: one
+ * projectile (Eldritch Blast below level 5, Spellfire Flare at level 1) while the user has exactly one token
+ * targeted: dnd5e's flow runs against that target (`usesOwnTarget`). It does not return
  * false, so other modules' listeners still run. Without the caster's token on the viewed scene, or without core's
  * API (Nik's Foundry Tweaks 14.33.0), dnd5e's flow runs as before.
  *
@@ -82,12 +85,25 @@ function onPostUseActivity(activity, usageConfig, results) {
             debug("Projectile Targeting | No caster token or no token picking API; dnd5e's flow runs.");
             return;
         }
+        if (usesOwnTarget(prepared.count)) {
+            debug("Projectile Targeting | One projectile and one target: dnd5e's flow runs.");
+            return;
+        }
         usageConfig.subsequentActions = false;
         // After dnd5e finished the use (the hook is synchronous)
         setTimeout(() => runSession(card, prepared), 0);
     } catch (err) {
         console.error("Nik's DnD5e Tweaks | Projectile Targeting failed to start:", err);
     }
+}
+
+/**
+ * One projectile and exactly one token targeted: nothing to pick, so dnd5e's own flow rolls against that target.
+ * @param {number} count
+ * @returns {boolean}
+ */
+function usesOwnTarget(count) {
+    return (count === 1) && (game.user.targets.size === 1);
 }
 
 /* -------------------------------------------- */
@@ -174,6 +190,7 @@ function onRenderUsageDialog(app, html) {
             if (Number.isFinite(slotLevel) && (slotLevel > level)) level = slotLevel;
         }
         const count = Math.max(1, Math.floor(spec.count({ level, cantripIncrease })) || 1);
+        if (usesOwnTarget(count)) return;
         const noun = nounLabels(spec);
         const hint = document.createElement("p");
         hint.className = "hint nd5t-projectile-count";
