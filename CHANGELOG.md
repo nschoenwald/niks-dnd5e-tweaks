@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.157.2] - 2026-12-08
+### Fixed
+- **Projectile Targeting**: Automated Animations and Boss Loot FX animate each ray, beam and Magic Missile damage card toward the creature it was rolled against again. Since 14.157.1 rays played no animation and damage played on the caster. Your own targets still stay as they were.
+
+### Changed
+- **Projectile Targeting**: With Nik's Foundry Tweaks 14.33.1 the creature under the cursor gets target arrows instead of a ring.
+
 ## [14.157.1] - 2026-12-08
 ### Fixed
 - **Projectile Targeting**: The creatures you click are no longer targeted along the way. Each ray's and dart's roll still goes against the creature you clicked, but your own targets stay as they were, so modules that show targets (such as Smart Target) no longer mark every creature you click.

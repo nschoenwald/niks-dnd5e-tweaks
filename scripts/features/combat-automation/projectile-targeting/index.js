@@ -7,6 +7,7 @@
  *
  * @introduced v14.157.0
  * @updated v14.157.1 (the clicked creatures are no longer targeted: each roll carries its creature, Smart Target shows nothing)
+ * @updated v14.157.2 (Automated Animations and Boss Loot FX animate each roll toward its creature again)
  */
 
 /*
@@ -29,6 +30,10 @@
  * Other features: Auto-Roll / Prompt Attack Damage skips attacks with the projectile flag (the session rolls their
  * damage); Player Damage Prompt uses a flagged damage card's own target and the attack named in its flag.
  *
+ * Animations: Automated Animations and Boss Loot FX read `game.user.targets` in dnd5e's after-roll hooks. While a
+ * projectile roll runs, `lendUserTargets` (attack-context.js) puts its creature there for those hooks only, silently.
+ * Darts on one creature share one damage card, so they get one animation.
+ *
  * midi-qol: off (its workflow owns targeting and rolls).
  */
 import { debug } from "../../../context.js";
@@ -36,6 +41,7 @@ import { isActive, projectileFlag } from "./state.js";
 import { nounLabels, projectileSpec } from "./config.js";
 import { prepare, runSession } from "./session.js";
 import { onRenderChatMessage } from "./card.js";
+import { lendUserTargets } from "../../../utils/attack-context.js";
 
 export { isActive as isProjectileTargetingActive, projectileFlag };
 
@@ -53,6 +59,9 @@ export function initProjectileTargeting() {
         }
     });
     Hooks.on("renderActivityUsageDialog", onRenderUsageDialog);
+    // Before Boss Loot FX's listeners (registered in `ready`) on the same hooks; Automated Animations uses the V2 ones
+    Hooks.on("dnd5e.rollAttack", lendUserTargets);
+    Hooks.on("dnd5e.rollDamage", lendUserTargets);
     debug("Projectile Targeting | Initialized");
 }
 

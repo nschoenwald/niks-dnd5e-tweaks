@@ -7,6 +7,7 @@
  * @introduced v14.80.0
  * @updated v14.156.0 (addRollModes records the reason for the Roll Breakdown)
  * @updated v14.157.1 (target override: Projectile Targeting rolls each ray against its creature without targeting it)
+ * @updated v14.157.2 (the override is lent to the user's target set while dnd5e's after-roll hooks run, for animation modules)
  */
 
 /** Tokens that stand in for the user's targets while a roll made by code runs (see `withAttackTargets`). */
@@ -26,8 +27,40 @@ export async function withAttackTargets(tokens, fn) {
     try {
         return await fn();
     } finally {
+        returnUserTargets();
         _override = null;
     }
+}
+
+/** The user's own targets while the override is lent to their target set (see `lendUserTargets`). */
+let _lent = null;
+
+/**
+ * Put the override tokens into the user's target set while dnd5e's after-roll hooks run. Animation modules
+ * (Automated Animations, Boss Loot FX) read `game.user.targets` in `dnd5e.rollAttack(V2)` / `dnd5e.rollDamage(V2)`
+ * and have no other way to learn a roll's target. The set is changed without its `targetToken` hook and without
+ * `token.targeted`, so nothing is drawn or broadcast (Smart Target, other users). Listen to the first of dnd5e's two
+ * hooks (`dnd5e.rollAttack` / `dnd5e.rollDamage`, registered before `ready` so it runs before Boss Loot FX's own
+ * listener there); `withAttackTargets` puts the user's targets back when the roll returns, right after the hooks.
+ */
+export function lendUserTargets() {
+    if (!_override || _lent) return;
+    const targets = game.user?.targets;
+    if (!targets) return;
+    _lent = Array.from(targets);
+    Set.prototype.clear.call(targets);
+    for (const token of _override) Set.prototype.add.call(targets, token);
+}
+
+/** Restore the user's own targets after `lendUserTargets`, again without hooks. */
+function returnUserTargets() {
+    if (!_lent) return;
+    const targets = game.user?.targets;
+    if (targets) {
+        Set.prototype.clear.call(targets);
+        for (const token of _lent) if (!token.destroyed) Set.prototype.add.call(targets, token);
+    }
+    _lent = null;
 }
 
 /**
