@@ -120,7 +120,7 @@ Saving creates the feature exactly as the 2025 Monster Manual does: one Cast act
 ## Roll Dialogs
 
 ### Roll Mode Highlight
-Persistently highlights the recommended roll mode button (Advantage, Normal or Disadvantage) in d20 roll dialogs based on system conditions and features. The highlight stays when you interact with other fields of the dialog. When the roll's modes conflict, no button is highlighted.
+Persistently highlights the recommended button in roll dialogs: Advantage, Normal or Disadvantage in d20 roll dialogs (attacks, ability checks, saving throws, skills, tools), based on system conditions and features, and Critical or Normal in damage dialogs (Critical after a critical hit). The highlight stays when you interact with other fields of the dialog. When a d20 roll's modes conflict, no button is highlighted.
 * *Sub-settings*: **Highlight Style** (Glow, Border, Badge, Fill), **Highlight Color** (default gold `#c9a227`).
 
 ## General Interface

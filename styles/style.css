@@ -769,6 +769,10 @@ effect-application.nd5t-self-tray .effects .effect > .nd5t-self-undo:hover:not(:
     --nd5t-rmh-color: #8a9bb0;
 }
 
+.roll-configuration [data-nd5t-calculated-mode="critical"] {
+    --nd5t-rmh-color: #c94a3a;
+}
+
 /* --- Glow (default) ------------------------------------------ */
 /* Pulsing glow in the mode's colour. The stronger glow fades in on a pseudo-element: animating its opacity
    is composited, while animating box-shadow repainted the button on every frame. */

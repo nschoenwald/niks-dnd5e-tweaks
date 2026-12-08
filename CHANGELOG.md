@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.158.0] - 2026-12-08
+### Changed
+- **Roll Mode Highlight**: Damage dialogs highlight their recommended button too: Critical after a critical hit, otherwise Normal. The highlight now covers every roll dialog that offers a choice of buttons, and follows Automated Conditions 5e's pick there as well.
+
 ## [14.157.2] - 2026-12-08
 ### Fixed
 - **Projectile Targeting**: Automated Animations and Boss Loot FX animate each ray, beam and Magic Missile damage card toward the creature it was rolled against again. Since 14.157.1 rays played no animation and damage played on the caster. Your own targets still stay as they were.
