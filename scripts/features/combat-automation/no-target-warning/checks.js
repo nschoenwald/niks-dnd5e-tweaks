@@ -1,0 +1,125 @@
+/**
+ * No-Target Warning: shared checks (which rolls and activities are warned about, the scene setting, target lists).
+ */
+import { getSetting, isFeatureActive } from "../../../context.js";
+import { isMidiActive } from "../../../utils/module-compat.js";
+import { isAlwaysTreatedAsSelf } from "../self-effect-application.js";
+
+/** Target types of activities used without a roll that are warned about. */
+const USAGE_AFFECTS = new Set(["ally", "enemy", "creature", "creatureOrObject", "any", "willing"]);
+
+/** Target types aimed at friends: their warning offers the target picker. */
+const PICKER_AFFECTS = new Set(["ally", "creature", "creatureOrObject", "any", "willing"]);
+
+/** @returns {boolean} The feature is on for this user. */
+export function isActive() {
+    return isFeatureActive("enableNoTargetWarning", "clientEnableNoTargetWarning");
+}
+
+/** @returns {boolean} Whether the scene setting allows a warning right now. */
+export function sceneAllows() {
+    switch (getSetting("noTargetWarningScene")) {
+        case "always": return true;
+        case "combat": return Boolean(game.combat?.started);
+        default: return hasTokens();
+    }
+}
+
+/** @returns {boolean} Whether the viewed scene has tokens (otherwise targets are actors, not tokens). */
+export function hasTokens() {
+    return Boolean(canvas?.ready) && ((canvas.scene?.tokens?.size ?? 0) > 0);
+}
+
+/**
+ * Which kind of roll this is, or null when it shouldn't be warned about.
+ * @param {object} config  The roll process configuration.
+ * @returns {"attack"|"damage"|"healing"|null}
+ */
+export function rollKind(config) {
+    const activity = config?.subject;
+    if (!activity?.item || !activity.type) return null;
+    if (activity.target?.affects?.type === "self") return null;
+    const hooks = config.hookNames ?? [];
+    let kind = null;
+    if (hooks.includes("attack")) kind = "attack";
+    else if (hooks.includes("damage")) kind = (activity.type === "heal") ? "healing" : "damage";
+    if (!kind) return null;
+    const setting = { attack: "noTargetWarningAttack", damage: "noTargetWarningDamage", healing: "noTargetWarningHealing" }[kind];
+    return getSetting(setting) ? kind : null;
+}
+
+/**
+ * Whether using this activity is warned about: spells and features without an attack or damage roll whose target is
+ * someone else (utility activities with effects, save activities without damage, check activities). Skipped: Self,
+ * no target type, objects and spaces, templates (they pick the targets afterwards), and Always Treat as Self items.
+ * @param {Activity} activity
+ * @returns {boolean}
+ */
+export function isWarnedUsage(activity) {
+    if (!activity?.item || !getSetting("noTargetWarningEffects")) return false;
+    if (!USAGE_AFFECTS.has(activity.target?.affects?.type)) return false;
+    if (activity.target?.template?.type) return false;
+    switch (activity.type) {
+        case "utility": if (!activity.effects?.length) return false; break;
+        case "save": if (activity.damage?.parts?.length) return false; break;
+        case "check": break;
+        default: return false;
+    }
+    return !isAlwaysTreatedAsSelf(activity.item);
+}
+
+/**
+ * Whether the warning for this activity offers the target picker (Self and allies): healing rolls and activities
+ * aimed at friends, never attacks, damage, saves or checks.
+ * @param {Activity} activity
+ * @param {"attack"|"damage"|"healing"|"usage"} kind
+ * @returns {boolean}
+ */
+export function offersPicker(activity, kind) {
+    if (kind === "healing") return true;
+    if (kind !== "usage") return false;
+    return (activity?.type === "utility") && PICKER_AFFECTS.has(activity.target?.affects?.type);
+}
+
+/**
+ * The targets a chat card will record.
+ * @param {object} message  The message configuration.
+ * @returns {object[]}
+ */
+export function cardTargets(message) {
+    const targets = foundry.utils.getProperty(message ?? {}, "data.system.targets");
+    return Array.isArray(targets) ? targets : [];
+}
+
+/** @returns {string[]} The token uuids the user has targeted. */
+export function userTargetUuids() {
+    return Array.from(game.user.targets ?? [], t => t.document?.uuid).filter(Boolean);
+}
+
+/**
+ * Do both lists name the same tokens?
+ * @param {string[]} a
+ * @param {string[]} b
+ * @returns {boolean}
+ */
+export function sameTokens(a, b) {
+    if (a.length !== b.length) return false;
+    const set = new Set(a);
+    return b.every(uuid => set.has(uuid));
+}
+
+/**
+ * How many targets the roll or usage will have, given what the user has targeted or picked now.
+ * @param {object} state  The roll's or usage's state (see `index.js`).
+ * @returns {number}
+ */
+export function targetCount(state) {
+    if (state.picked?.size) return state.picked.size;
+    if (state.fromUser && !isMidiActive()) return game.user.targets?.size ?? 0;
+    return cardTargets(state.message).length;
+}
+
+/** @returns {Function|undefined} dnd5e's TargetsField class */
+export function targetsField() {
+    return dnd5e?.dataModels?.chatMessage?.fields?.TargetsField;
+}

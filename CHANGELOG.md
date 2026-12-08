@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.155.0] - 2026-12-08
+### Added
+- **No-Target Warning**: Spells and features that target someone without rolling an attack or damage (Bless, Aid, Hold Person) now warn in their spell slot dialog too, and targeting a token there puts it on the chat card. A new GM option switches this off.
+- **No-Target Warning**: Healing rolls and spells aimed at friends list you, the other player characters and the players' companions with checkboxes, so you can pick the targets right in the dialog. Creatures out of range are marked.
+- **No-Target Warning**: Works in theatre of the mind: on scenes without tokens the list shows your party, and the chat card targets the characters themselves. Effects and healing apply to them as usual, and players can apply effects to their own characters.
+- **No-Target Warning**: *Ask before rolling* also asks for spells, and offers the same list to pick from.
+
 ## [14.154.0] - 2026-12-08
 ### Changed
 - **Self Effect Application** (was *Self Effect Application Prompt*): Abilities that only affect their user (Rage, Shield, Mirror Image) now work through the effect tray of their own chat card instead of a second, whispered card. The tray applies their effects to the user even if an enemy is still targeted, marks each effect as *Applied* (with *Undo*) or already *Active*, and is shown to the player even when D&D 5e's *Allow Player Effect Application* is off. The effects are created by D&D 5e itself, so spells cast at a higher level now scale correctly.

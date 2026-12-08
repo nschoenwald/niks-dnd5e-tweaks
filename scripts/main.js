@@ -78,7 +78,7 @@ import { initRangedCloseCombat } from "./features/combat-automation/ranged-close
 import { initLongRangeDisadvantage } from "./features/combat-automation/long-range-disadvantage.js";
 import { initRecklessAttack } from "./features/combat-automation/reckless-attack.js";
 import { initBrutalStrike } from "./features/combat-automation/brutal-strike.js";
-import { initNoTargetWarning } from "./features/combat-automation/no-target-warning.js";
+import { initNoTargetWarning } from "./features/combat-automation/no-target-warning/index.js";
 import { initIndomitableMight } from "./features/combat-automation/indomitable-might.js";
 import { initBladesongBladework, refreshBladesongActors } from "./features/combat-automation/bladesong-bladework.js";
 import { initAutoEndConcentration } from "./features/combat-automation/auto-end-concentration.js";

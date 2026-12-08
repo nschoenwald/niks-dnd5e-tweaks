@@ -1,0 +1,172 @@
+/**
+ * No-Target Warning: spells and features used without an attack or damage roll (Bless, Aid, Hold Person, …).
+ *
+ * dnd5e stores the user's targets on the usage card when the activity is used (`Activity#use` builds
+ * `messageConfig.data.system.targets` before the usage dialog opens). The card's targets decide the effect tray's
+ * "Targeted" mode, which creatures a save request lists, and whether a player may apply effects at all
+ * (`UsageMessageData#_prepareContext`: a recorded target the player owns). This part:
+ *  - notes each warned usage in `dnd5e.preUseActivity` (usage config → state; the usage dialog gets the same config
+ *    object as `app.config`);
+ *  - shows the box in the usage dialog (spell slot, consumption, …), with the target picker for activities aimed at
+ *    friends;
+ *  - refreshes the card's targets in `dnd5e.preCreateUsageMessage`, just before the card is created;
+ *  - when no dialog opens: asks first (wrapper on the activity's `use`, for "Ask before rolling" and a real click),
+ *    or notifies once the card is about to be created.
+ */
+import { MODULE_ID, debug, getSetting } from "../../../context.js";
+import { isMidiActive } from "../../../utils/module-compat.js";
+import { cardTargets, isActive, isWarnedUsage, offersPicker, sameTokens, sceneAllows, userTargetUuids } from "./checks.js";
+import { currentTargets, descriptorKey, unwatchDialog, watchDialog } from "./box.js";
+import { askTargets } from "./confirm.js";
+
+/** Activity types whose `use` is wrapped for the question. */
+export const USAGE_TYPES = ["utility", "save", "check"];
+
+/** Usage config → state. @type {WeakMap<object, object>} */
+const _byUsage = new WeakMap();
+
+/** Message config → state. @type {WeakMap<object, object>} */
+const _byMessage = new WeakMap();
+
+/**
+ * dnd5e.preUseActivity: note a warned usage.
+ * @param {Activity} activity
+ * @param {object} usageConfig
+ * @param {object} dialogConfig
+ * @param {object} messageConfig
+ */
+export function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
+    try {
+        if (!isActive() || !isWarnedUsage(activity) || !messageConfig) return;
+        // Actor-only targets (passed in, e.g. picked in the question) never count as the user's
+        const card = cardTargets(messageConfig).map(descriptorKey);
+        const state = {
+            kind: "usage",
+            activity,
+            message: messageConfig,
+            fromUser: sameTokens(card, userTargetUuids()),
+            picker: offersPicker(activity, "usage") && !isMidiActive(),
+            picked: new Map(),
+            entries: null,
+            pickerShown: false,
+            // Answered the question already (see `wrapUse`)
+            confirmed: Boolean(usageConfig?.nd5tTargetsConfirmed),
+            dialogOpened: false
+        };
+        if (usageConfig) _byUsage.set(usageConfig, state);
+        _byMessage.set(messageConfig, state);
+    } catch (err) {
+        console.error(`${MODULE_ID} | No-Target Warning: noting the usage failed`, err);
+    }
+}
+
+/**
+ * renderActivityUsageDialog: show the box.
+ * @param {ActivityUsageDialog} app
+ */
+export function onRenderUsageDialog(app) {
+    try {
+        const state = _byUsage.get(app.config);
+        if (state) watchDialog(app, state);
+    } catch (err) {
+        console.error(`${MODULE_ID} | No-Target Warning: usage dialog warning failed`, err);
+    }
+}
+
+/**
+ * closeActivityUsageDialog: stop watching the dialog.
+ * @param {ActivityUsageDialog} app
+ */
+export function onCloseUsageDialog(app) {
+    unwatchDialog(app);
+}
+
+/**
+ * dnd5e.preCreateUsageMessage: put the current (or picked) targets on the card; without a dialog and without
+ * targets, notify.
+ * @param {Activity} activity
+ * @param {object} messageConfig
+ */
+export function onPreCreateUsageMessage(activity, messageConfig) {
+    try {
+        const state = _byMessage.get(messageConfig);
+        if (!state) return;
+        if (!isMidiActive()) {
+            const current = currentTargets(state);
+            const card = cardTargets(messageConfig);
+            if (current && !sameTokens(card.map(descriptorKey), current.map(descriptorKey))) {
+                foundry.utils.setProperty(messageConfig, "data.system.targets", current);
+                debug(`No-Target Warning | ${activity.item?.name}: card targets ${current.map(t => t.name).join(", ") || "none"}`);
+            }
+        }
+        if (state.dialogOpened || state.confirmed || cardTargets(messageConfig).length || !sceneAllows()) return;
+        if (getSetting("noTargetWarningSkipped") === "none") return;
+        ui.notifications.warn(game.i18n.format("ND5T.NoTargetWarning.NotifyUse", { item: activity.item?.name ?? "" }));
+    } catch (err) {
+        console.error(`${MODULE_ID} | No-Target Warning: updating the card targets failed`, err);
+    }
+}
+
+/**
+ * Whether `use` will skip the usage dialog (same rule as `Activity#use`).
+ * @param {Activity} activity
+ * @param {object} usage
+ * @param {object} dialog
+ * @returns {boolean}
+ */
+function _skipsDialog(activity, usage, dialog) {
+    if (dialog?.configure === false) return true;
+    return !activity._requiresConfigurationDialog(activity._prepareUsageConfig(usage ?? {}));
+}
+
+/**
+ * Should the question be asked before this usage?
+ * @param {Activity} activity
+ * @param {object} usage
+ * @param {object} dialog
+ * @returns {boolean}
+ */
+function _shouldAsk(activity, usage, dialog) {
+    if (!isActive() || isMidiActive() || (getSetting("noTargetWarningSkipped") !== "confirm")) return false;
+    if (!usage?.event?.isTrusted || !isWarnedUsage(activity)) return false;
+    if (!activity.item?.isEmbedded || !activity.item.isOwner || !activity.canUse) return false;
+    if (game.user.targets?.size || !sceneAllows()) return false;
+    return _skipsDialog(activity, usage, dialog);
+}
+
+/**
+ * MIXED wrapper on `use` of utility, save and check activities: when no dialog will open and nothing is targeted,
+ * ask first (hooks can't wait for a dialog). Cancel returns nothing, like a closed usage dialog.
+ * @this {Activity}
+ * @param {Function} wrapped
+ * @param {object} [usage]
+ * @param {object} [dialog]
+ * @param {object} [message]
+ * @returns {Promise<object|void>}
+ */
+export async function wrapUse(wrapped, usage = {}, dialog = {}, message = {}) {
+    let ask = false;
+    try {
+        ask = _shouldAsk(this, usage, dialog);
+    } catch (err) {
+        console.error(`${MODULE_ID} | No-Target Warning: checking the usage failed`, err);
+    }
+    if (!ask) return wrapped(usage, dialog, message);
+
+    let answer;
+    try {
+        answer = await askTargets(this, { picker: offersPicker(this, "usage"), verb: "use" });
+    } catch (err) {
+        console.error(`${MODULE_ID} | No-Target Warning: the question failed`, err);
+        return wrapped(usage, dialog, message);
+    }
+    if (!answer) {
+        debug(`No-Target Warning | ${this.item?.name}: use cancelled, no target`);
+        return;
+    }
+    const nextUsage = { ...usage, nd5tTargetsConfirmed: true };
+    const nextMessage = answer.targets.length
+        ? foundry.utils.mergeObject(message ?? {}, { data: { system: { targets: answer.targets } } }, { inplace: false })
+        : message;
+    return wrapped(nextUsage, dialog, nextMessage);
+}

@@ -20,6 +20,7 @@
  * @updated v14.154.0 (redesign: works through D&D 5e's effect tray instead of a whispered card; effects created by
  *                    dnd5e's own code; self cards recognized by the activity's Self target; player opt-out only
  *                    turns off automatic application; old whispered cards are inactive)
+ * @updated v14.155.0 (isAlwaysTreatedAsSelf, so No-Target Warning skips Always Treat as Self items)
  */
 import { MODULE_ID, getSetting, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -124,6 +125,16 @@ function _cleanName(str) {
  */
 function _listSetting(key) {
     return new Set(parseListValue(getSetting(key)).map(_cleanName).filter(Boolean));
+}
+
+/**
+ * Whether an item is treated as affecting only its user (Always Treat as Self list) while the feature is on.
+ * Used by No-Target Warning, which doesn't warn about these.
+ * @param {Item5e} item
+ * @returns {boolean}
+ */
+export function isAlwaysTreatedAsSelf(item) {
+    return _isActive() && _isAlwaysSelf(item);
 }
 
 /**

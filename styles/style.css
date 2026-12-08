@@ -5065,15 +5065,24 @@ body.nd5t-brutal-strike .nd5t-brutal-strike-picker .nd5t-brutal-hint {
     color: var(--nd5t-brutal-hint);
 }
 
-/* ── No-Target Warning: line at the top of attack / damage roll dialogs ── */
-/* Built on Foundry's theme-resolved text color and its warning color, so it follows the app's own theme */
-body.nd5t-no-target-warning .nd5t-no-target-banner {
+/* ── No-Target Warning: box at the top of attack, damage / healing and usage dialogs ── */
+/* Built on Foundry's theme-resolved text and border colors and its warning color, so it follows the app's own theme */
+body.nd5t-no-target-warning .nd5t-no-target-banner,
+body.nd5t-no-target-warning .nd5t-ntw-question {
     --nd5t-ntw-accent: var(--color-level-warning-border, #b18404);
     --nd5t-ntw-bg: color-mix(in srgb, var(--color-level-warning, #ee9b3a) 16%, transparent);
     --nd5t-ntw-text: var(--color-text-primary, inherit);
+    --nd5t-ntw-muted: var(--color-text-secondary, var(--color-text-subtle, inherit));
+    --nd5t-ntw-neutral-border: var(--color-border, rgb(127 127 127 / 45%));
+    --nd5t-ntw-neutral-bg: color-mix(in srgb, var(--color-text-primary, #888) 5%, transparent);
+    --nd5t-ntw-row-hover: color-mix(in srgb, var(--color-text-primary, #888) 9%, transparent);
+    --nd5t-ntw-row-height: 1.875rem;
+}
+
+body.nd5t-no-target-warning .nd5t-no-target-banner {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 0.375rem;
     flex: none;
     margin: 0 0 0.5rem;
     padding: 0.375rem 0.625rem;
@@ -5086,9 +5095,111 @@ body.nd5t-no-target-warning .nd5t-no-target-banner {
     line-height: 1.3;
 }
 
-body.nd5t-no-target-warning .nd5t-no-target-banner > i {
+/* Targets picked, or a scene where the GM turned the warning off: a plain list, no warning colors */
+body.nd5t-no-target-warning .nd5t-no-target-banner.neutral {
+    border-color: var(--nd5t-ntw-neutral-border);
+    background: var(--nd5t-ntw-neutral-bg);
+}
+
+body.nd5t-no-target-warning .nd5t-no-target-banner .nd5t-ntw-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+body.nd5t-no-target-warning .nd5t-no-target-banner .nd5t-ntw-line > i {
     flex: none;
     color: var(--color-level-warning, #ee9b3a);
+}
+
+body.nd5t-no-target-warning .nd5t-no-target-banner.neutral .nd5t-ntw-line > i {
+    color: var(--nd5t-ntw-muted);
+}
+
+/* Self and allies: one checkbox row each, scrolling after --nd5t-ntw-rows rows */
+body.nd5t-no-target-warning .nd5t-ntw-picker {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--nd5t-ntw-rows, 8) * var(--nd5t-ntw-row-height) + 0.25rem);
+    overflow-y: auto;
+    margin: 0;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-group {
+    margin: 0.25rem 0 0.125rem;
+    color: var(--nd5t-ntw-muted);
+    font-size: var(--font-size-11, 0.6875rem);
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    min-height: var(--nd5t-ntw-row-height);
+    padding: 0.125rem 0.25rem;
+    border-radius: 3px;
+    color: var(--nd5t-ntw-text);
+    cursor: pointer;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-row:hover {
+    background: var(--nd5t-ntw-row-hover);
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-row > input[type="checkbox"] {
+    flex: none;
+    margin: 0;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-row > img {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    border-radius: 3px;
+    object-fit: cover;
+    object-position: top;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-row.out-of-range > :is(img, .nd5t-ntw-picker-name) {
+    opacity: 0.55;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-picker .nd5t-ntw-picker-range {
+    flex: none;
+    color: var(--nd5t-ntw-muted);
+    font-size: var(--font-size-11, 0.6875rem);
+    font-style: italic;
+}
+
+/* The "Ask before rolling" question */
+body.nd5t-no-target-warning .nd5t-ntw-question {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: var(--nd5t-ntw-text);
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-question > p {
+    margin: 0;
+}
+
+body.nd5t-no-target-warning .nd5t-ntw-question .nd5t-ntw-picker {
+    padding: 0.25rem;
+    border: 1px solid var(--nd5t-ntw-neutral-border);
+    border-radius: 4px;
 }
 
 /* ============================================================ */
