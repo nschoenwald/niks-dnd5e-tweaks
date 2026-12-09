@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.161.2] - 2026-12-09
+### Fixed
+- **Compendium Browser Required Level**: Features with an empty **Required Level**, such as features from your own module's compendiums, now show in the Compendium Browser that opens from a Choose Items advancement or an Ability Score Improvement feat choice. Before, only items with a required level filled in (or the system's own items) appeared there.
+
 ## [14.161.1] - 2026-12-09
 ### Fixed
 - **Projectile Targeting**: The spell slot dialog no longer says "click the targets after casting" when the caster has no token on the scene you're viewing. Casting there works the usual D&D 5e way.

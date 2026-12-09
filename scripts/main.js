@@ -113,6 +113,7 @@ import { initFixRegionEffectDeletedToken } from "./features/patches/fix-region-e
 import { initFixRollDialogOffscreen } from "./features/patches/fix-roll-dialog-offscreen.js";
 import { initFixHofBladeworkBatch } from "./features/patches/fix-hof-bladework-batch.js";
 import { initFixPrivateRollTags } from "./features/patches/fix-private-roll-tags.js";
+import { initFixBrowserLevelPrerequisite } from "./features/patches/fix-browser-level-prerequisite.js";
 
 // Nik's Foundry Tweaks: dashboard registration and extensions
 import { coreApi, registerWithCore, warnIfCoreMissing } from "./core-integration.js";
@@ -252,6 +253,7 @@ Hooks.once("setup", () => {
     initFixRollDialogOffscreen();
     initFixHofBladeworkBatch();
     initFixPrivateRollTags();
+    initFixBrowserLevelPrerequisite();
 
     // Utilities
     initActorItemDragBehavior();
