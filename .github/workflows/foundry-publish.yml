@@ -1,11 +1,12 @@
 name: Publish to Foundry VTT
 
-# Pushes the newest GitHub release to the Foundry package list every 6 hours (00:00, 06:00, 12:00, 18:00 German
-# time), so a run of quick releases lands there as one update. release.yml builds and uploads module.zip / module.json; this workflow only publishes.
+# Pushes the newest GitHub release to the Foundry package list every 6 hours, so a run of quick releases lands
+# there as one update. release.yml builds and uploads module.zip / module.json; this workflow only publishes.
 on:
   schedule:
-    - cron: "0 0,6,12,18 * * *"
-      timezone: "Europe/Berlin"
+    # UTC: 00:00 / 06:00 / 12:00 / 18:00 German winter time, an hour later in summer. A schedule with a timezone
+    # field never fired (Dec 2026), so this stays in plain UTC.
+    - cron: "0 5,11,17,23 * * *"
   workflow_dispatch:
     inputs:
       force:
