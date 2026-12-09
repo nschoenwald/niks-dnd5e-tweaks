@@ -12,6 +12,7 @@
  * @updated v14.159.2 (a single projectile with exactly one creature targeted keeps dnd5e's own flow)
  * @updated v14.160.0 (the creature targeted before casting takes the first projectile; core 14.35.0)
  * @updated v14.161.0 (rays and beams can be fired without a target: attack without hit check, then damage; core 14.36.0)
+ * @updated v14.161.1 (the spell slot dialog's count hint only shows when the picking mode will start)
  */
 
 /*
@@ -47,7 +48,8 @@
 import { debug } from "../../../context.js";
 import { isActive, projectileFlag } from "./state.js";
 import { nounLabels, projectileSpec } from "./config.js";
-import { prepare, runSession } from "./session.js";
+import { casterToken, prepare, runSession } from "./session.js";
+import { coreApi } from "../../../core-integration.js";
 import { onRenderChatMessage } from "./card.js";
 import { lendUserTargets } from "../../../utils/attack-context.js";
 
@@ -187,6 +189,8 @@ function onRenderUsageDialog(app, html) {
         if (!spec) return;
         const root = html instanceof HTMLElement ? html : app.element;
         root?.querySelector(".nd5t-projectile-count")?.remove();
+        // Without the caster's token on the viewed scene (or core's API), dnd5e's own flow runs: no picking to announce
+        if (!casterToken(activity.actor) || !coreApi()?.tokenPicking) return;
         const item = activity.item;
         let level = item.system.level;
         let cantripIncrease = 0;

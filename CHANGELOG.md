@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.161.1] - 2026-12-09
+### Fixed
+- **Projectile Targeting**: The spell slot dialog no longer says "click the targets after casting" when the caster has no token on the scene you're viewing. Casting there works the usual D&D 5e way.
+
 ## [14.161.0] - 2026-12-09
 ### Added
 - **Projectile Targeting**: Rays, beams, blasts and strikes can be fired without a target, for example at a creature the caster can't see. Use the banner's **No Target** button (or Backspace): the attack is rolled without a hit check, then the damage unless it's a natural 1, and you go on with the next one. The spell's chat card lists it as *No target*, and the No-Target Warning doesn't warn about these rolls. Needs Nik's Foundry Tweaks 14.36.0.
