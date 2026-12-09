@@ -1,7 +1,7 @@
 /**
  * No-Target Warning: shared checks (which rolls and activities are warned about, the scene setting, target lists).
  */
-import { getSetting, isFeatureActive } from "../../../context.js";
+import { MODULE_ID, getSetting, isFeatureActive } from "../../../context.js";
 import { isMidiActive } from "../../../utils/module-compat.js";
 import { isAlwaysTreatedAsSelf } from "../self-effect-application.js";
 
@@ -79,6 +79,15 @@ export function offersPicker(activity, kind) {
     if (kind === "healing") return true;
     if (kind !== "usage") return false;
     return (activity?.type === "utility") && PICKER_AFFECTS.has(activity.target?.affects?.type);
+}
+
+/**
+ * Whether a roll was deliberately made without a target: Projectile Targeting's No Target button.
+ * @param {object} message  The message configuration.
+ * @returns {boolean}
+ */
+export function isDeliberatelyUntargeted(message) {
+    return Boolean(foundry.utils.getProperty(message ?? {}, `data.flags.${MODULE_ID}.projectile.untargeted`));
 }
 
 /**

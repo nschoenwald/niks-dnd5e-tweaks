@@ -5472,6 +5472,12 @@ body.nd5t-no-target-warning .nd5t-ntw-question .nd5t-ntw-picker {
     color: var(--nd5t-projectile-dart);
 }
 
+/* Without a target: muted in every theme (the card's own text color, faded) */
+.nd5t-projectile-summary .nd5t-projectile-shot.untargeted {
+    opacity: 0.65;
+    font-style: italic;
+}
+
 .nd5t-projectile-summary .nd5t-projectile-continue {
     flex: 1 0 100%;
 }

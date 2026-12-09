@@ -11,6 +11,7 @@
  * @updated v14.159.0 (enemies marked as likely targets, cursor hint, the caster's sheet minimized; core 14.34.0)
  * @updated v14.159.2 (a single projectile with exactly one creature targeted keeps dnd5e's own flow)
  * @updated v14.160.0 (the creature targeted before casting takes the first projectile; core 14.35.0)
+ * @updated v14.161.0 (rays and beams can be fired without a target: attack without hit check, then damage; core 14.36.0)
  */
 
 /*

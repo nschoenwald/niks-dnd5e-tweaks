@@ -34,9 +34,11 @@ export function onRenderChatMessage(message, html) {
     for (const shot of shots) {
         const pill = document.createElement("span");
         pill.className = `nd5t-projectile-shot ${shot.result ?? ""}`;
-        const icon = { hit: "fa-check", miss: "fa-xmark", dart: "fa-bolt" }[shot.result] ?? "fa-circle";
+        const icon = { hit: "fa-check", miss: "fa-xmark", dart: "fa-bolt", untargeted: "fa-dice-d20" }[shot.result] ?? "fa-circle";
         pill.innerHTML = `<i class="fa-solid ${icon}" inert></i>`;
-        pill.append(document.createTextNode(` ${shot.name}${(shot.darts > 1) ? ` ×${shot.darts}` : ""}`));
+        if (!shot.token) pill.classList.add("untargeted");
+        const name = shot.token ? shot.name : game.i18n.localize("ND5T.ProjectileTargeting.NoTarget");
+        pill.append(document.createTextNode(` ${name}${(shot.darts > 1) ? ` ×${shot.darts}` : ""}`));
         list.append(pill);
     }
     row.append(list);

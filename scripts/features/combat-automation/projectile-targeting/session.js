@@ -116,6 +116,12 @@ export async function runSession(card, { spec, activity, count, token, initialTa
             canPick: spec.distinct
                 ? target => !shotUuids.has(target.document.uuid) || game.i18n.localize("NFT.TokenPicking.AlreadyPicked")
                 : null,
+            // Rays and beams can also be fired without a target (attack without a hit check, then damage)
+            onSkip: (spec.kind === "attack")
+                ? (index, { event, picker: handle }) => fireAttack({ card, activity, target: null, index, fired, event, run, showDialogs, handle, shots })
+                : null,
+            skipLabel: game.i18n.localize("ND5T.ProjectileTargeting.NoTarget"),
+            skipIcon: "fa-dice-d20",
             onPick: (spec.kind === "attack")
                 ? (target, { index, event, picker: handle }) => fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots })
                 : null
@@ -232,11 +238,13 @@ function isHit(roll) {
  */
 async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots }) {
     const shot = fired + index;
-    const descriptor = descriptorOf(target);
+    // No target (the banner's No Target button): no hit check, a card without targets, damage unless a natural 1
+    const tokens = target ? [target] : [];
+    const descriptor = target ? descriptorOf(target) : null;
     const targets = descriptor ? [descriptor] : [];
-    const flag = { card: card.id, run, index: shot };
+    const flag = { card: card.id, run, index: shot, ...(target ? {} : { untargeted: true }) };
     // The hit check against this token's AC (null: Total Cover / no AC, no check), whatever the user has targeted
-    const rolls = await withAttackTargets([target], () => activity.rollAttack(
+    const rolls = await withAttackTargets(tokens, () => activity.rollAttack(
         { event, target: descriptor?.ac ?? null },
         showDialogs ? {} : { configure: false },
         { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: flag } } } }
@@ -245,8 +253,9 @@ async function fireAttack({ card, activity, target, index, fired, event, run, sh
 
     const roll = rolls[0];
     const hit = isHit(roll);
-    handle.markPip(index, hit ? "hit" : "miss");
-    shots.push({ token: target.document.uuid, name: target.name, result: hit ? "hit" : "miss" });
+    const result = !hit ? "miss" : (target ? "hit" : "untargeted");
+    handle.markPip(index, (result === "untargeted") ? "done" : result);
+    shots.push({ token: target?.document.uuid ?? null, name: target?.name ?? "", result });
     await saveProgress(card, { ...progressOf(card), shots, status: "running" });
     if (!hit) return true;
 
@@ -255,7 +264,7 @@ async function fireAttack({ card, activity, target, index, fired, event, run, sh
     const isCritical = !!roll.isCritical;
     const dialog = showDialogs ? {} : { configure: false };
     if (isCritical) dialog.options = { defaultButton: "critical" };
-    await withAttackTargets([target], () => activity.rollDamage(
+    await withAttackTargets(tokens, () => activity.rollDamage(
         { ability, ammunition, attackMode, isCritical },
         dialog,
         { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: { ...flag, attack: attack?.id ?? null } } } } }

@@ -8,6 +8,7 @@
  * @introduced v14.115.0
  * @updated v14.155.0 (spells and features without rolls; target picker for Self and allies, with actor-only targets on
  *   scenes without tokens; split into modules)
+ * @updated v14.161.0 (Projectile Targeting's No Target rolls aren't warned about)
  */
 import { debug, getSetting } from "../../../context.js";
 import { patchMethod } from "../../../utils/patch-helper.js";
@@ -27,7 +28,8 @@ import { patchActorTargets } from "./actor-targets.js";
  * - `confirm.js`: the "Ask before rolling" question, with the picker for healing and activities aimed at friends.
  * - `actor-targets.js`: patches so actor-only targets work for player effect trays and healing trays.
  *
- * Skipped: activities that affect Self, rolls without an activity (enricher links), templates (usage), and depending
+ * Skipped: activities that affect Self, rolls without an activity (enricher links), templates (usage), rolls made
+ * deliberately without a target (Projectile Targeting's No Target button), and depending
  * on the scene setting scenes without tokens or rolls outside combat (the picker still shows, as a neutral list).
  *
  * midi-qol: its workflow takes the targets when the activity is used, so the targets aren't refreshed after the

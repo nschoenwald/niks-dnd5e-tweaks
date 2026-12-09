@@ -574,6 +574,7 @@
   "ND5T.ProjectileTargeting.NoteAlly": "Verbündet",
   "ND5T.ProjectileTargeting.NoteNeutral": "Neutral",
   "ND5T.ProjectileTargeting.NoteDown": "Kampfunfähig",
+  "ND5T.ProjectileTargeting.NoTarget": "Kein Ziel",
   "ND5T.ProjectileTargeting.Noun.Dart.one": "Geschoss",
   "ND5T.ProjectileTargeting.Noun.Dart.other": "Geschosse",
   "ND5T.ProjectileTargeting.Noun.Ray.one": "Strahl",

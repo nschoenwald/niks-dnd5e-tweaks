@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.161.0] - 2026-12-09
+### Added
+- **Projectile Targeting**: Rays, beams, blasts and strikes can be fired without a target, for example at a creature the caster can't see. Use the banner's **No Target** button (or Backspace): the attack is rolled without a hit check, then the damage unless it's a natural 1, and you go on with the next one. The spell's chat card lists it as *No target*, and the No-Target Warning doesn't warn about these rolls. Needs Nik's Foundry Tweaks 14.36.0.
+
 ## [14.160.0] - 2026-12-08
 ### Changed
 - **Projectile Targeting**: If you had exactly one creature targeted before casting, it takes the first ray, beam or dart: the first attack is rolled against it right away, or the first dart is placed on it, and you click for the rest. Needs Nik's Foundry Tweaks 14.35.0, which also animates the target arrows.

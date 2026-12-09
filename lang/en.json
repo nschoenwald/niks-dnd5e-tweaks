@@ -588,6 +588,7 @@
   "ND5T.ProjectileTargeting.NoteAlly": "Ally",
   "ND5T.ProjectileTargeting.NoteNeutral": "Neutral",
   "ND5T.ProjectileTargeting.NoteDown": "Down",
+  "ND5T.ProjectileTargeting.NoTarget": "No target",
   "ND5T.ProjectileTargeting.Noun.Dart.one": "Dart",
   "ND5T.ProjectileTargeting.Noun.Dart.other": "Darts",
   "ND5T.ProjectileTargeting.Noun.Ray.one": "Ray",

@@ -14,7 +14,7 @@
  */
 import { MODULE_ID, debug, getSetting } from "../../../context.js";
 import { isMidiActive } from "../../../utils/module-compat.js";
-import { cardTargets, isActive, offersPicker, rollKind, sameTokens, sceneAllows, userTargetUuids } from "./checks.js";
+import { cardTargets, isActive, isDeliberatelyUntargeted, offersPicker, rollKind, sameTokens, sceneAllows, userTargetUuids } from "./checks.js";
 import { currentTargets, descriptorKey, unwatchDialog, watchDialog } from "./box.js";
 import { askTargets } from "./confirm.js";
 
@@ -58,7 +58,7 @@ function _stateFor(app, kind) {
  */
 export function onRenderRollDialog(app) {
     try {
-        if (!isActive()) return;
+        if (!isActive() || isDeliberatelyUntargeted(app.message)) return;
         const kind = rollKind(app.config);
         if (!kind) return;
         watchDialog(app, _stateFor(app, kind));
@@ -125,7 +125,7 @@ export async function wrapBuildConfigure(wrapped, config = {}, dialog = {}, mess
     try {
         if (!rolls?.length || (dialog?.configure !== false) || !isActive()) return rolls;
         const kind = rollKind(config);
-        if (!kind || !sceneAllows() || cardTargets(message).length) return rolls;
+        if (!kind || !sceneAllows() || cardTargets(message).length || isDeliberatelyUntargeted(message)) return rolls;
         const activity = config.subject;
         const mode = getSetting("noTargetWarningSkipped");
         if (mode === "none") return rolls;
