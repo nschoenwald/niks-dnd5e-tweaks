@@ -38,6 +38,12 @@
  * @updated v14.118.1 (Placeholders are created when any GM starts the combat, not only the active GM)
  * @updated v14.144.0 (Creatures added after the combat started get placeholders too)
  * @updated v14.155.1 (split into a folder)
+ * @updated v14.163.1 (Placeholders where only hidden legendary creatures may act are hidden too, and follow later
+ *   hiding / revealing of creatures)
+ *
+ * Visibility (with "Show Placeholders to Players" on, `isPlaceholderSecret`): a placeholder is hidden when every
+ * creature it follows is hidden, or when every legendary creature that may act during it is hidden. The sync below
+ * re-applies this to existing placeholders after a creature is hidden or revealed or joins the combat.
  *
  * Files: `placement.js` (placement and grouping), `turns.js` (skipping turns), `uses.js` (remaining uses), `markers.js`
  *   (turn markers, Combat patches), `sync.js` (creating placeholders), `index.js` (combat start and hooks)
@@ -55,7 +61,7 @@
  */
 import { MODULE_ID, getSetting, debug } from "../../../context.js";
 import { getSummonLeader } from "../summon-initiative.js";
-import { PLACEHOLDER_OFFSET, TIE_BREAKER_STEP, canActAfter, _coreGroup, getPlacementMode, groupCreatures, invalidateLegendaryCache, isPlaceholder } from "./placement.js";
+import { PLACEHOLDER_OFFSET, TIE_BREAKER_STEP, canActAfter, _coreGroup, getPlacementMode, groupCreatures, invalidateLegendaryCache, isPlaceholder, isPlaceholderSecret } from "./placement.js";
 import { isSkippablePlaceholder, hasRemainingLegendaryActions, isLegendaryPlaceholderTurn } from "./turns.js";
 import { isLegendaryCombatant } from "./uses.js";
 import { wrapCombatMethods } from "./markers.js";
@@ -159,7 +165,10 @@ export function initLegendaryActionPlaceholders() {
         if (c.combat?.isView && isLegendaryPlaceholderTurn(c.combat)) c.combat._updateTurnMarkers();
     });
     Hooks.on("updateCombatant", (c, changed, options) => {
-        if (("initiative" in changed) && !options?.nd5tPlaceholderSync && !isPlaceholder(c)) queuePlaceholderSync(c.combat);
+        // Hiding or revealing a creature can change which placeholders players may see
+        if ((("initiative" in changed) || ("hidden" in changed)) && !options?.nd5tPlaceholderSync && !isPlaceholder(c)) {
+            queuePlaceholderSync(c.combat);
+        }
         if ("actorId" in changed || changed.system?.resources?.legact?.max !== undefined) {
             invalidateLegendaryCache(c.combat);
         }
@@ -346,8 +355,7 @@ export function initLegendaryActionPlaceholders() {
                 const effectiveInit = effectiveInitiatives.get(last.id) ?? last.initiative ?? 0;
                 return {
                     name: game.i18n.localize("ND5T.LegendaryActionPlaceholder") || "Legendary Action Placeholder",
-                    // A visible placeholder after a hidden group would give its position away
-                    hidden: !showToPlayers || group.every(c => c.hidden),
+                    hidden: !showToPlayers || isPlaceholderSecret(group, legendary, mode),
                     img,
                     initiative: Number((effectiveInit - PLACEHOLDER_OFFSET).toFixed(5)),
                     flags: {

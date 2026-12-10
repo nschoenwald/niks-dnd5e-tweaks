@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.163.1] - 2026-12-10
+### Fixed
+- **Legendary Action Placeholders**: Adding a hidden legendary creature to the combat no longer shows its placeholder turns to players. Placeholders where only hidden legendary creatures can act stay hidden and appear once you reveal those creatures in the combat tracker. Hiding a creature again hides them again. This only applies with **Show Placeholders to Players** on.
+
 ## [14.163.0] - 2026-12-10
 ### Changed
 - **Auto-Rotate Prone / Unconscious / Dead Tokens**: Choose which way tokens tilt, separately for Prone & Unconscious and for Dead: 90° clockwise or 90° counter-clockwise. Both are clockwise by default, so Dead tokens now tilt the same way as Prone ones instead of the other way. Pick counter-clockwise for Dead to keep the old look.

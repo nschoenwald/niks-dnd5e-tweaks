@@ -97,6 +97,21 @@ export function getPlaceholderLegendaryCombatants(combat, placeholder) {
 }
 
 /**
+ * Whether a placeholder following a group should be hidden from players (with "Show Placeholders to Players" on):
+ * a visible placeholder after a hidden group would give the group's position away, and one where only hidden
+ * legendary creatures may act would give those creatures away.
+ * @param {Combatant[]} group          The creatures the placeholder follows (empty: every legendary creature may act)
+ * @param {Combatant[]} legendary      The combat's legendary creatures
+ * @param {"all"|"opposing"} mode
+ * @returns {boolean}
+ */
+export function isPlaceholderSecret(group, legendary, mode) {
+    if (group.length && group.every(c => c.hidden)) return true;
+    const acting = group.length ? legendary.filter(l => group.some(c => canActAfter(l, c, mode))) : legendary;
+    return acting.every(l => l.hidden);
+}
+
+/**
  * The creatures a placeholder follows: every member of its group (from 14.102.0), or the single creature stored by
  * 14.81.0 – 14.101.x. Empty for older placeholders or when those creatures were removed from the combat.
  * @param {Combat} combat

@@ -3,7 +3,7 @@
  * Part of the feature in `./index.js` (history and overview there).
  */
 import { MODULE_ID, getSetting, debug } from "../../../context.js";
-import { DEFAULT_ICON, PLACEHOLDER_OFFSET, TIE_BREAKER_STEP, canActAfter, _coreGroup, getPlacementMode, groupCreatures, invalidateLegendaryCache, isPlaceholder } from "./placement.js";
+import { DEFAULT_ICON, PLACEHOLDER_OFFSET, TIE_BREAKER_STEP, canActAfter, _coreGroup, getPlaceholderFollowed, getPlacementMode, groupCreatures, invalidateLegendaryCache, isPlaceholder, isPlaceholderSecret } from "./placement.js";
 import { isLegendaryPlaceholderTurn } from "./turns.js";
 import { isLegendaryCombatant } from "./uses.js";
 
@@ -59,6 +59,7 @@ export function queuePlaceholderSync(combat) {
         }
         _runningSyncs.add(combat.id);
         _syncPlaceholders(combat)
+            .then(() => _syncPlaceholderVisibility(combat))
             .catch(err => console.error(`${MODULE_ID} | Failed to add legendary action placeholders:`, err))
             .finally(() => _runningSyncs.delete(combat.id));
     }, 250));
@@ -167,8 +168,7 @@ async function _syncPlaceholders(combat) {
     const showToPlayers = getSetting("showLegendaryActionPlaceholders");
     const newCombatants = placements.map(({ group, last, initiative }) => ({
         name: game.i18n.localize("ND5T.LegendaryActionPlaceholder") || "Legendary Action Placeholder",
-        // A visible placeholder after a hidden group would give its position away
-        hidden: !showToPlayers || group.every(c => c.hidden),
+        hidden: !showToPlayers || isPlaceholderSecret(group, legendary, mode),
         img,
         initiative,
         flags: {
@@ -183,6 +183,30 @@ async function _syncPlaceholders(combat) {
     // All after the current turn, so its index stays the same
     debug(`Legendary Action Placeholders | Adding ${newCombatants.length} placeholders to combat ${combat.id} after it started.`);
     await combat.createEmbeddedDocuments("Combatant", newCombatants, syncOptions);
+}
+
+/**
+ * Hide or reveal existing placeholders to match their creatures (see `isPlaceholderSecret`), e.g. after a hidden
+ * legendary creature joined or a creature was hidden or revealed. Only with "Show Placeholders to Players" on:
+ * with it off every placeholder starts hidden, and one the GM revealed by hand stays revealed.
+ * @param {Combat} combat
+ * @returns {Promise<void>}
+ */
+async function _syncPlaceholderVisibility(combat) {
+    if (!combat?.started || combat.destroyed || !game.combats?.has(combat.id)) return;
+    if (!getSetting("showLegendaryActionPlaceholders")) return;
+    const legendary = (combat.turns ?? []).filter(c => !isPlaceholder(c) && isLegendaryCombatant(c));
+    if (!legendary.length) return;
+    const mode = getPlacementMode();
+    const updates = [];
+    for (const placeholder of combat.combatants) {
+        if (!isPlaceholder(placeholder)) continue;
+        const hidden = isPlaceholderSecret(getPlaceholderFollowed(combat, placeholder), legendary, mode);
+        if (hidden !== placeholder.hidden) updates.push({ _id: placeholder.id, hidden });
+    }
+    if (!updates.length) return;
+    debug(`Legendary Action Placeholders | Changing the visibility of ${updates.length} placeholders in combat ${combat.id}.`);
+    await combat.updateEmbeddedDocuments("Combatant", updates, { nd5tPlaceholderSync: true, turnEvents: false });
 }
 
 /**
