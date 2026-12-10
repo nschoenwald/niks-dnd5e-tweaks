@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.162.1] - 2026-12-10
+### Fixed
+- **Fastest Movement Action**: With Boss Loot FX, a token that flew with *Fly* or *Gaseous Form* now walks again when the spell ends. Boss Loot FX switched the token to Fly for good and, when the spell ended, set it back to Fly. Tokens on Default now stay on Default and follow the creature's speeds. Tokens that already got stuck on Fly need **Default** picked once on the Token HUD or token sheet.
+- **Duplicate Applied Effects**: Applying an effect from a chat card no longer stacks copies of the same effect when several unlinked tokens of the same creature use it on one target, such as three wolves knocking a character prone. The latest copy replaces the older ones. Effects from different creatures still stay side by side.
+- **Teleport Spell Damage**: Casting *Dimension Door* no longer opens a damage roll. Its 4d6 Force damage only applies when you would arrive in an occupied space, so it is now rolled with the **Damage** button on the card when that happens. Shift-clicking an item with several activities now uses the first one listed on the sheet instead of whichever the system stored first: the teleport of *Dimension Door*, placing the curse of *Hex* or the mark of *Hunter's Mark* instead of their bonus damage, the damage of the 2024 smites instead of their follow-up save.
+
 ## [14.162.0] - 2026-12-10
 ### Changed
 - **Projectile Targeting**: *Steel Wind Strike* now asks where you land once, after the last strike, instead of after every strike. You pick the spot with the teleport banner and preview, and only unoccupied spaces within 5 ft of a creature you attacked can be chosen. Esc stays where you are. With Boss Loot FX, its own Steel Wind Strike animation no longer runs after each strike. Needs Nik's Foundry Tweaks 14.37.0 with *Enhanced Teleport Targeting UI* on.

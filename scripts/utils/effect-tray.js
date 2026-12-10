@@ -16,7 +16,11 @@
  *     `_prepareEffectData` for each effect, in one `modifyBatch`, and the tray collapses like dnd5e's.
  *  4. Each handler's `after` runs (e.g. notifications).
  *
+ * Every apply through this helper also removes older copies of the same effect that came from another token of the
+ * same actor (`findOlderCopies`), so only the latest copy stays.
+ *
  * @introduced v14.155.1
+ * @updated v14.162.1 (older copies of the same effect from other tokens of the same actor are replaced)
  */
 import { MODULE_ID } from "../context.js";
 import { patchMethod } from "./patch-helper.js";
@@ -92,6 +96,34 @@ export async function applyEffectsToActor(tray, actor, effects) {
 }
 
 /**
+ * Effects on the actor that were applied from the same source effect as `effect`, but from another token of the same
+ * actor. dnd5e reuses an existing copy only when its `_stats.duplicateSource` equals the source effect's UUID exactly;
+ * on an unlinked token that UUID starts with `Scene.<id>.Token.<id>.`, so every token of the same actor counts as a
+ * different source and each applies its own copy. Compared without that prefix, they are the same effect.
+ * Effects applied from a compendium have the same UUID every time and are matched by dnd5e itself.
+ * @param {Actor5e} actor
+ * @param {ActiveEffect5e} effect  The source effect about to be applied.
+ * @returns {ActiveEffect5e[]}
+ */
+export function findOlderCopies(actor, effect) {
+    if (effect.inCompendium || !effect.uuid) return [];
+    const key = _baseSourceKey(effect.uuid);
+    return actor.effects.filter(e => {
+        const source = e._stats?.duplicateSource;
+        return source && (source !== effect.uuid) && (_baseSourceKey(source) === key);
+    });
+}
+
+/**
+ * A source effect UUID without the token part, so copies from every token of the same actor share it.
+ * @param {string} uuid
+ * @returns {string}
+ */
+function _baseSourceKey(uuid) {
+    return uuid.replace(/^Scene\.[^.]+\.Token\.[^.]+\./, "");
+}
+
+/**
  * Collapse the tray after applying, as dnd5e's own Apply does.
  * @param {EffectApplicationElement} tray
  */
@@ -101,7 +133,7 @@ export function collapseAfterApply(tray) {
 }
 
 /**
- * The batch operations for one actor.
+ * The batch operations for one actor: older copies from other tokens are deleted, then the effects applied.
  * @param {EffectApplicationElement} tray
  * @param {Actor5e} actor
  * @param {ActiveEffect5e[]} effects
@@ -110,7 +142,9 @@ export function collapseAfterApply(tray) {
 async function _prepareOperations(tray, actor, effects) {
     const data = [];
     const updates = [];
+    const removed = new Set();
     for (const effect of effects) {
+        for (const older of findOlderCopies(actor, effect)) removed.add(older.id);
         try {
             const operation = await tray._prepareEffectData(effect, actor);
             (operation.action === "create" ? data : updates).push(operation.data);
@@ -119,6 +153,9 @@ async function _prepareOperations(tray, actor, effects) {
         }
     }
     const operations = [];
+    if (removed.size) {
+        operations.push({ ids: [...removed], action: "delete", documentName: "ActiveEffect", parent: actor });
+    }
     if (data.length) operations.push({ data, action: "create", documentName: "ActiveEffect", parent: actor });
     if (updates.length) operations.push({ updates, action: "update", documentName: "ActiveEffect", parent: actor });
     return operations;

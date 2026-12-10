@@ -4,6 +4,7 @@
  * creature that flies faster than it walks), and follow the actor when it gains or loses a speed.
  *
  * @introduced v14.112.0
+ * @updated v14.162.1 (Boss Loot FX's Fly and Gaseous Form no longer leave the token stuck on Fly)
  */
 import { MODULE_ID, getSetting, log } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -36,7 +37,21 @@ import { patchMethod } from "../../utils/patch-helper.js";
  * Lazy deltas: reading `token.actor` materializes an unlinked token's ActorDelta, which core avoids during data
  * preparation. Lazy tokens use the base actor instead; when the delta materializes, core resets the token and the
  * action is inferred again from the synthetic actor.
+ *
+ * Boss Loot FX (3.6.1, `helpers.updateMovemenetAction`): when its *Fly* or *Gaseous Form* effect is created, it backs
+ * up the token's current `movementAction` in the effect's `flags.boss-loot-assets-premium.blfxCustom
+ * .originalMovementAction` (a GM-side setFlag) and then stores `movementAction: "fly"` on the token; on the effect's
+ * deletion it writes the backup back. That takes the token off "Default", and since this feature has already inferred
+ * Fly by then, the backup is "fly" too, so the token stays on Fly after the spell ends. (Concentration effects that
+ * expire are only marked expired, not deleted, so its restore doesn't run at all.) For tokens left on "Default":
+ *   - the backup is cleared (`preUpdateActiveEffect`), so Boss Loot FX restores nothing;
+ *   - its write of the action this feature infers anyway is dropped (`preUpdateToken`), while the actor has one of
+ *     its flagged effects. The token stays on "Default" and goes back to walking with the flying speed.
+ * Tokens with an action picked by hand are left to Boss Loot FX.
  */
+
+const BLFX_ID = "boss-loot-assets-premium";
+const BLFX_BACKUP = "blfxCustom";
 
 const SETTING = "enableFastestMovementAction";
 const TOKEN_DOCUMENT = "CONFIG.Token.documentClass.prototype";
@@ -44,6 +59,10 @@ const TOKEN_DOCUMENT = "CONFIG.Token.documentClass.prototype";
 export function initFastestMovementAction() {
     patchMethod(`${TOKEN_DOCUMENT}._inferMovementAction`, _wrapInferMovementAction, "WRAPPER");
     patchMethod(`${TOKEN_DOCUMENT}._onRelatedUpdate`, _wrapOnRelatedUpdate, "WRAPPER");
+    if (game.modules.get(BLFX_ID)?.active) {
+        Hooks.on("preUpdateActiveEffect", _clearBlfxBackup);
+        Hooks.on("preUpdateToken", _keepDefaultForBlfx);
+    }
     log("Fastest Movement Action | Patched TokenDocument _inferMovementAction and _onRelatedUpdate.");
 }
 
@@ -75,6 +94,57 @@ function _wrapOnRelatedUpdate(wrapped, ...args) {
     }
     // Core re-renders an open Token HUD in here
     return wrapped(...args);
+}
+
+/**
+ * Tokens of an actor (its own token if synthetic, else every token of it in the world).
+ * @param {Actor} actor
+ * @returns {TokenDocument[]}
+ */
+function _tokensOf(actor) {
+    if (actor.isToken) return actor.token ? [actor.token] : [];
+    return actor.getDependentTokens();
+}
+
+/**
+ * `preUpdateActiveEffect`: Boss Loot FX backs up the token's movement action before it sets Fly. For a token on
+ * "Default" that backup is only the inferred action; clear it so nothing is written back when the effect ends.
+ * @param {ActiveEffect} effect
+ * @param {object} changes
+ */
+function _clearBlfxBackup(effect, changes) {
+    try {
+        if (!getSetting(SETTING)) return;
+        const flatKey = `flags.${BLFX_ID}.${BLFX_BACKUP}`;
+        const backup = (flatKey in changes) ? changes[flatKey] : foundry.utils.getProperty(changes, flatKey);
+        if (!backup?.originalMovementAction) return;
+        const actor = effect.parent;
+        if (!(actor instanceof Actor)) return;
+        if (!_tokensOf(actor).some(t => !t._source.movementAction)) return;
+        backup.originalMovementAction = null;
+    } catch (err) {
+        console.error(`${MODULE_ID} | Fastest Movement Action: Boss Loot FX backup failed`, err);
+    }
+}
+
+/**
+ * `preUpdateToken`: drops Boss Loot FX's write of the action this feature infers anyway, so the token stays on
+ * "Default" and follows the actor's speeds again when the effect ends.
+ * @param {TokenDocument} token
+ * @param {object} changes
+ */
+function _keepDefaultForBlfx(token, changes) {
+    try {
+        if (!getSetting(SETTING) || !("movementAction" in changes)) return;
+        const action = changes.movementAction;
+        if (!action || token._source.movementAction) return;
+        const actor = token.actor;
+        const hasBlfxEffect = actor?.effects.some(e => e.getFlag(BLFX_ID, BLFX_BACKUP)?.originItem);
+        if (!hasBlfxEffect || (action !== token._inferMovementAction())) return;
+        delete changes.movementAction;
+    } catch (err) {
+        console.error(`${MODULE_ID} | Fastest Movement Action: Boss Loot FX update failed`, err);
+    }
 }
 
 /**

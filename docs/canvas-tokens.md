@@ -25,6 +25,7 @@ Tokens whose movement action is left on **Default** (token sheet or Token HUD) m
 * **Follows the actor**: When the creature gains a faster speed (the *Fly* spell, a magic item, Wild Shape), its tokens switch to it, and they go back to walking when the speed is gone. Conditions that take away the flying speed (Grappled, Restrained, Prone) also switch back to walking, and to flying once they end.
 * **Your choice is kept**: An action picked on the Token HUD or token sheet stays until you pick Default again (or click the active action on the Token HUD). The token sheet shows the current choice as *Default (Fly)*.
 * Works with **Prone Rules**: a Prone token crawls, and returns to its fastest action when it stands up.
+* Works with **Boss Loot FX**: its *Fly* and *Gaseous Form* animations switch the token to Fly and set it back when the effect ends. For a token on Default, the token stays on Default instead, so it flies while the spell lasts and walks again once the flying speed is gone, also when the spell simply runs out.
 * Nothing is saved on the token, so turning the setting off returns every Default token to walking.
 
 ### Multi-Token Status: Exhaustion & Concentration
