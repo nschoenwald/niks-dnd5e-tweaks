@@ -39,6 +39,8 @@
  * @updated v14.151.0 (Open prompt lookup reads the newest messages without copying the message collection)
  * @updated v14.154.0 (Area Spells list stored as an array)
  * @updated v14.155.1 (socket messages sent only to the user who handles them)
+ * @updated v14.164.0 (Creatures inside a newly cast area are triggered when the cast activity isn't the area's save,
+ *   e.g. Spirit Guardians)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";
@@ -66,8 +68,9 @@ export { hasManualDamage } from "./config.js";
  * Foundry V14 fires the region events that match the 2024 rules wording:
  *  - TOKEN_ENTER with movement data: a creature enters the area.
  *  - TOKEN_ENTER without movement data: the area (attached to the caster) moves into a creature's space. The same
- *    event fires for creatures already inside when the region is created; those are ignored, because the casting
- *    activity already handles them.
+ *    event fires for creatures already inside when the region is created, enabled or revealed; those events are
+ *    ignored. On a new cast the creatures inside are triggered once as "emanationEnter" instead, unless the activity
+ *    that placed the area is the area's own activity (its card already offers the save).
  *  - TOKEN_TURN_START / TOKEN_TURN_END: a creature starts or ends its turn inside the area (only on the designated
  *    GM's client, so these need a GM online). Turns passed over by jumping ahead in the tracker don't count.
  *

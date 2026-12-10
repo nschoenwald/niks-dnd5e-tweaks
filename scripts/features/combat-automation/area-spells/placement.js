@@ -3,9 +3,10 @@
  * Part of the feature in `./index.js` (history and overview there).
  */
 import { MODULE_ID, getSetting, debug } from "../../../context.js";
-import { getConcentrationEffect, getEmanationBehaviors, hasActivityBehavior, isListedSpell, notifyOnce, resolveDamageActivity } from "./activity.js";
+import { getBehaviorActivity, getConcentrationEffect, getEmanationBehaviors, hasActivityBehavior, isListedSpell, notifyOnce, resolveDamageActivity } from "./activity.js";
 import { DAMAGE_EMANATION_BEHAVIOR_TYPE, SUPPRESSED_ENTER_TTL_MS, UPCAST_CHOICE_KEY, getProfile } from "./config.js";
 import { clearBehaviorState, suppressedEnters } from "./state.js";
+import { triggerCreaturesInside } from "./triggers.js";
 
 /**
  * Make sure casting a listed spell places its emanation, even when the activity has template
@@ -212,7 +213,7 @@ function _getUsageScaling(activity) {
  * @param {RegionDocument} region
  */
 export function onCreateRegion(region) {
-    for (const behavior of getEmanationBehaviors(region)) _suppressTokensInside(behavior);
+    for (const behavior of getEmanationBehaviors(region)) _suppressTokensInside(behavior, { created: true });
     _attachPendingBehavior(region);
 }
 
@@ -276,7 +277,7 @@ export function onDeleteRegion(region) {
  * @param {RegionBehavior} behavior
  */
 export function onCreateRegionBehavior(behavior) {
-    if (behavior.type === DAMAGE_EMANATION_BEHAVIOR_TYPE) _suppressTokensInside(behavior);
+    if (behavior.type === DAMAGE_EMANATION_BEHAVIOR_TYPE) _suppressTokensInside(behavior, { created: true });
 }
 
 /**
@@ -312,11 +313,13 @@ export function onCreateToken(token) {
 
 /**
  * Record which tokens are inside the emanation when it appears (created, enabled or revealed).
- * Their "enter" events are ignored: on creation the casting activity handles them, otherwise the
- * emanation simply didn't move.
+ * Their "enter" events are ignored: the emanation didn't move. On a new cast they are handled once here instead
+ * (`_triggerOnCast`), unless the casting activity's own card already offers the save (Moonbeam's "Cast and Save").
  * @param {RegionBehavior} behavior
+ * @param {object} [options]
+ * @param {boolean} [options.created]  The behavior or its region was just created.
  */
-function _suppressTokensInside(behavior) {
+function _suppressTokensInside(behavior, { created = false } = {}) {
     const region = behavior.region ?? behavior.parent;
     const scene = region?.parent;
     if (!scene) return;
@@ -329,6 +332,29 @@ function _suppressTokensInside(behavior) {
         }
     }
     _suppressEnter(behavior, tokenIds);
+    if (created && tokenIds.length && _isNewCastArea(behavior)) {
+        triggerCreaturesInside(behavior, tokenIds.map(id => scene.tokens.get(id)).filter(Boolean));
+    }
+}
+
+/**
+ * Whether a behavior belongs to an area that a cast has just placed and whose casting card doesn't already handle the
+ * creatures inside: the area's activity differs from the activity that placed it (Spirit Guardians' "Cast" utility).
+ * Areas drawn by hand, behaviors added later to an old area and areas whose placing activity is the save itself are
+ * left out.
+ * @param {RegionBehavior} behavior
+ * @returns {boolean}
+ */
+function _isNewCastArea(behavior) {
+    const region = behavior.region ?? behavior.parent;
+    const placingUuid = region?.getFlag("dnd5e", "activity");
+    if (!placingUuid) return false;
+    const createdTime = region._stats?.createdTime;
+    if (!Number.isFinite(createdTime) || (Math.abs(Date.now() - createdTime) > SUPPRESSED_ENTER_TTL_MS)) return false;
+    const activity = getBehaviorActivity(behavior);
+    if (!activity || (activity.uuid === placingUuid)) return false;
+    debug(`Area Spells | "${activity.item?.name}" appeared around creatures: triggering ${activity.name} for them`);
+    return true;
 }
 
 /**

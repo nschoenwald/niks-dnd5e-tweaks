@@ -29,6 +29,20 @@ export function onTokenEnter(event) {
 }
 
 /**
+ * The area appeared around creatures (a new cast), and the spell's area activity isn't the one that placed it (Spirit
+ * Guardians: a Cast utility plus a separate save). Counts as the area moving into their space ("emanationEnter"), so
+ * only spells with that trigger react, with the usual checks, once-per-turn rule and Trigger Mode.
+ * @param {RegionBehavior} behavior
+ * @param {TokenDocument[]} tokens
+ */
+export function triggerCreaturesInside(behavior, tokens) {
+    const combat = _getCombat(behavior.region?.parent);
+    const turnKey = combat ? _getTurnKey(combat, combat.round, combat.turn, combat.combatant) : null;
+    const mergeKey = combat ? _getMergeKey(combat, combat.round, combat.combatant, turnKey) : null;
+    for (const token of tokens) _enqueueTrigger(behavior, token, "emanationEnter", turnKey, mergeKey);
+}
+
+/**
  * A creature started its turn inside the emanation (Web, Sleet Storm, Stinking Cloud).
  * A grouped combatant (dnd5e's encounter tracker groups) starts the turn for its whole group: every member inside the
  * area is queued with it, so they share one save card, and the members' own turn starts that follow don't trigger again.

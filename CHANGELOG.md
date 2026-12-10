@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.164.0] - 2026-12-10
+### Changed
+- **Area Spell Automation**: Casting *Spirit Guardians* now posts the save card for the creatures already inside the emanation, instead of waiting until they move or end their turn. This applies to every area spell that triggers when its area moves onto a creature and whose casting card doesn't already make the save. It follows your Trigger Mode (prompt or automatic) and counts as that creature's save for the turn. Spells such as *Moonbeam* or *Cloudkill* keep using their own casting card, and spells that only trigger at the start or end of a turn don't react to the cast.
+
 ## [14.163.1] - 2026-12-10
 ### Fixed
 - **Legendary Action Placeholders**: Adding a hidden legendary creature to the combat no longer shows its placeholder turns to players. Placeholders where only hidden legendary creatures can act stay hidden and appear once you reveal those creatures in the combat tracker. Hiding a creature again hides them again. This only applies with **Show Placeholders to Players** on.
