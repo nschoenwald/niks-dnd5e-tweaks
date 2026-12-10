@@ -8,6 +8,10 @@
  *   single-target rules (conditions, Prone, Pack Tactics, Long Range…).
  * - Darts ("collect"): the clicks are gathered first (the darts strike at once), then each target in turn gets one
  *   damage card with one roll per dart, or one combined roll (One Damage Roll per Target).
+ * - Landing (`spec.land`, Steel Wind Strike): its attack rolls show the animation modules no target (Boss Loot FX's
+ *   own Steel Wind Strike macro would fade the caster out and ask for a teleport after every strike); once the strikes
+ *   end, `landing.js` lets the caster pick a spot within `land` feet of a struck creature. Done once per card
+ *   (`landed` in the progress), also when continued later.
  * - Every roll is linked to the usage card
  *   (`system.origin`) and carries `flags.niks-dnd5e-tweaks.projectile` (`card`, `run`, `index`, `attack`, `darts`).
  * - Progress is stored on the usage card (`flags.niks-dnd5e-tweaks.projectiles`), which shows it and a Continue
@@ -18,6 +22,7 @@ import { coreApi } from "../../../core-integration.js";
 import { tokenDistance } from "../../../utils/token-distance.js";
 import { withAttackTargets } from "../../../utils/attack-context.js";
 import { allySide } from "../../../utils/allies.js";
+import { pickLanding } from "./landing.js";
 import { nounLabels, projectileCount, projectileRange, projectileSpec, rollingActivity, scaledActivity } from "./config.js";
 
 /** Usage card ids with a running session. */
@@ -93,7 +98,7 @@ export async function runSession(card, { spec, activity, count, token, initialTa
     const showDialogs = getSetting("projectileRollDialogs") !== false;
     const noun = nounLabels(spec);
     const shotUuids = new Set(shots.map(s => s.token));
-    const base = { count, kind: spec.kind, noun: spec.noun };
+    const base = { count, kind: spec.kind, noun: spec.noun, ...(stored?.landed ? { landed: true } : {}) };
     let finalStatus = "stopped";
     try {
         await saveProgress(card, { ...base, shots, status: "running" });
@@ -118,12 +123,12 @@ export async function runSession(card, { spec, activity, count, token, initialTa
                 : null,
             // Rays and beams can also be fired without a target (attack without a hit check, then damage)
             onSkip: (spec.kind === "attack")
-                ? (index, { event, picker: handle }) => fireAttack({ card, activity, target: null, index, fired, event, run, showDialogs, handle, shots })
+                ? (index, { event, picker: handle }) => fireAttack({ card, activity, target: null, index, fired, event, run, showDialogs, handle, shots, quiet: !!spec.land })
                 : null,
             skipLabel: game.i18n.localize("ND5T.ProjectileTargeting.NoTarget"),
             skipIcon: "fa-dice-d20",
             onPick: (spec.kind === "attack")
-                ? (target, { index, event, picker: handle }) => fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots })
+                ? (target, { index, event, picker: handle }) => fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots, quiet: !!spec.land })
                 : null
         });
         if (!picker) return;
@@ -136,6 +141,11 @@ export async function runSession(card, { spec, activity, count, token, initialTa
             finalStatus = shots.length ? "complete" : "cancelled";
         } else {
             finalStatus = (shots.length >= count) ? "complete" : "stopped";
+            if (spec.land && !base.landed) {
+                const struck = [...new Set(shots.map(s => s.token).filter(Boolean))]
+                    .map(uuid => fromUuidSync(uuid)?.object).filter(Boolean);
+                if (struck.length && await pickLanding({ token, item: activity.item, struck, within: spec.land })) base.landed = true;
+            }
         }
         debug(`Projectile Targeting | ${activity.item.name}: ${status}, ${shots.length} of ${count}.`);
     } catch (err) {
@@ -236,7 +246,7 @@ function isHit(roll) {
  * @param {object} options
  * @returns {Promise<boolean>} false when the attack wasn't rolled (dialog closed).
  */
-async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots }) {
+async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots, quiet = false }) {
     const shot = fired + index;
     // No target (the banner's No Target button): no hit check, a card without targets, damage unless a natural 1
     const tokens = target ? [target] : [];
@@ -248,7 +258,7 @@ async function fireAttack({ card, activity, target, index, fired, event, run, sh
         { event, target: descriptor?.ac ?? null },
         showDialogs ? {} : { configure: false },
         { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: flag } } } }
-    ));
+    ), quiet ? { lend: [] } : {});
     if (!rolls?.length) return false;
 
     const roll = rolls[0];

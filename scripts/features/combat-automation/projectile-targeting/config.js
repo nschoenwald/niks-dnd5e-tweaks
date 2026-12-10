@@ -18,7 +18,7 @@ export const PROJECTILE_SPELLS = [
     { id: "scorching-ray", names: /^scorching ray$/i, kind: "attack", noun: "Ray", count: ({ level }) => 1 + level },
     { id: "eldritch-blast", names: /^eldritch blast$/i, kind: "attack", noun: "Beam", count: ({ cantripIncrease }) => 1 + cantripIncrease },
     { id: "spellfire-flare", names: /^spellfire flare$/i, kind: "attack", noun: "Blast", count: ({ level }) => Math.max(1, level) },
-    { id: "steel-wind-strike", names: /^steel wind strike$/i, kind: "attack", noun: "Strike", count: () => 5, distinct: true }
+    { id: "steel-wind-strike", names: /^steel wind strike$/i, kind: "attack", noun: "Strike", count: () => 5, distinct: true, land: 5 }
 ];
 
 /**

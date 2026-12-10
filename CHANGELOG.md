@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.162.0] - 2026-12-10
+### Changed
+- **Projectile Targeting**: *Steel Wind Strike* now asks where you land once, after the last strike, instead of after every strike. You pick the spot with the teleport banner and preview, and only unoccupied spaces within 5 ft of a creature you attacked can be chosen. Esc stays where you are. With Boss Loot FX, its own Steel Wind Strike animation no longer runs after each strike. Needs Nik's Foundry Tweaks 14.37.0 with *Enhanced Teleport Targeting UI* on.
+
 ## [14.161.2] - 2026-12-09
 ### Fixed
 - **Compendium Browser Required Level**: Features with an empty **Required Level**, such as features from your own module's compendiums, now show in the Compendium Browser that opens from a Choose Items advancement or an Ability Score Improvement feat choice. Before, only items with a required level filled in (or the system's own items) appeared there.

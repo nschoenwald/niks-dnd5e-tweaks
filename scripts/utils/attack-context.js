@@ -8,10 +8,14 @@
  * @updated v14.156.0 (addRollModes records the reason for the Roll Breakdown)
  * @updated v14.157.1 (target override: Projectile Targeting rolls each ray against its creature without targeting it)
  * @updated v14.157.2 (the override is lent to the user's target set while dnd5e's after-roll hooks run, for animation modules)
+ * @updated v14.162.0 (`withAttackTargets` option `lend`: other tokens, or none, for the animation modules)
  */
 
 /** Tokens that stand in for the user's targets while a roll made by code runs (see `withAttackTargets`). */
 let _override = null;
+
+/** Tokens lent to the user's target set during dnd5e's after-roll hooks (default: `_override`). */
+let _lendTokens = null;
 
 /**
  * Run a roll with these tokens as the attack's targets for the module's target-based rules, without changing the
@@ -20,15 +24,21 @@ let _override = null;
  * @template T
  * @param {Token[]} tokens
  * @param {() => Promise<T>} fn
+ * @param {object} [options]
+ * @param {Token[]} [options.lend]  What the animation modules see as the roll's targets (see `lendUserTargets`),
+ *   if not `tokens`. An empty array keeps them from animating the roll at all (Steel Wind Strike's attacks, which
+ *   Boss Loot FX would turn into a teleport each).
  * @returns {Promise<T>}
  */
-export async function withAttackTargets(tokens, fn) {
+export async function withAttackTargets(tokens, fn, { lend } = {}) {
     _override = tokens;
+    _lendTokens = Array.isArray(lend) ? lend : tokens;
     try {
         return await fn();
     } finally {
         returnUserTargets();
         _override = null;
+        _lendTokens = null;
     }
 }
 
@@ -49,7 +59,7 @@ export function lendUserTargets() {
     if (!targets) return;
     _lent = Array.from(targets);
     Set.prototype.clear.call(targets);
-    for (const token of _override) Set.prototype.add.call(targets, token);
+    for (const token of (_lendTokens ?? _override)) Set.prototype.add.call(targets, token);
 }
 
 /** Restore the user's own targets after `lendUserTargets`, again without hooks. */

@@ -13,6 +13,7 @@
  * @updated v14.160.0 (the creature targeted before casting takes the first projectile; core 14.35.0)
  * @updated v14.161.0 (rays and beams can be fired without a target: attack without hit check, then damage; core 14.36.0)
  * @updated v14.161.1 (the spell slot dialog's count hint only shows when the picking mode will start)
+ * @updated v14.162.0 (Steel Wind Strike: one landing spot after the strikes, no Boss Loot FX teleport per strike; core 14.37.0)
  */
 
 /*
@@ -20,6 +21,7 @@
  *
  * - `config.js`: the spells (by identifier), projectile count for the cast level, range, the rolling activity.
  * - `session.js`: starts core's `api.tokenPicking`, rolls each ray / the darts, keeps the progress on the usage card.
+ * - `landing.js`: Steel Wind Strike's landing spot after the strikes (core's teleport picker with `canPlace`).
  * - `card.js`: the usage card's summary row and Continue button.
  * - `state.js`: on/off check, the roll flag other features read.
  *
