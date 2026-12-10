@@ -2387,10 +2387,38 @@ export function getSettingsSchema() {
                             docs: "auto-rotate-prone--unconscious--dead-tokens",
                             keywords: ["rotate", "tilt", "unconscious", "dead"],
                             name: "Auto-Rotate Prone Tokens",
-                            hint: "Automatically rotates tokens 90° clockwise when the Prone condition is applied, and rotates them back when removed.",
+                            hint: "Rotates a token when it gets the Prone, Unconscious or Dead condition, and turns it back upright when the last of them ends. Rotations you set by hand are left alone.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "proneRotationAngle",
+                            introduced: "14.163.0",
+                            name: "Prone & Unconscious Rotation",
+                            hint: "Which way a Prone or Unconscious token tilts.",
+                            type: "Select",
+                            default: "90",
+                            choices: [
+                                { value: "90", label: "90° Clockwise" },
+                                { value: "270", label: "90° Counter-Clockwise" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableProneRotation"
+                        },
+                        {
+                            key: "deadRotationAngle",
+                            introduced: "14.163.0",
+                            name: "Dead Rotation",
+                            hint: "Which way a Dead token tilts. Dead wins over Prone and Unconscious.",
+                            type: "Select",
+                            default: "90",
+                            choices: [
+                                { value: "90", label: "90° Clockwise" },
+                                { value: "270", label: "90° Counter-Clockwise" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableProneRotation"
                         }
                     ]
                 },

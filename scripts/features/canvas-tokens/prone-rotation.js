@@ -1,8 +1,11 @@
 /**
  * Feature: Auto-Rotate Prone Tokens
- * Description: Automatically rotates tokens 90° clockwise when Prone or Unconscious (90° counter-clockwise when Dead), and restores their rotation when all rotation conditions are removed.
+ * Description: Automatically rotates tokens when Prone, Unconscious or Dead (90° clockwise or counter-clockwise, set
+ * separately for Prone / Unconscious and for Dead; both clockwise by default), and restores their rotation when all
+ * rotation conditions are removed.
  *
  * @introduced v13.0.1
+ * @updated v14.163.0 (separate angle settings for Prone / Unconscious and Dead; Dead now 90° clockwise by default)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 
@@ -255,12 +258,12 @@ export class ProneRotation {
         // Never overwrite custom / manual token rotations (e.g. 180°, 45°).
         const hadProneLock = Boolean(doc.getFlag(MODULE_ID, "proneLockRotation"));
         if (isProne === null && wanted === null) {
-            const managed = doc.rotation === 90 || doc.rotation === 270 || hadProneLock;
+            const managed = MANAGED_ANGLES.has(doc.rotation) || hadProneLock;
             if (!managed) return null;
         }
 
         const rotated = isProne !== null ? (isProne || wanted !== null) : (wanted !== null);
-        const targetRotation = rotated ? (wanted ?? 90) : 0;
+        const targetRotation = rotated ? (wanted ?? _angleSetting("proneRotationAngle")) : 0;
 
         const needsRotation = doc.rotation !== targetRotation;
         const needsUnlock = rotated && doc.lockRotation;
@@ -281,7 +284,7 @@ export class ProneRotation {
 
     /**
      * Determine the rotation angle an actor's active effects call for.
-     * Dead tilts left (270°) and takes priority; prone/unconscious tilt right (90°).
+     * Dead takes priority over prone/unconscious; each uses its own angle setting.
      * @param {Actor|null} actor
      * @param {string|null} [excludeEffectId]  An effect id to ignore (the one being deleted).
      * @returns {270|90|null}  null when no rotation effect is active.
@@ -290,8 +293,8 @@ export class ProneRotation {
         let angle = null;
         for (const e of actor?.effects ?? []) {
             if (e.id === excludeEffectId || !e.active || !this._isRotationEffect(e)) continue;
-            if (this._isDeadEffect(e)) return 270;
-            angle = 90;
+            if (this._isDeadEffect(e)) return _angleSetting("deadRotationAngle");
+            angle = _angleSetting("proneRotationAngle");
         }
         return angle;
     }
@@ -318,12 +321,31 @@ export class ProneRotation {
     }
 }
 
+/** Angles this feature sets; tokens at one of them count as rotated by it. */
+const MANAGED_ANGLES = new Set([90, 270]);
+
+/**
+ * The configured angle of a sub-setting (90 or 270).
+ * @param {string} key  "proneRotationAngle" or "deadRotationAngle"
+ * @returns {90|270}
+ */
+function _angleSetting(key) {
+    return Number(getSetting(key)) === 270 ? 270 : 90;
+}
+
 let proneRotation = null;
 
 export function enableProneRotation() {
     if (!proneRotation && getSetting("enableProneRotation")) {
         proneRotation = new ProneRotation();
     }
+}
+
+/**
+ * Re-applies the rotation on the viewed scene after an angle setting changed.
+ */
+export function refreshProneRotation() {
+    proneRotation?.syncScene();
 }
 
 export function disableProneRotation() {

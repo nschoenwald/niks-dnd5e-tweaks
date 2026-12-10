@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.163.0] - 2026-12-10
+### Changed
+- **Auto-Rotate Prone / Unconscious / Dead Tokens**: Choose which way tokens tilt, separately for Prone & Unconscious and for Dead: 90° clockwise or 90° counter-clockwise. Both are clockwise by default, so Dead tokens now tilt the same way as Prone ones instead of the other way. Pick counter-clockwise for Dead to keep the old look.
+
 ## [14.162.1] - 2026-12-10
 ### Fixed
 - **Fastest Movement Action**: With Boss Loot FX, a token that flew with *Fly* or *Gaseous Form* now walks again when the spell ends. Boss Loot FX switched the token to Fly for good and, when the spell ended, set it back to Fly. Tokens on Default now stay on Default and follow the creature's speeds. Tokens that already got stuck on Fly need **Default** picked once on the Token HUD or token sheet.

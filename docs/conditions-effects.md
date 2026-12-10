@@ -60,7 +60,9 @@ When you attack with a ranged weapon, or with a thrown weapon in the *Thrown* at
 Switched off while Automated Conditions 5e or midi-qol's *Check Range* mechanic are active, which handle long range themselves.
 
 ### Auto-Rotate Prone / Unconscious / Dead Tokens
-Automatically tilts tokens 90° clockwise when given the Prone or Unconscious condition (90° counter-clockwise for Dead), and restores them to 0° on recovery. Fully compatible with locked rotation and unlinked tokens.
+Automatically tilts tokens when given the Prone, Unconscious or Dead condition, and restores them to 0° once the last of them ends. Fully compatible with locked rotation and unlinked tokens.
+* **Rotation**: Prone & Unconscious and Dead each have their own setting: 90° clockwise (the default for both) or 90° counter-clockwise. Dead wins when a creature has both. Changing a setting turns the tokens on the scene the GM is viewing right away; other scenes follow when the GM opens them.
+* **Manual rotations are kept**: A token you rotated yourself (for example to 180°) isn't turned back upright.
 
 ## Concentration & Incapacitation
 
