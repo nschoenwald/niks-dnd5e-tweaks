@@ -1,11 +1,12 @@
 /**
  * No-Target Warning: the box at the top of attack, damage / healing and usage dialogs, shared by `rolls.js` and
- * `usage.js`. It warns while the roll or usage has no target and, for healing and activities aimed at friends, offers
- * the target picker. Once the picker is shown it stays until the dialog closes, so several targets can be checked;
+ * `usage.js`. It warns while the roll or usage has no target, or while healing or an effect meant for allies has only
+ * enemies targeted (a target left over from an attack), and, for healing and activities aimed at friends, offers
+ * the target picker. Checking someone in the picker while only enemies are targeted untargets the enemies. Once the picker is shown it stays until the dialog closes, so several targets can be checked;
  * it then reads "Targets: 2 of 3" instead of warning.
  */
 import { isMidiActive } from "../../../utils/module-compat.js";
-import { hasTokens, isActive, sceneAllows, targetCount, targetsField } from "./checks.js";
+import { hasTokens, isActive, releaseEnemyTargets, sceneAllows, targetCount, targetsAreEnemies, targetsField } from "./checks.js";
 import { buildPickerList, pickerCandidates, setEntryChecked, syncPickerList } from "./picker.js";
 
 const BOX_CLASS = "nd5t-no-target-banner";
@@ -49,10 +50,12 @@ export function onTargetToken(user) {
  * @param {object} state
  * @param {number} count
  * @param {boolean} warning
+ * @param {boolean} enemies  Only enemies are targeted.
  * @returns {string}
  */
-function _text(state, count, warning) {
+function _text(state, count, warning, enemies) {
     const lang = "ND5T.NoTargetWarning";
+    if (enemies) return game.i18n.localize(state.picker ? `${lang}.DialogEnemyPicker` : `${lang}.DialogEnemy`);
     if (state.picker && !warning) {
         const max = Number(state.activity?.target?.affects?.count);
         return (Number.isInteger(max) && (max > 0))
@@ -78,12 +81,15 @@ export function updateBox(app, state) {
         return;
     }
 
-    // The picker's entries are collected once, when it is first needed
+    // The picker's entries are collected once, when it is first needed. The scene setting (`warn`) only concerns
+    // missing targets: enemies are only targeted on scenes with tokens.
     const count = targetCount(state);
-    if (state.picker && !state.entries && (count === 0)) state.entries = pickerCandidates(state.activity);
+    const enemies = targetsAreEnemies(state);
+    const needed = enemies || (count === 0);
+    if (state.picker && !state.entries && needed) state.entries = pickerCandidates(state.activity);
     const picker = state.picker && (state.entries?.length > 0);
-    const warn = sceneAllows();
-    const show = picker ? (state.pickerShown || (count === 0)) : (warn && (count === 0));
+    const warn = (state.emptyWarning !== false) && sceneAllows();
+    const show = enemies || (picker ? (state.pickerShown || needed) : (warn && (count === 0)));
     if (!show) {
         box?.remove();
         return;
@@ -97,9 +103,9 @@ export function updateBox(app, state) {
         box.innerHTML = '<div class="nd5t-ntw-line"><i class="fa-solid fa-crosshairs" inert></i><span></span></div>';
         content.prepend(box);
     }
-    const warning = warn && (count === 0);
+    const warning = enemies || (warn && (count === 0));
     box.classList.toggle("neutral", !warning);
-    box.querySelector(".nd5t-ntw-line > span").textContent = _text({ ...state, picker }, count, warning);
+    box.querySelector(".nd5t-ntw-line > span").textContent = _text({ ...state, picker }, count, warning, enemies);
 
     if (!picker) {
         box.querySelector(".nd5t-ntw-picker")?.remove();
@@ -117,6 +123,8 @@ export function updateBox(app, state) {
             if (!entry) return;
             // Targets picked here are the user's: the roll or card uses them even if it came with its own (none)
             state.fromUser = true;
+            // Someone picked instead of the enemy left over from an attack
+            if (event.target.checked && entry.token && targetsAreEnemies(state)) releaseEnemyTargets(state.activity);
             setEntryChecked(entry, event.target.checked, state.picked);
             if (!entry.token) updateBox(app, state);
         });

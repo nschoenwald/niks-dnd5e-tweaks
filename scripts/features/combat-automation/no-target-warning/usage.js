@@ -10,14 +10,17 @@
  *    the one from `use` into a fresh object), so the message config carries a string id instead (`USAGE_ID_KEY`),
  *    which that merge copies;
  *  - shows the box in the usage dialog (spell slot, consumption, …), with the target picker for activities aimed at
- *    friends;
+ *    friends, also when an effect meant for allies has only enemies targeted;
  *  - refreshes the card's targets in `dnd5e.preCreateUsageMessage`, just before the card is created;
  *  - when no dialog opens: asks first (wrapper on the activity's `use`, for "Ask before rolling" and a real click),
- *    or notifies once the card is about to be created.
+ *    or notifies once the card is about to be created (no target, or only enemies for an effect meant for allies).
  */
 import { MODULE_ID, debug, getSetting } from "../../../context.js";
 import { isMidiActive } from "../../../utils/module-compat.js";
-import { cardTargets, isActive, isWarnedUsage, offersPicker, sameTokens, sceneAllows, userTargetUuids } from "./checks.js";
+import {
+    allEnemies, cardTargets, cardTokens, checksEnemies, isActive, isWarnedUsage, offersPicker, sameTokens, sceneAllows,
+    userTargetUuids, warnsEmpty
+} from "./checks.js";
 import { currentTargets, descriptorKey, unwatchDialog, watchDialog } from "./box.js";
 import { askTargets } from "./confirm.js";
 
@@ -60,6 +63,8 @@ export function onPreUseActivity(activity, usageConfig, dialogConfig, messageCon
             message: messageConfig,
             fromUser: sameTokens(card, userTargetUuids()),
             picker: offersPicker(activity, "usage") && !isMidiActive(),
+            emptyWarning: warnsEmpty("usage"),
+            enemyCheck: checksEnemies(activity, "usage"),
             picked: new Map(),
             entries: null,
             pickerShown: false,
@@ -100,8 +105,8 @@ export function onCloseUsageDialog(app) {
 }
 
 /**
- * dnd5e.preCreateUsageMessage: put the current (or picked) targets on the card; without a dialog and without
- * targets, notify.
+ * dnd5e.preCreateUsageMessage: put the current (or picked) targets on the card; without a dialog, notify when it has
+ * no targets or (effects meant for allies) only enemies.
  * @param {Activity} activity
  * @param {object} messageConfig
  */
@@ -119,9 +124,13 @@ export function onPreCreateUsageMessage(activity, messageConfig) {
                 debug(`No-Target Warning | ${activity.item?.name}: card targets ${current.map(t => t.name).join(", ") || "none"}`);
             }
         }
-        if (state.dialogOpened || state.confirmed || cardTargets(messageConfig).length || !sceneAllows()) return;
-        if (getSetting("noTargetWarningSkipped") === "none") return;
-        ui.notifications.warn(game.i18n.format("ND5T.NoTargetWarning.NotifyUse", { item: activity.item?.name ?? "" }));
+        if (state.dialogOpened || state.confirmed || (getSetting("noTargetWarningSkipped") === "none")) return;
+        const item = activity.item?.name ?? "";
+        if (!cardTargets(messageConfig).length) {
+            if (state.emptyWarning && sceneAllows()) ui.notifications.warn(game.i18n.format("ND5T.NoTargetWarning.NotifyUse", { item }));
+        } else if (state.enemyCheck && allEnemies(activity, cardTokens(messageConfig))) {
+            ui.notifications.warn(game.i18n.format("ND5T.NoTargetWarning.NotifyEnemyUse", { item }));
+        }
     } catch (err) {
         console.error(`${MODULE_ID} | No-Target Warning: updating the card targets failed`, err);
     }
@@ -140,23 +149,27 @@ function _skipsDialog(activity, usage, dialog) {
 }
 
 /**
- * Should the question be asked before this usage?
+ * Should the question be asked before this usage, and why?
  * @param {Activity} activity
  * @param {object} usage
  * @param {object} dialog
- * @returns {boolean}
+ * @returns {"empty"|"enemies"|null}  No target, only enemies targeted, or no question.
  */
 function _shouldAsk(activity, usage, dialog) {
-    if (!isActive() || isMidiActive() || (getSetting("noTargetWarningSkipped") !== "confirm")) return false;
-    if (!usage?.event?.isTrusted || !isWarnedUsage(activity)) return false;
-    if (!activity.item?.isEmbedded || !activity.item.isOwner || !activity.canUse) return false;
-    if (game.user.targets?.size || !sceneAllows()) return false;
-    return _skipsDialog(activity, usage, dialog);
+    if (!isActive() || isMidiActive() || (getSetting("noTargetWarningSkipped") !== "confirm")) return null;
+    if (!usage?.event?.isTrusted || !isWarnedUsage(activity)) return null;
+    if (!activity.item?.isEmbedded || !activity.item.isOwner || !activity.canUse) return null;
+    const targets = Array.from(game.user.targets ?? [], t => t.document);
+    let reason;
+    if (!targets.length) reason = (warnsEmpty("usage") && sceneAllows()) ? "empty" : null;
+    else reason = (checksEnemies(activity, "usage") && allEnemies(activity, targets)) ? "enemies" : null;
+    if (!reason) return null;
+    return _skipsDialog(activity, usage, dialog) ? reason : null;
 }
 
 /**
- * MIXED wrapper on `use` of utility, save and check activities: when no dialog will open and nothing is targeted,
- * ask first (hooks can't wait for a dialog). Cancel returns nothing, like a closed usage dialog.
+ * MIXED wrapper on `use` of utility, save and check activities: when no dialog will open and nothing is targeted (or
+ * only enemies, for effects meant for allies), ask first (hooks can't wait for a dialog). Cancel returns nothing, like a closed usage dialog.
  * @this {Activity}
  * @param {Function} wrapped
  * @param {object} [usage]
@@ -165,7 +178,7 @@ function _shouldAsk(activity, usage, dialog) {
  * @returns {Promise<object|void>}
  */
 export async function wrapUse(wrapped, usage = {}, dialog = {}, message = {}) {
-    let ask = false;
+    let ask = null;
     try {
         ask = _shouldAsk(this, usage, dialog);
     } catch (err) {
@@ -175,7 +188,8 @@ export async function wrapUse(wrapped, usage = {}, dialog = {}, message = {}) {
 
     let answer;
     try {
-        answer = await askTargets(this, { picker: offersPicker(this, "usage"), verb: "use" });
+        const enemies = ask === "enemies";
+        answer = await askTargets(this, { picker: enemies || offersPicker(this, "usage"), verb: "use", enemies });
     } catch (err) {
         console.error(`${MODULE_ID} | No-Target Warning: the question failed`, err);
         return wrapped(usage, dialog, message);

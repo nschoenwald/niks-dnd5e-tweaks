@@ -11,6 +11,17 @@ const USAGE_AFFECTS = new Set(["ally", "enemy", "creature", "creatureOrObject", 
 /** Target types aimed at friends: their warning offers the target picker. */
 const PICKER_AFFECTS = new Set(["ally", "creature", "creatureOrObject", "any", "willing"]);
 
+/** Target types of activities without rolls that are warned about when only enemies are targeted. */
+const ENEMY_USAGE_AFFECTS = new Set(["ally", "willing"]);
+
+/** The setting that switches the no-target warning on, by kind. */
+const EMPTY_SETTINGS = {
+    attack: "noTargetWarningAttack",
+    damage: "noTargetWarningDamage",
+    healing: "noTargetWarningHealing",
+    usage: "noTargetWarningEffects"
+};
+
 /** @returns {boolean} The feature is on for this user. */
 export function isActive() {
     return isFeatureActive("enableNoTargetWarning", "clientEnableNoTargetWarning");
@@ -44,19 +55,123 @@ export function rollKind(config) {
     if (hooks.includes("attack")) kind = "attack";
     else if (hooks.includes("damage")) kind = (activity.type === "heal") ? "healing" : "damage";
     if (!kind) return null;
-    const setting = { attack: "noTargetWarningAttack", damage: "noTargetWarningDamage", healing: "noTargetWarningHealing" }[kind];
-    return getSetting(setting) ? kind : null;
+    return (warnsEmpty(kind) || checksEnemies(activity, kind)) ? kind : null;
+}
+
+/**
+ * Whether a roll or usage of this kind is warned about when it has no target.
+ * @param {"attack"|"damage"|"healing"|"usage"} kind
+ * @returns {boolean}
+ */
+export function warnsEmpty(kind) {
+    const key = EMPTY_SETTINGS[kind];
+    return Boolean(key && getSetting(key));
+}
+
+/**
+ * Whether this roll or usage is warned about when only enemies are targeted: healing (unless the activity is meant
+ * for enemies) and effects meant for allies or willing creatures. Not with midi-qol (see `index.js`).
+ * @param {Activity} activity
+ * @param {"attack"|"damage"|"healing"|"usage"} kind
+ * @returns {boolean}
+ */
+export function checksEnemies(activity, kind) {
+    if (!getSetting("noTargetWarningEnemies") || isMidiActive()) return false;
+    const type = activity?.target?.affects?.type;
+    if (kind === "healing") return (type !== "enemy") && (type !== "self");
+    if (kind === "usage") return (activity?.type === "utility") && ENEMY_USAGE_AFFECTS.has(type);
+    return false;
+}
+
+/**
+ * The side of the caster: its token's disposition (Friendly or Hostile), Friendly for a player's actor without a
+ * token, else its prototype token's. Null for Neutral and Secret, which have no enemies to tell apart.
+ * @param {Actor5e} actor
+ * @returns {number|null}
+ */
+function _casterSide(actor) {
+    if (!actor) return null;
+    const { FRIENDLY, HOSTILE } = CONST.TOKEN_DISPOSITIONS;
+    const token = actor.token ?? actor.getActiveTokens(false, true)[0] ?? null;
+    const side = token?.disposition ?? (actor.hasPlayerOwner ? FRIENDLY : actor.prototypeToken?.disposition);
+    return [FRIENDLY, HOSTILE].includes(side) ? side : null;
+}
+
+/**
+ * Whether a token is on the opposing side of the activity's caster (Friendly against Hostile). Neutral and Secret
+ * tokens are never enemies.
+ * @param {Activity} activity
+ * @param {TokenDocument|null} token
+ * @returns {boolean}
+ */
+export function isEnemyToken(activity, token) {
+    const side = _casterSide(activity?.actor);
+    if ((side === null) || !token || (token.actor && (token.actor === activity.actor))) return false;
+    const { FRIENDLY, HOSTILE } = CONST.TOKEN_DISPOSITIONS;
+    return token.disposition === ((side === FRIENDLY) ? HOSTILE : FRIENDLY);
+}
+
+/**
+ * Whether there are targets and every one is an enemy of the caster. Actor-only targets (no token) never are.
+ * @param {Activity} activity
+ * @param {Array<TokenDocument|null>} tokens
+ * @returns {boolean}
+ */
+export function allEnemies(activity, tokens) {
+    return (tokens.length > 0) && tokens.every(token => isEnemyToken(activity, token));
+}
+
+/**
+ * The token documents of a card's recorded targets (null for actor-only targets and tokens that are gone).
+ * @param {object} message  The message configuration.
+ * @returns {Array<TokenDocument|null>}
+ */
+export function cardTokens(message) {
+    return cardTargets(message).map(t => (t?.token ? (fromUuidSync(t.token, { strict: false }) ?? null) : null));
+}
+
+/**
+ * The tokens the roll or usage will have as targets, given what the user has targeted or picked now (as
+ * `targetCount`). Picked actors are the picker's allies: an empty list.
+ * @param {object} state
+ * @returns {Array<TokenDocument|null>}
+ */
+export function targetTokens(state) {
+    if (state.picked?.size) return [];
+    if (state.fromUser && !isMidiActive()) return Array.from(game.user.targets ?? [], t => t.document);
+    return cardTokens(state.message);
+}
+
+/**
+ * Whether the roll's or usage's targets right now are all enemies, for a roll or usage that checks for them.
+ * @param {object} state
+ * @returns {boolean}
+ */
+export function targetsAreEnemies(state) {
+    return Boolean(state.enemyCheck) && allEnemies(state.activity, targetTokens(state));
+}
+
+/**
+ * Untarget the user's targets that are enemies of the caster (before targeting the picked Self or allies instead).
+ * @param {Activity} activity
+ */
+export function releaseEnemyTargets(activity) {
+    for (const token of Array.from(game.user.targets ?? [])) {
+        if (isEnemyToken(activity, token.document)) token.setTarget(false, { releaseOthers: false });
+    }
 }
 
 /**
  * Whether using this activity is warned about: spells and features without an attack or damage roll whose target is
  * someone else (utility activities with effects, save activities without damage, check activities). Skipped: Self,
  * no target type, objects and spaces, templates (they pick the targets afterwards), and Always Treat as Self items.
+ * Warned when they have no target (`noTargetWarningEffects`) or, for effects meant for allies, when only enemies are
+ * targeted (`noTargetWarningEnemies`).
  * @param {Activity} activity
  * @returns {boolean}
  */
 export function isWarnedUsage(activity) {
-    if (!activity?.item || !getSetting("noTargetWarningEffects")) return false;
+    if (!activity?.item || !(warnsEmpty("usage") || checksEnemies(activity, "usage"))) return false;
     if (!USAGE_AFFECTS.has(activity.target?.affects?.type)) return false;
     if (activity.target?.template?.type) return false;
     switch (activity.type) {
