@@ -8,6 +8,7 @@
  * @updated v14.81.1 (Starry Form from PHB content 3.0: ends the form by deleting its self-enchantment)
  * @updated v14.111.1 (Bladesong and 12 more self-buffs from the official books; the 2014 Rage only ends on Unconscious)
  * @updated v14.114.1 (deleting a self-enchantment tolerates it being removed meanwhile)
+ * @updated v14.164.1 (ending a self-enchantment, here or by hand, removes the area its activity placed: Bright Sun)
  */
 import { getSetting, debug } from "../../context.js";
 import { deleteEffects } from "../../utils/effect-deletion.js";
@@ -195,6 +196,7 @@ const _debounceTimers = new Map();
 export function initAutoEndClassFeatures() {
     Hooks.on("createActiveEffect", _onCreateActiveEffect);
     Hooks.on("updateActiveEffect", _onUpdateActiveEffect);
+    Hooks.on("deleteActiveEffect", _onDeleteActiveEffect);
     debug("Auto-End Class Features | Initialized");
 }
 
@@ -228,6 +230,47 @@ function _onUpdateActiveEffect(effect, changes, options, userId) {
         }
     } catch (err) {
         console.error(`Nik's DnD5e Tweaks | Error in _onUpdateActiveEffect for Auto-End Class Features:`, err);
+    }
+}
+
+/**
+ * Remove the area a feature's self-enchantment placed when the enchantment ends. dnd5e links template regions only
+ * to concentration, so the 30 ft region of Boon of the Bright Sun's Daylight Presence stayed on the scene after it
+ * ended, both when this feature ended it and when it was toggled off by hand.
+ * @param {ActiveEffect} effect
+ * @param {object} options
+ * @param {string} userId
+ */
+function _onDeleteActiveEffect(effect, options, userId) {
+    try {
+        if (!effect.isAppliedEnchantment || !getSetting("enableAutoEndRage")) return;
+        const item = effect.parent;
+        if (!(item instanceof Item) || !item.actor) return;
+        if (!CLASS_FEATURES.some(f => f.matchesItem?.(item) ?? (item.system?.identifier === f.identifier))) return;
+
+        // Only self-enchantments: the activity that applied it sits on the enchanted item
+        const activityUuid = effect.system?.origin?.activity;
+        if (!activityUuid?.startsWith(`${item.uuid}.`)) return;
+
+        // The active GM can delete every region; without one the deleting user removes the regions they own
+        const gm = game.users.activeGM;
+        if (gm ? !gm.isSelf : (userId !== game.user.id)) return;
+
+        // Switching to another profile deletes the old enchantment during a new use: keep the area that use placed
+        const since = options?.chatMessageOrigin ? game.messages.get(options.chatMessageOrigin)?.timestamp : null;
+        for (const scene of game.scenes) {
+            const ids = scene.regions
+                .filter(r => (r.flags?.dnd5e?.activity === activityUuid) && r.isOwner
+                    && !(since && ((r._stats?.createdTime ?? 0) >= since)))
+                .map(r => r.id);
+            if (!ids.length) continue;
+            debug(`Auto-End Class Features | Removing ${ids.length} area(s) of ${item.name} from ${scene.name}.`);
+            scene.deleteEmbeddedDocuments("Region", ids).catch(err => {
+                console.error(`Nik's DnD5e Tweaks | Failed to remove the area of ${item.name}:`, err);
+            });
+        }
+    } catch (err) {
+        console.error(`Nik's DnD5e Tweaks | Error in _onDeleteActiveEffect for Auto-End Class Features:`, err);
     }
 }
 
