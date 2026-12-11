@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.164.2] - 2026-12-11
+### Fixed
+- **Detailed Roll Breakdown Overlay**: Less work in the background. It now works out where a roll's bonuses come from only when you actually roll, instead of every time a creature's sheet data is recalculated (at world load and on every HP change). Worlds with many creatures load a little faster.
+- **Chat Card Styling Improvements**: Loading the chat log is smoother with many advantage / disadvantage rolls in it, since positioning their roll results no longer makes the browser lay out the page once per card.
+- **Suppress Bloodied Condition on Dead Tokens**: Now also applies right after the world loads, not only after the creature's next change.
+- **Intelligence for Weapon Attacks (Bladesong & Battle Ready)**: Bladesingers' attacks are ready when the world loads, without recalculating every creature a second time.
+
 ## [14.164.1] - 2026-12-11
 ### Fixed
 - **Auto-End Class Features**: When Boon of the Bright Sun's Daylight Presence ends, its 30-foot area is now removed from the scene too, not only the effect. This works both when Incapacitated ends it and when you switch it off yourself. It needs a GM to be connected, or the player who placed the area.

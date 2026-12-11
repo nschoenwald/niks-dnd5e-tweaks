@@ -14,6 +14,7 @@
  * @updated v14.118.1 (A card from a compendium item no longer stops the styling with an error)
  * @updated v14.147.0 (Dropped pre-6.0 message flag reads; simpler activity lookup)
  * @updated v14.151.0 (Cards are tagged once per render, after dnd5e has built them, and no longer all again on load)
+ * @updated v14.164.2 (Roll results of new cards positioned by the ResizeObserver alone, without a forced layout per card)
  */
 import { log } from "../../context.js";
 import { isFeatureOnForUser } from "../../utils/personal-override.js";
@@ -711,12 +712,19 @@ function _computeRollResultShift({ btn, resultEl, diceEl, iconsEl }) {
 }
 
 /**
- * Adjust the roll result positions for all dice-roll buttons in a given container.
- * Also registers them with the ResizeObserver for their window context.
+ * Register the multi-die dice-roll buttons of a container with the ResizeObserver of their window context, which
+ * positions their roll results.
+ *
+ * The observer reports every button once it is laid out with a size (a freshly rendered card isn't on the page yet
+ * when the render hook runs), and again whenever it resizes, all buttons of a frame in one batch. Measuring here as
+ * well cost one forced layout per card while the chat log loaded.
  *
  * @param {HTMLElement} root
+ * @param {object} [options]
+ * @param {boolean} [options.measure=false]  Also re-measure the buttons already on the page now, in one batch: for
+ *                                           changes that alter a label's width but not the button's size.
  */
-function _adjustRollResultPositions(root) {
+function _adjustRollResultPositions(root, { measure = false } = {}) {
     if (!root) return;
     // Only buttons with multi-dice expansion (advantage / disadvantage / Elven Accuracy)
     // possess badges wide enough to require dynamic collision avoidance.
@@ -736,15 +744,9 @@ function _adjustRollResultPositions(root) {
     const win = root.ownerDocument?.defaultView ?? window;
     const observer = _getRollResultResizeObserver(win);
 
-    const ready = [];
-    const deferred = [];
-    for (const btn of multiButtons) {
-        observer?.observe(btn);
-        if (btn.isConnected && btn.offsetWidth > 0) ready.push(btn);
-        else deferred.push(btn);
-    }
-    _adjustButtonsRollResults(ready);
-    if (deferred.length) requestAnimationFrame(() => _adjustButtonsRollResults(deferred));
+    for (const btn of multiButtons) observer?.observe(btn);
+    // Without ResizeObserver nothing else would position them
+    if (measure || !observer) _adjustButtonsRollResults(multiButtons.filter(btn => btn.isConnected));
 }
 
 /**
@@ -781,7 +783,7 @@ export function updateChatCardSaveAbilityShorthand() {
     }
     // Re-adjust roll result button layouts to fit new label widths
     for (const root of document.querySelectorAll(".chat-log, .chat-popout")) {
-        _adjustRollResultPositions(root);
+        _adjustRollResultPositions(root, { measure: true });
     }
 }
 

@@ -5,7 +5,8 @@
  * dnd5e 6.1 adds the bonus fields (`system.rolls.attack.bonus`, `system.abilities.str.check.roll.bonus`…) and the
  * Active Effect rules (`attack:bonus`, `check:advantage`, `save:minimum`…) of a d20 roll up in
  * `D20RollModificationField.combineFields` and hands the roll a single `@ruleBonus` (or `@deathBonus`,
- * `@concentrationBonus`). A wrapper around that method records, for every call, which effect gave which piece. When
+ * `@concentrationBonus`). A wrapper around that method records every call; which effect gave which piece is worked
+ * out only for the call a roll looks up (the others come from data preparation and are never used). When
  * dnd5e builds the roll (`dnd5e.postBuildRollConfig`), the lump part is replaced with one tagged part per source
  * (`1d4[Bless] + 1[Cloak of Protection]`), provided the pieces add up to exactly what dnd5e combined. Roll modes and
  * minimums / maximums go into the roll's options for the breakdown's notes.
@@ -28,9 +29,12 @@ const LUMP_KEYS = ["ruleBonus", "deathBonus", "concentrationBonus"];
 const MAX_RECORDS = 40;
 
 /**
- * Recorded combineFields calls, newest last.
- * @type {Array<{ actor: Actor, category: string|null, keyPaths: string[], bonus: string, pieces: BonusPiece[]|null,
- *   modes: ModeSources|null, range: RangeSources|null }>}
+ * Recorded combineFields calls, newest last. Only the inputs are kept; the sources (`pieces`, `modes`, `range`) are
+ * worked out by `describeRecord` when a roll looks the record up. dnd5e also calls combineFields while it prepares
+ * every attack activity (`getAttackData` for the to-hit label), so most records are never needed.
+ * @type {Array<{ actor: Actor, category: string|null, keyPaths: string[], bonus: string, model: DataModel,
+ *   rules: object, result: object, described: boolean, pieces?: BonusPiece[]|null, modes?: ModeSources|null,
+ *   range?: RangeSources|null }>}
  */
 const _records = [];
 
@@ -233,20 +237,52 @@ function ruleValue(rule) {
 /* -------------------------------------------- */
 
 /**
- * Work out the sources of one combineFields call.
+ * Record one combineFields call: only what `findRecord` tests (actor, key paths, combined bonus) and the inputs.
  * @param {DataModel} model
  * @param {string[]} keyPaths
  * @param {object} rules
  * @param {object} result   What combineFields returned.
  * @returns {object}
  */
-function describeCall(model, keyPaths, rules, result) {
-    const actor = model?.parent ?? null;
-    const category = rules?.actor ? rules.category : null;
+function recordCall(model, keyPaths, rules, result) {
+    return {
+        actor: model?.parent ?? null,
+        category: rules?.actor ? rules.category : null,
+        keyPaths: [...keyPaths],
+        bonus: String(result?.bonus ?? ""),
+        model, rules, result,
+        described: false
+    };
+}
 
+/**
+ * Work out the sources of a recorded combineFields call, once. Called when a roll uses the record, right after
+ * dnd5e combined the fields for it, so the actor's effects are still the ones the call saw.
+ * @param {object} record   From `recordCall`.
+ * @returns {object}        The same record, with `pieces`, `modes` and `range`.
+ */
+function describeRecord(record) {
+    if (record.described) return record;
+    record.described = true;
+    record.pieces = null;
+    record.modes = null;
+    record.range = null;
+    try {
+        Object.assign(record, describeSources(record));
+    } catch (err) {
+        debug("Roll Breakdown | describing combineFields call failed", err);
+    }
+    return record;
+}
+
+/**
+ * The bonus pieces, roll mode sources and minimum / maximum sources of a recorded call.
+ * @param {object} record
+ * @returns {{ pieces: BonusPiece[]|null, modes: ModeSources|null, range: RangeSources|null }}
+ */
+function describeSources({ actor, category, keyPaths, bonus, model, rules, result }) {
     // Bonus: rules first, then the fields, as `toFormula(parts)` joins them
     let pieces = null;
-    const bonus = String(result?.bonus ?? "");
     if (bonus) {
         pieces = [];
         if (category) {
@@ -306,7 +342,7 @@ function describeCall(model, keyPaths, rules, result) {
     }
     const hasRange = range.minimum.length || range.maximum.length;
 
-    return { actor, category, keyPaths: [...keyPaths], bonus, pieces, modes: hasModes ? modes : null, range: hasRange ? range : null };
+    return { pieces, modes: hasModes ? modes : null, range: hasRange ? range : null };
 }
 
 /**
@@ -317,7 +353,7 @@ export function patchCombineFields() {
         const result = wrapped(model, keyPaths, options, ...rest);
         try {
             if (isFeatureActive("enableRollBreakdownDetails", "clientEnableRollBreakdownDetails") && model?.parent) {
-                _records.push(describeCall(model, keyPaths ?? [], options?.rules ?? {}, result));
+                _records.push(recordCall(model, keyPaths ?? [], options?.rules ?? {}, result));
                 if (_records.length > MAX_RECORDS) _records.splice(0, _records.length - MAX_RECORDS);
             }
         } catch (err) {
@@ -338,7 +374,7 @@ function findRecord(actor, test) {
     for (let i = _records.length - 1; i >= 0; i--) {
         const r = _records[i];
         if (r.actor !== actor && r.actor?.uuid !== actor?.uuid) continue;
-        if (test(r)) return r;
+        if (test(r)) return describeRecord(r);
     }
     return null;
 }

@@ -11,6 +11,7 @@
  * @updated v14.96.0 (Weapons that Heroes of Faerûn's Bladework or Battle Ready's Arcane Empowerment enchantment forces
  *   to Intelligence fall back to Strength or Dexterity when they're higher)
  * @updated v14.106.1 (The actor's Bladesong and Battle Ready items are looked up once per data preparation, not per weapon)
+ * @updated v14.164.2 (patched in init, before world actors are prepared, instead of preparing them a second time)
  */
 import { isFeatureActive, log, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -213,7 +214,7 @@ export function refreshBladesongActors() {
     }
 }
 
-/** Called once during "setup" from main.js. */
+/** Called once during "init" from main.js, before world actors are prepared. */
 export function initBladesongBladework() {
     patchMethod("dnd5e.documents.activity.AttackActivity.prototype.prepareFinalData", _wrapPrepareFinalData, "WRAPPER");
     log("Intelligence for Weapon Attacks | Patched AttackActivity#prepareFinalData");

@@ -4,6 +4,7 @@
  *
  * @introduced v14.31.0
  * @updated v14.49.0 (isSuppressed checks for bloodied effects before reading settings)
+ * @updated v14.164.2 (patched in init, so it also applies to the first preparation of world actors)
  */
 import { getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";

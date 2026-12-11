@@ -17,6 +17,7 @@
  * @updated v14.156.0 (exact bonus sources instead of guesses; notes for advantage / disadvantage reasons, minimums and
  *   maximums, Halfling Lucky and Elven Accuracy; scale values named by their advancement; Alert and the Dexterity
  *   tiebreaker labelled; labels in the viewer's language; damage rolls are no longer split by damage type)
+ * @updated v14.164.2 (bonus sources worked out only for the roll that needs them, not on every actor preparation)
  *
  * Files:
  *  - `labels.js`: short labels for modifiers, damage type colors and icons, small roll tests.

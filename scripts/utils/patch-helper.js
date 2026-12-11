@@ -8,6 +8,7 @@
  * @introduced v14.47.0
  * @updated v14.49.0 (Single-handler fast path for patched methods and getters)
  * @updated v14.147.0 (refuses to mix OVERRIDE with wrappers on one target; keeps the first registration's options)
+ * @updated v14.164.2 (getters patched through libWrapper hand its continuation straight to a single handler)
  */
 import { MODULE_ID, debug } from "../context.js";
 
@@ -50,6 +51,30 @@ function _executeChain(wrappers, origFn, context, args) {
         return origFn.apply(context, currentArgs);
     }
     return dispatch(0, args);
+}
+
+/**
+ * The function registered with libWrapper for a wrapper chain.
+ *
+ * Getters take no arguments, so a single handler gets libWrapper's own continuation as `wrapped`, without the
+ * closure and argument arrays of `_executeChain`. libWrapper can't use its fast (static) dispatch for properties
+ * whatever `perf_mode` says, and several patched getters are hot (`Token#isVisible` for every hidden token on each
+ * visibility refresh, `ActiveEffect#isSuppressed` for every effect during data preparation).
+ *
+ * @param {Function[]} chain     The target's handlers (the live array: handlers added later are picked up).
+ * @param {boolean} isGetter
+ * @returns {Function}
+ */
+function _makeLibWrapperDispatcher(chain, isGetter) {
+    if (isGetter) {
+        return function (wrapped) {
+            if (chain.length === 1) return chain[0].call(this, wrapped);
+            return _executeChain(chain, wrapped, this, []);
+        };
+    }
+    return function (wrapped, ...args) {
+        return _executeChain(chain, wrapped, this, args);
+    };
 }
 
 /**
@@ -126,10 +151,7 @@ export function patchMethod(target, fn, type = "MIXED", options = {}) {
                 try {
                     const libWrapperTarget = target.endsWith("#get") ? target.slice(0, -4) : target;
                     globalThis.libWrapper.unregister(MODULE_ID, libWrapperTarget);
-                    const dispatcher = function (...dispatcherArgs) {
-                        const [wrapped, ...args] = dispatcherArgs;
-                        return _executeChain(chain, wrapped, this, args);
-                    };
+                    const dispatcher = _makeLibWrapperDispatcher(chain, target.endsWith("#get"));
                     const merged = { ...(_registeredOptions.get(target) ?? {}), ...options };
                     globalThis.libWrapper.register(MODULE_ID, libWrapperTarget, dispatcher, "MIXED", merged);
                     _registeredOptions.set(target, merged);
@@ -149,14 +171,9 @@ export function patchMethod(target, fn, type = "MIXED", options = {}) {
 
     if (isLibWrapperActive()) {
         try {
-            const dispatcher = function (...dispatcherArgs) {
-                if (type === "OVERRIDE") {
-                    const latestHandler = chain[chain.length - 1];
-                    return latestHandler.apply(this, dispatcherArgs);
-                }
-                const [wrapped, ...args] = dispatcherArgs;
-                return _executeChain(chain, wrapped, this, args);
-            };
+            const dispatcher = (type === "OVERRIDE")
+                ? function (...args) { return chain[chain.length - 1].apply(this, args); }
+                : _makeLibWrapperDispatcher(chain, target.endsWith("#get"));
 
             const libWrapperTarget = target.endsWith("#get") ? target.slice(0, -4) : target;
             globalThis.libWrapper.register(MODULE_ID, libWrapperTarget, dispatcher, type, options);

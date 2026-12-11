@@ -81,7 +81,7 @@ import { initBrutalStrike } from "./features/combat-automation/brutal-strike/ind
 import { initNoTargetWarning } from "./features/combat-automation/no-target-warning/index.js";
 import { initProjectileTargeting } from "./features/combat-automation/projectile-targeting/index.js";
 import { initIndomitableMight } from "./features/combat-automation/indomitable-might.js";
-import { initBladesongBladework, refreshBladesongActors } from "./features/combat-automation/bladesong-bladework.js";
+import { initBladesongBladework } from "./features/combat-automation/bladesong-bladework.js";
 import { initAutoEndConcentration } from "./features/combat-automation/auto-end-concentration.js";
 import { initAutoEndClassFeatures } from "./features/combat-automation/auto-end-class-features.js";
 import { initDisableActiveEffectExpiry } from "./features/combat-automation/disable-active-effect-expiry.js";
@@ -168,6 +168,11 @@ Hooks.once("init", () => {
     initBloodDropIcon();
     initRollBreakdownDetails();
     initFixPactSpellScaling();
+
+    // Patches of data preparation: world actors are prepared between init and setup, so patching later would leave
+    // them prepared without the patch until their next update (or need a second preparation of every actor)
+    initSuppressBloodiedDead();
+    initBladesongBladework();
 
     // Region / activity behavior types must be registered before data models are prepared
     registerAreaSpellTypes();
@@ -269,7 +274,6 @@ Hooks.once("setup", () => {
     initChatCardStyling();
     initRetroactiveAdvantage();
     initAutoCollapseDamageTrays();
-    initSuppressBloodiedDead();
     initTemplatePlacementHUD();
     initSummonPlacementHUD();
     initSummonPermissionNotice();
@@ -288,9 +292,6 @@ Hooks.once("setup", () => {
     initNoTargetWarning();
     initProjectileTargeting();
     initIndomitableMight();
-    initBladesongBladework();
-    // Actors were prepared before this patch existed
-    refreshBladesongActors();
     initConditionHud();
     // Before Conditional Damage: Savage Attacker builds its dice pool from the dice Great Weapon Fighting modified
     initGreatWeaponFighting();
