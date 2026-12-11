@@ -6,7 +6,9 @@
  * "Targeted" mode, which creatures a save request lists, and whether a player may apply effects at all
  * (`UsageMessageData#_prepareContext`: a recorded target the player owns). This part:
  *  - notes each warned usage in `dnd5e.preUseActivity` (usage config → state; the usage dialog gets the same config
- *    object as `app.config`);
+ *    object as `app.config`). `dnd5e.preCreateUsageMessage` gets a new message config (`_createUsageMessage` merges
+ *    the one from `use` into a fresh object), so the message config carries a string id instead (`USAGE_ID_KEY`),
+ *    which that merge copies;
  *  - shows the box in the usage dialog (spell slot, consumption, …), with the target picker for activities aimed at
  *    friends;
  *  - refreshes the card's targets in `dnd5e.preCreateUsageMessage`, just before the card is created;
@@ -25,8 +27,20 @@ export const USAGE_TYPES = ["utility", "save", "check"];
 /** Usage config → state. @type {WeakMap<object, object>} */
 const _byUsage = new WeakMap();
 
-/** Message config → state. @type {WeakMap<object, object>} */
-const _byMessage = new WeakMap();
+/** Key of the usage id on the message config. A string, as `mergeObject` copies it (symbols and identity are lost). */
+const USAGE_ID_KEY = "nd5tNoTargetWarningId";
+
+/** Usage id → state, until the card is created. @type {Map<string, object>} */
+const _byId = new Map();
+
+/** Entries of usages that never reached a card (cancelled dialog, failed consumption) are dropped after this. */
+const STALE_MS = 60 * 60 * 1000;
+
+/** Drop entries of usages that never created a card. */
+function _pruneStale() {
+    const cutoff = Date.now() - STALE_MS;
+    for (const [id, state] of _byId) if (state.createdAt < cutoff) _byId.delete(id);
+}
 
 /**
  * dnd5e.preUseActivity: note a warned usage.
@@ -51,10 +65,14 @@ export function onPreUseActivity(activity, usageConfig, dialogConfig, messageCon
             pickerShown: false,
             // Answered the question already (see `wrapUse`)
             confirmed: Boolean(usageConfig?.nd5tTargetsConfirmed),
-            dialogOpened: false
+            dialogOpened: false,
+            createdAt: Date.now()
         };
         if (usageConfig) _byUsage.set(usageConfig, state);
-        _byMessage.set(messageConfig, state);
+        _pruneStale();
+        const id = foundry.utils.randomID();
+        messageConfig[USAGE_ID_KEY] = id;
+        _byId.set(id, state);
     } catch (err) {
         console.error(`${MODULE_ID} | No-Target Warning: noting the usage failed`, err);
     }
@@ -89,8 +107,10 @@ export function onCloseUsageDialog(app) {
  */
 export function onPreCreateUsageMessage(activity, messageConfig) {
     try {
-        const state = _byMessage.get(messageConfig);
+        const id = messageConfig?.[USAGE_ID_KEY];
+        const state = id ? _byId.get(id) : null;
         if (!state) return;
+        _byId.delete(id);
         if (!isMidiActive()) {
             const current = currentTargets(state);
             const card = cardTargets(messageConfig);

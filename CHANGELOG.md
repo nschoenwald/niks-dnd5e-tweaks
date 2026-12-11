@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.164.3] - 2026-12-11
+### Fixed
+- **No-Target Warning**: Spells and features aimed at allies, such as *Bless* or *Aid*, now record every creature you target while their spell slot / usage dialog is open, whether you tick them in the warning's ally list or target them on the canvas. Before, the chat card kept only what was targeted when you clicked the spell (often nothing), so its effect tray showed just your own token and couldn't be switched to the targets.
+
 ## [14.164.2] - 2026-12-11
 ### Fixed
 - **Detailed Roll Breakdown Overlay**: Less work in the background. It now works out where a roll's bonuses come from only when you actually roll, instead of every time a creature's sheet data is recalculated (at world load and on every HP change). Worlds with many creatures load a little faster.

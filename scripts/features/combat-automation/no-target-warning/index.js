@@ -9,6 +9,7 @@
  * @updated v14.155.0 (spells and features without rolls; target picker for Self and allies, with actor-only targets on
  *   scenes without tokens; split into modules)
  * @updated v14.161.0 (Projectile Targeting's No Target rolls aren't warned about)
+ * @updated v14.164.3 (usage cards take the targets picked or targeted while the usage dialog is open)
  */
 import { debug, getSetting } from "../../../context.js";
 import { patchMethod } from "../../../utils/patch-helper.js";
