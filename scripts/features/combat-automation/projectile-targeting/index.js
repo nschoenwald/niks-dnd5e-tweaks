@@ -14,6 +14,7 @@
  * @updated v14.161.0 (rays and beams can be fired without a target: attack without hit check, then damage; core 14.36.0)
  * @updated v14.161.1 (the spell slot dialog's count hint only shows when the picking mode will start)
  * @updated v14.162.0 (Steel Wind Strike: one landing spot after the strikes, no Boss Loot FX teleport per strike; core 14.37.0)
+ * @updated v14.164.4 (darts whose damage roll was closed stay available through Continue)
  */
 
 /*

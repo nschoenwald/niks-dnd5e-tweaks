@@ -24,7 +24,7 @@ Prone is under [Prone Rules](#prone-rules). Immunity to a condition is respected
 Creatures with *Pack Tactics* (wolves, kobolds, jackals, Summon Beast's spirit and many other creatures) have Advantage on an attack roll against a creature when one of their allies is within 5 feet of it and isn't Incapacitated.
 * **Allies**: Creatures on the attacker's side (player characters always count as friendly, others by token disposition), the same check as Sneak Attack. Hidden tokens, dead creatures and creatures at 0 Hit Points don't help.
 * **Needs** a single target. Summon Beast's *Pack Tactics (Land and Water Only)* doesn't apply while the spirit can fly.
-* **Recognized** by the identifier `pack-tactics` or the name *Pack Tactics*. Homebrew: actor flag `flags.niks-dnd5e-tweaks.packTactics` = `true`.
+* **Recognized** by the identifier `pack-tactics` or the name *Pack Tactics*. Homebrew: actor flag `flags.niks-dnd5e-tweaks.packTactics` = `true`. See [Homebrew Flags](#homebrew-flags).
 
 ### Dodging Ends on Your Turn
 Dodging lasts until the start of the dodging creature's next turn, as the rules say. D&D 5e's Dodging status has no duration of its own, so Dodging turned on in the token HUD stays until someone removes it, and the SRD Dodge effect ends at the start of the turn of whoever applied it rather than of the creature that is dodging.
@@ -38,7 +38,7 @@ Traits, features, items and spells that give Advantage on saving throws to avoid
 * **Sources**: *Brave*, *Fey Ancestry*, *Dwarven Resilience*, *Duergar Resilience*, *Psychic Defenses*, *Beguiling Twist*, *Steel Will*, monster traits (*Dark Devotion*, *Poison Tolerant*, *Multiple Heads*, …), *Necklace of Adaptation*, *Periapt of Health*, *Belt of Dwarvenkind*, and species traits from Forge of the Artificer and World of Warcraft. *Susceptible to Charm* gives Disadvantage. Items count only while equipped (and attuned when required).
 * **Effects on the creature**: *Antitoxin*, *Protection from Poison*, *Aura of Purity* and *Countercharm* count while their effect is on the creature.
 * **Which saves**: The condition comes from the effects the save's spell or feature applies (Hold Person → Paralyzed, Cause Fear → Frightened, a poison → Poisoned). Saves from [Repeat Saves at End of Turn](#repeat-saves-at-end-of-turn) are checked against the effect they would end. A save without such an effect gets nothing.
-* **Homebrew**: actor flags `flags.niks-dnd5e-tweaks.conditionSaveAdvantage` / `conditionSaveDisadvantage` with condition ids, comma-separated (e.g. `charmed, frightened`).
+* **Homebrew**: actor flags `flags.niks-dnd5e-tweaks.conditionSaveAdvantage` / `conditionSaveDisadvantage` with condition ids, comma-separated (e.g. `charmed, frightened`). See [Homebrew Flags](#homebrew-flags).
 
 ### Ranged Attacks in Close Combat
 When you make a ranged attack roll (with a ranged or thrown weapon, a spell, or any other ranged attack) while an enemy is within 5 feet of you, the roll has Disadvantage, so the roll dialog opens with it already selected. It works without a target.
@@ -76,6 +76,7 @@ Prompts or rolls concentration saves (DC 10 or half damage) when a concentrating
 
 ### Mage Slayer: Concentration Disadvantage
 Deals damage to a concentrating creature from an attacker with the Mage Slayer feat -> concentration save is automatically rolled with Disadvantage (or cancels with Advantage). Fully synchronized across clients and supports unlinked tokens. The disadvantage applies only to the next concentration save, and it lapses if no save is rolled within 2 minutes of the damage.
+* **Homebrew**: give any attacker the feat with the actor flag `flags.niks-dnd5e-tweaks.mageSlayer` = `true`. See [Homebrew Flags](#homebrew-flags).
 
 ### Auto-End Concentration & Class Features
 * **Auto-End Concentration**: Ends concentration when gaining Incapacitated, Unconscious, Dead, Paralyzed, Petrified, or Stunned (respecting Boon of the Iron Mind rules). Works for each unlinked token separately, even when several fall at once.
@@ -87,7 +88,7 @@ Deals damage to a concentrating creature from an attacker with the Mage Slayer f
 Creatures with **Magic Resistance** automatically roll saving throws against spells and magical effects with Advantage. Works when the save is rolled from a spell's or feature's chat card (including inline save links in chat). The roll dialog opens with Advantage pre-selected, and Disadvantage still cancels it out as usual.
 * **Recognized Features**: Magic Resistance (monsters, Yuan-ti, Satyr), Spell Resistance (School of Abjuration, spells only), Gnome Cunning (2014, Intelligence, Wisdom and Charisma saves only) and an equipped, attuned Mantle of Spell Resistance (spells only). Homebrew features named "Magic Resistance" or "Spell Resistance" are recognized too.
 * **Spell Resistance Damage**: Creatures with the Abjurer's Spell Resistance also have resistance to the damage of spells, shown in the damage tray and applied with the damage (also from the Player Damage Prompt and the chat card's right-click menu). Damage types they already resist aren't halved again. Can be turned off with the **Spell Resistance Damage** sub-setting. With midi-qol, give the creature midi-qol's spell damage resistance instead.
-* **Homebrew Flag**: Give any actor Magic Resistance with an Active Effect or flag `flags.niks-dnd5e-tweaks.magicResistance` = `true` (spells and magical effects) or `spell` (spells only).
+* **Homebrew Flag**: Give any actor Magic Resistance with an Active Effect or flag `flags.niks-dnd5e-tweaks.magicResistance` = `true` or `magic` (spells and magical effects) or `spell` (spells only). See [Homebrew Flags](#homebrew-flags).
 * **Magical Monster Abilities**: Tick the **Magical** property on a monster feature (for example a Banshee's Wail) to make Magic Resistance apply against it. Breath weapons, claws and other mundane abilities are not affected.
 * **Not Affected**: Concentration saves, death saves, and saves rolled from the character sheet without a source. Use the Retroactive Advantage buttons for edge cases.
 * *Sub-settings*: **What Counts as Magical** (Spells Only, Spells & Magic Items, Spells, Magic Items & Magical Features).
@@ -128,7 +129,7 @@ Many features of the official books put an effect on a creature that only marks 
 * **Which roll**: rules that depend on who attacks whom (only the source, or anyone but the source) need an attack with a single target. Rules for any attacker or target also work without one.
 * **Recognized**: by the item the effect came from and the effect itself, so it works in every language. Effects whose source item is gone are recognized by their English name. A copy of the marker on the feature's own item (Crusher and Goading Attack keep theirs enabled there) doesn't count against its owner.
 * **Invisible**: Creatures outlined by *Faerie Fire* or *Starry Wisp* don't count as Invisible for [Condition Advantage & Disadvantage](#condition-advantage--disadvantage) and [Ranged Attacks in Close Combat](#ranged-attacks-in-close-combat).
-* **Homebrew**: give any effect the flag `flags.niks-dnd5e-tweaks.combatMark` with the rule's id (the item identifier in the table, e.g. `faerie-fire`, `vow-of-enmity`, `goading-attack`, `blur`) to make it work the same way. The source of the effect is the creature whose item applied it.
+* **Homebrew**: give any effect the flag `flags.niks-dnd5e-tweaks.combatMark` with the rule's id (the item identifier in the table, e.g. `faerie-fire`, `vow-of-enmity`, `goading-attack`, `blur`) to make it work the same way. The source of the effect is the creature whose item applied it. See [Homebrew Flags](#homebrew-flags).
 * **Not automated**: *Sanctuary*, *Mirror Image* and the Charmed / Frightened part of *Protection from Evil and Good*.
 
 ### Target-Aware Activity Choice
@@ -139,7 +140,7 @@ Many features of the official books put an effect on a creature that only marks 
 When a wand, staff or rod spends its last charge, the d20 from its description is rolled and posted to chat with the outcome.
 * **On a 1**: the message says what happens (crumbles, vanishes, becomes nonmagical, or the Staff of Power keeps only its +2). The item isn't deleted or changed: apply it as the table decides.
 * **On a 20**: the *Staff of Power* (1d8 + 2) and the *Staff of the Magi* (1d12 + 1) regain charges automatically.
-* **Recognized**: the official wands, staffs and rods by identifier, items whose English description says to roll a d20 after the last charge, and homebrew items with the flag `flags.niks-dnd5e-tweaks.lastCharge` (`"destroyed"`, `"nonmagical"` or `true`). Recharging and resting don't trigger it.
+* **Recognized**: the official wands, staffs and rods by identifier, items whose English description says to roll a d20 after the last charge, and homebrew items with the flag `flags.niks-dnd5e-tweaks.lastCharge` (`"destroyed"`, `"nonmagical"` or `true`, see [Homebrew Flags](#homebrew-flags)). Recharging and resting don't trigger it.
 
 ### Circle of Power Automation
 While inside a **Circle of Power** aura, the caster and their allies roll saving throws against spells and magical effects with Advantage. When they succeed on such a save against damage that a save halves, they take no damage instead of half.
@@ -153,12 +154,12 @@ Creatures the caster protects with **Holy Aura** have Advantage on all saving th
 * **Choosing Creatures**: Apply the spell's effect ("Holy Protection" in the 2024 Player's Handbook) from its chat card to the creatures you choose, as before.
 * **Inside the Aura Only**: While the spell's area is on the scene, a protected creature only benefits while its token is inside it.
 * **The Save**: The active GM rolls the save card publicly, without spending a spell slot. The attacker rolls its save from the card.
-* **Recognized Effects**: effects from a spell with the identifier `holy-aura` (or named "Holy Aura"), effects named "Holy Protection" or "Holy Aura", and any effect with the flag `flags.niks-dnd5e-tweaks.holyAura`.
+* **Recognized Effects**: effects from a spell with the identifier `holy-aura` (or named "Holy Aura"), effects named "Holy Protection" or "Holy Aura", and any effect with the flag `flags.niks-dnd5e-tweaks.holyAura`. See [Homebrew Flags](#homebrew-flags).
 * **Not Affected**: attacks with several targets at once (one roll can't have Disadvantage for some targets only).
 
 ### Evasion Automation
 A creature with **Evasion** takes no damage when it succeeds on a Dexterity save against damage that a save halves, and only half damage when it fails.
-* **Who Benefits**: creatures with the Evasion or Leading Evasion feature (identifier `evasion` or `leading-evasion`), including monsters, and any creature with the flag `flags.niks-dnd5e-tweaks.evasion`. Not while Incapacitated or at 0 HP.
+* **Who Benefits**: creatures with the Evasion or Leading Evasion feature (identifier `evasion` or `leading-evasion`), including monsters, and any creature with the flag `flags.niks-dnd5e-tweaks.evasion` (see [Homebrew Flags](#homebrew-flags)). Not while Incapacitated or at 0 HP.
 * **Damage Tray**: the chat card's tray shows the reduced damage as soon as the creature has rolled its save. If you change the multiplier by hand, your choice wins.
 * **Player Damage Prompt**: creatures with Evasion get Half (failed save) and 0 (saved) buttons instead of Full and Half.
 * **Saves With a Choice of Ability**: the tray checks which ability the creature actually rolled. The Player Damage Prompt only adjusts its buttons for Dexterity-only saves.
@@ -166,7 +167,7 @@ A creature with **Evasion** takes no damage when it succeeds on a Dexterity save
 
 ### Death Ward Automation
 The first time a creature under **Death Ward** would drop to 0 HP, it drops to 1 HP instead, the spell's effect is removed, and a chat message says so.
-* **Recognized Effects**: the effect the spell applies (named "Protection from Death" in the 2024 Player's Handbook, or "Death Ward"), effects that come from a spell with the identifier `death-ward`, and any effect that sets the flag `flags.niks-dnd5e-tweaks.deathWard`.
+* **Recognized Effects**: the effect the spell applies (named "Protection from Death" in the 2024 Player's Handbook, or "Death Ward"), effects that come from a spell with the identifier `death-ward`, and any effect that sets the flag `flags.niks-dnd5e-tweaks.deathWard`. See [Homebrew Flags](#homebrew-flags).
 * **Undead Fortitude**: a creature with both uses Death Ward first and doesn't roll.
 * **Not automated**: the second part of the spell, which negates effects that kill instantly without dealing damage. Remove the effect by hand when that happens.
 
@@ -277,3 +278,46 @@ Players often still have an enemy targeted from their last attack when they use 
 
 ### Disable Active Effect Expiry
 Stops D&D 5e from ending and deleting Active Effects on its own (out of combat, at the end of combat, on a rest, and at turn-based expiry). Effects stay until you turn them off or remove them. Off by default.
+
+### Homebrew Flags
+Many features recognize official content by its identifier. Flags give the same rules to homebrew creatures, items and effects. Where a flag goes decides how you set it.
+
+**On a creature (actor flags)**: set them with an Active Effect on the creature or on one of its items (a feature, or equipment that transfers its effects).
+
+1. Open the effect and go to its **Changes** tab, then click **+**.
+2. **Attribute Key**: the flag's key, e.g. `flags.niks-dnd5e-tweaks.magicResistance`. Flags aren't in the key suggestions, so type it exactly: a typo fails without a warning.
+3. **Change Mode**: Override.
+4. **Effect Value**: the value from the table. Any value turns the flag on, even `false`: to turn it off, remove the change or disable the effect.
+
+| Key (`flags.niks-dnd5e-tweaks.…`) | Value | What it does |
+|---|---|---|
+| `magicResistance` | `true` or `magic`; `spell` | Advantage on saves against spells and magical effects (`spell`: spells only). [Magic Resistance Automation](#magic-resistance-automation) |
+| `conditionSaveAdvantage` | condition ids, e.g. `charmed, frightened` | Advantage on saves to avoid or end these conditions. [Condition Save Advantage](#condition-save-advantage) |
+| `conditionSaveDisadvantage` | condition ids | Disadvantage on those saves. [Condition Save Advantage](#condition-save-advantage) |
+| `packTactics` | `true` | Pack Tactics. [Pack Tactics](#pack-tactics) |
+| `evasion` | `true` | Evasion. [Evasion Automation](#evasion-automation) |
+| `mageSlayer` | `true` | Concentration saves of creatures it damages have Disadvantage. [Mage Slayer: Concentration Disadvantage](#mage-slayer-concentration-disadvantage) |
+| `undeadFortitude` | `true` | Undead Fortitude. [Undead Fortitude Automation](#undead-fortitude-automation) |
+| `indomitableMight` | `true` | Indomitable Might. [Indomitable Might Automation](#indomitable-might-automation) |
+| `deathWard` | any | The effect with this change works as *Death Ward* and is used up when it saves the creature. [Death Ward Automation](#death-ward-automation) |
+
+**Giving a flag to creatures nearby**: put the change on an aura effect of Nik's Aura Effects instead. Every creature the aura reaches gets the flag, and loses it when it leaves. Example: a *Holy Avenger* with an aura of the Friendly creatures within 10 feet (radius formula `10 + 20 * min(1, floor(@classes.paladin.levels / 17))` for 30 feet from Paladin level 17) and the change `flags.niks-dnd5e-tweaks.magicResistance` = `magic`. An aura on an item that requires attunement only works while the item is equipped and attuned.
+
+**On an effect or an item**: these flags belong to the effect or item itself, and Foundry has no field for them. Set them with a script macro or in the browser console (F12): open the effect or item, copy its UUID with the passport icon in the window's title bar, and run
+
+```js
+await (await fromUuid("PASTE-UUID-HERE")).setFlag("niks-dnd5e-tweaks", "lastCharge", "destroyed");
+```
+
+Replace the key and value with those from the table; write text in quotes and objects as shown. `unsetFlag("niks-dnd5e-tweaks", "lastCharge")` removes it again. Items and effects in a locked compendium can't be changed: import them first. The creature flags above can be set the same way on an actor, without an effect.
+
+| Key | On | Value | What it does |
+|---|---|---|---|
+| `combatMark` | effect | a rule id, e.g. `"faerie-fire"` | Works like that combat mark. [Combat Marks](#combat-marks) |
+| `holyAura` | effect | `true` | Counts as *Holy Aura*'s protection. [Holy Aura Automation](#holy-aura-automation) |
+| `circleOfPower` | effect | `true` | Counts as *Circle of Power*'s effect. [Circle of Power Automation](#circle-of-power-automation) |
+| `retaliation` | effect | `{ formula: "2d8", type: "fire", range: 5 }` | Damage roll against a creature that hits the bearer with a melee attack (`range` in feet, `0` for any distance). [Damage Hooks](#damage-hooks) |
+| `endOnDamage` | effect or item | `"end"` or `"wake"` | The effect ends when the creature takes damage (`"wake"`: only Unconscious ends). [Damage Hooks](#damage-hooks) |
+| `maxHpDrain` | item | `true`, or a damage type such as `"necrotic"` | Damage of that type (or all damage) lowers the target's Hit Point maximum. [Damage Hooks](#damage-hooks) |
+| `lifesteal` | item | `{ type: "necrotic", half: true, temp: false }` | The attacker regains Hit Points (or Temporary Hit Points) from the damage. [Damage Hooks](#damage-hooks) |
+| `lastCharge` | item | `"destroyed"`, `"nonmagical"` or `true` | When the last charge is used, roll a d20: on a 1 the item is destroyed (`"nonmagical"`: it loses its magic). [Last Charge Roll](#last-charge-roll) |

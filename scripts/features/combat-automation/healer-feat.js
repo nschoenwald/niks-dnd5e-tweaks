@@ -10,6 +10,7 @@
  *   is respected; spending happens locally when the applier owns everything; roll card targets were not recognized)
  * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  * @updated v14.155.1 (Healer's Kit found through the shared item matcher)
+ * @updated v14.164.4 (no healing when the use is refused; the dialog doesn't open when nobody has Hit Point Dice left)
  *
  * Healer (PHB 2024), Battle Medic: "If you have a Healer's Kit, you can expend one use of it and tend to a creature
  * within 5 feet of yourself as a Utilize action. That creature can expend one of its Hit Point Dice, and you then roll
@@ -301,6 +302,11 @@ async function _battleMedicDialog(feat, activities) {
         ui.notifications.warn("ND5T.HealerFeat.Dialog.NoCreatures", { localize: true });
         return;
     }
+    // Nobody to pick: the dialog would only offer disabled rows
+    if (!candidates.some(c => _hitDieSizes(c.actor).length)) {
+        ui.notifications.warn("ND5T.HealerFeat.Dialog.NoneWithHitDice", { localize: true });
+        return;
+    }
     const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
     const loc = (key, data) => esc(data ? game.i18n.format(key, data) : game.i18n.localize(key));
     const reach = canvas.scene?.grid?.distance || 5;
@@ -396,7 +402,12 @@ async function _healWithChoice(activities, choice) {
     // No subsequent actions: dnd5e's heal activity would roll the healing itself, with the roll dialog
     const results = await activity.use({ nd5tBattleMedic: true, subsequentActions: false }, { configure: false },
         { data: { system: { targets } } });
-    const usage = results?.message;
+    // Refused (consumption failed, or another module stopped the use): nothing is rolled or spent
+    if (!results) {
+        _pending.delete(activity.uuid);
+        return;
+    }
+    const usage = results.message;
     const rolls = await activity.rollDamage({}, { configure: false },
         { data: { system: { targets, ...(usage ? { origin: usage.id } : {}) } } });
     _pending.delete(activity.uuid);

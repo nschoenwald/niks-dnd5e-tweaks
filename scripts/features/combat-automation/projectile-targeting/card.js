@@ -43,7 +43,7 @@ export function onRenderChatMessage(message, html) {
     }
     row.append(list);
 
-    const remaining = (progress.kind === "darts") ? (shots.length ? 0 : progress.count) : (progress.count - shots.length);
+    const remaining = progress.count - used;
     // "running" without a session on this client: the caster reloaded or left the scene mid-way
     const canContinue = ["stopped", "cancelled", "running"].includes(progress.status) && (remaining > 0)
         && message.isAuthor && isActive() && !isRunning(message);

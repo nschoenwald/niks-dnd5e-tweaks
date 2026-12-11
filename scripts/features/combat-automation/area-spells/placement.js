@@ -349,8 +349,10 @@ function _isNewCastArea(behavior) {
     const region = behavior.region ?? behavior.parent;
     const placingUuid = region?.getFlag("dnd5e", "activity");
     if (!placingUuid) return false;
+    // `createdTime` is the server's clock; `game.time.serverTime` corrects this client's clock for the difference
     const createdTime = region._stats?.createdTime;
-    if (!Number.isFinite(createdTime) || (Math.abs(Date.now() - createdTime) > SUPPRESSED_ENTER_TTL_MS)) return false;
+    const now = game.time?.serverTime ?? Date.now();
+    if (!Number.isFinite(createdTime) || (Math.abs(now - createdTime) > SUPPRESSED_ENTER_TTL_MS)) return false;
     const activity = getBehaviorActivity(behavior);
     if (!activity || (activity.uuid === placingUuid)) return false;
     debug(`Area Spells | "${activity.item?.name}" appeared around creatures: triggering ${activity.name} for them`);

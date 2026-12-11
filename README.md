@@ -18,7 +18,7 @@ A consolidated, modular collection of quality-of-life enhancements and smart com
 > **Modular by Design**: Every single tweak can be toggled independently. GMs configure global world defaults, while players customize prompts, auto-rolls, and visuals for their own screen right inside each feature (**On your screen**).
 
 > [!TIP]
-> **Documentation: [nschoenwald.github.io/tweaks](https://nschoenwald.github.io/tweaks/)**. Every feature of Nik's Foundry Tweaks and Nik's DnD5e Tweaks, grouped like the settings dashboard, with search.
+> **Documentation: [nschoenwald.github.io/tweaks](https://nschoenwald.github.io/tweaks/)**. Every feature of Nik's Foundry Tweaks and Nik's DnD5e Tweaks, grouped like the settings dashboard, with search. Flags that give the rules to homebrew creatures, items and effects: [Homebrew Flags](https://nschoenwald.github.io/tweaks/conditions-effects/#homebrew-flags).
 
 ---
 

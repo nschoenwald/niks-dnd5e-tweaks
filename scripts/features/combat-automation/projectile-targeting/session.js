@@ -89,7 +89,9 @@ export async function runSession(card, { spec, activity, count, token, initialTa
     if (_running.has(card.id)) return;
     const stored = progressOf(card);
     const shots = Array.isArray(stored?.shots) ? [...stored.shots] : [];
-    const fired = (spec.kind === "darts") ? 0 : shots.length;
+    // Darts count per dart: a target struck by two darts is one shot entry with `darts: 2`
+    const dartsUsed = () => shots.reduce((sum, s) => sum + (s.darts ?? 1), 0);
+    const fired = (spec.kind === "darts") ? dartsUsed() : shots.length;
     const remaining = count - fired;
     if (remaining <= 0) return;
 
@@ -138,7 +140,9 @@ export async function runSession(card, { spec, activity, count, token, initialTa
             if ((status !== "cancelled") && picks.length) {
                 await rollDarts({ card, activity, picks, run, showDialogs, shots });
             }
-            finalStatus = shots.length ? "complete" : "cancelled";
+            // Darts whose damage roll was closed (or whose target vanished) stay available for Continue
+            const used = dartsUsed();
+            finalStatus = (used >= count) ? "complete" : (shots.length ? "stopped" : "cancelled");
         } else {
             finalStatus = (shots.length >= count) ? "complete" : "stopped";
             if (spec.land && !base.landed) {

@@ -492,6 +492,7 @@
   "ND5T.HealerFeat.Dialog.DieOption": "{die} ({n} übrig)",
   "ND5T.HealerFeat.Dialog.NoHitDice": "Keine Trefferpunktwürfel übrig",
   "ND5T.HealerFeat.Dialog.NoCreatures": "Kampfsanitäter: Es gibt keine Spielercharaktere oder Kreaturen von Spielern, die versorgt werden können.",
+  "ND5T.HealerFeat.Dialog.NoneWithHitDice": "Kampfsanitäter: Keiner der Spielercharaktere und keine Kreatur von Spielern hat noch einen Trefferpunktwürfel zum Ausgeben.",
 
   "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Jünger des Lebens (+{formula})",
   "ND5T.ConditionalDamage.Blocked.NotCastTurn": "Der Zauber wurde nicht in diesem Zug gewirkt.",

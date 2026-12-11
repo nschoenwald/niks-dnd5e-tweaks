@@ -5,6 +5,7 @@
  * activity as listed on the sheet.
  *
  * @introduced v14.162.1
+ * @updated v14.164.4 (Shift-click only steps in when dnd5e would pick a different activity)
  */
 import { log, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -27,7 +28,9 @@ import { isMidiActive } from "../../utils/module-compat.js";
  *
  * Fixes, both general rather than by item:
  *  - Shift-click with several usable activities uses the one with the lowest `sort` (the first in the choice dialog
- *    and on the sheet). midi-qol replaces `Item5e#use` with its own activity selection, so this steps aside there.
+ *    and on the sheet). Only when that differs from dnd5e's own pick does it call that activity directly; otherwise
+ *    dnd5e's `Item5e#use` runs as usual, so other modules' wrappers of it keep running for most items. midi-qol
+ *    replaces `Item5e#use` with its own activity selection, so this steps aside there.
  *  - A Damage activity of a spell whose first activity (by sort) is a Teleport activity doesn't open the damage
  *    dialog after use: that damage is a consequence of the teleport going wrong (Dimension Door), rolled with the
  *    card's Damage button when it applies. Spells only: Heroes of Faerûn's *Bloodthirst* (a feature, Teleport
@@ -68,7 +71,10 @@ export function isTeleportConsequenceDamage(activity) {
 function wrapItemUse(wrapped, config = {}, dialog = {}, message = {}) {
     if (config?.event?.shiftKey) {
         const activities = sortedUsableActivities(this);
-        if (activities.length > 1) {
+        // dnd5e's own pick: the first usable activity in stored order
+        const dnd5ePick = this.system?.activities?.find?.(a => a.canUse);
+        if ((activities.length > 1) && (activities[0] !== dnd5ePick)) {
+            debug(`Fix: Teleport Spell Damage | Shift-click on "${this.name}": using ${activities[0].name} (first in sheet order)`);
             const { chooseActivity, ...usageConfig } = config;
             return activities[0].use(usageConfig, dialog, message);
         }

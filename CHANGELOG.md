@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.164.4] - 2026-12-11
+### Changed
+- **Homebrew Flags** (docs): New section on the Conditions & Effects page that lists every flag that gives a feature's rules to homebrew creatures, items and effects, with the values each one takes and the feature it belongs to. It explains how to set them: creature flags from an Active Effect's Changes tab, effect and item flags with a short script. It also shows how to give a flag to every creature near the wearer with an aura of Nik's Aura Effects, using a *Holy Avenger* as the example. The feature descriptions link to it. Magic Resistance now mentions the value `magic`, and Mage Slayer its flag `mageSlayer`.
+
+### Fixed
+- **Healer Feat Automation**: When the Battle Medic use is refused (for example because a resource it consumes has run out), no healing is rolled any more. If none of the creatures you could tend has a Hit Point Die left, a short warning appears instead of a dialog in which nothing can be picked.
+- **Projectile Targeting**: If you close the damage roll for one of *Magic Missile*'s targets, those darts are no longer lost: the card shows the spell as stopped and offers **Continue** for the darts that weren't rolled.
+- **Area Spells**: Creatures already standing where a spell such as *Spirit Guardians* appears are now also triggered when the computer's clock is off by more than a few seconds.
+- **Teleport Spell Damage**: Shift-clicking an item now leaves D&D 5e's own handling (and other modules that build on it) in place whenever D&D 5e would pick the first activity listed on the sheet anyway. It only steps in for items like *Dimension Door* whose stored order differs.
+
 ## [14.164.3] - 2026-12-11
 ### Fixed
 - **No-Target Warning**: Spells and features aimed at allies, such as *Bless* or *Aid*, now record every creature you target while their spell slot / usage dialog is open, whether you tick them in the warning's ally list or target them on the canvas. Before, the chat card kept only what was targeted when you clicked the spell (often nothing), so its effect tray showed just your own token and couldn't be switched to the targets.

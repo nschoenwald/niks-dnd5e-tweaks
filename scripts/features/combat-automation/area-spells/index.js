@@ -41,6 +41,7 @@
  * @updated v14.155.1 (socket messages sent only to the user who handles them)
  * @updated v14.164.0 (Creatures inside a newly cast area are triggered when the cast activity isn't the area's save,
  *   e.g. Spirit Guardians)
+ * @updated v14.164.4 (the new-cast check uses the server's time, so a client with a wrong clock still triggers it)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";

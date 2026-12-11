@@ -506,6 +506,7 @@
   "ND5T.HealerFeat.Dialog.DieOption": "{die} ({n} left)",
   "ND5T.HealerFeat.Dialog.NoHitDice": "No Hit Point Dice left",
   "ND5T.HealerFeat.Dialog.NoCreatures": "Battle Medic: there are no player characters or player-owned creatures to tend to.",
+  "ND5T.HealerFeat.Dialog.NoneWithHitDice": "Battle Medic: none of the player characters or player-owned creatures has a Hit Point Die left to spend.",
 
   "ND5T.ConditionalDamage.DiscipleOfLife.Label": "Disciple of Life (+{formula})",
   "ND5T.ConditionalDamage.Blocked.NotCastTurn": "The spell wasn't cast this turn.",
