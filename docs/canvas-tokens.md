@@ -34,6 +34,14 @@ The D&D 5e side of Nik's Foundry Tweaks' *Multi-Token Status & Movement* (Token 
 ### Hide NPC Token Ring Flash
 The D&D 5e side of Nik's Foundry Tweaks' *Hide NPC Damage & Healing Numbers*. When it hides the numbers on a token no player owns, players also don't see that token's dynamic token ring flash for damage, healing or temporary hit points, whose color would give the same thing away. The targeting flash still shows. Switched by that setting (including its choice of damage, healing or both); needs Nik's Foundry Tweaks 14.26.0.
 
+### Duplicate Token Warning: Place Members
+The D&D 5e side of Nik's Foundry Tweaks' *Duplicate Token Warning*. The **Place Members** button of groups and encounters asks before you place the tokens if a player character or linked NPC among the members already has a token on the scene:
+* **Keep New**: you place the members, then the existing tokens of those you placed are removed. A member you skip while placing keeps its existing token. The new token takes over the old one's place in combat and its initiative. If an encounter adds its tokens to combat itself (D&D 5e's encounter placement setting), they join as new combatants instead.
+* **Keep Both**: you place the members, nothing is removed.
+* **Cancel**: nothing is placed.
+
+Unlinked members, such as a group of goblins, never ask. It is switched by the *Duplicate Token Warning* setting and needs Nik's Foundry Tweaks 14.42.0.
+
 ## Templates & Placement
 
 ### Template Placement Controls HUD & Scroll Rotation

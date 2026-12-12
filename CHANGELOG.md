@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.168.0] - 2026-12-12
+### Added
+- **Duplicate Token Warning: Place Members**: The Place Members button of groups and encounters asks first when a player character or linked NPC among them already has a token on the scene: keep the new tokens, keep both, or cancel. Needs Nik's Foundry Tweaks 14.42.0 and follows its Duplicate Token Warning setting.
+
 ## [14.167.0] - 2026-12-12
 ### Added
 - **Dice Rerolls**: Reroll dice after seeing the result. Right-click the chat card and choose one of your features:

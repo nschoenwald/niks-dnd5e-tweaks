@@ -50,6 +50,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Auto-Target Tokens in Spell Templates](https://nschoenwald.github.io/tweaks/canvas-tokens/#auto-target-tokens-in-spell-templates)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Enhanced Summoning Placement HUD](https://nschoenwald.github.io/tweaks/canvas-tokens/#enhanced-summoning-placement-hud--range-preview)** | Canvas & Tokens | ✅ Enabled | Yes, on or off¹ |
 | **[Summoning Permission Notice](https://nschoenwald.github.io/tweaks/canvas-tokens/#summoning-permission-notice)** | Canvas & Tokens | ✅ Enabled | No |
+| **[Duplicate Token Warning: Place Members](https://nschoenwald.github.io/tweaks/canvas-tokens/#duplicate-token-warning-place-members)** | Canvas & Tokens | ✅ Enabled (Nik's Foundry Tweaks setting) | Yes (Nik's Foundry Tweaks setting) |
 | **[Teleport Targeting](https://nschoenwald.github.io/tweaks/canvas-tokens/#teleport-targeting)** | Canvas & Tokens | ✅ Enabled (Nik's Foundry Tweaks setting) | Yes (Nik's Foundry Tweaks setting) |
 | **[Hide NPC Token Ring Flash](https://nschoenwald.github.io/tweaks/canvas-tokens/#hide-npc-token-ring-flash)** | Canvas & Tokens | ❌ Disabled (Nik's Foundry Tweaks setting) | No |
 | **[Multi-Token Status: Exhaustion & Concentration](https://nschoenwald.github.io/tweaks/canvas-tokens/#multi-token-status-exhaustion--concentration)** | Canvas & Tokens | ✅ Enabled (Nik's Foundry Tweaks setting) | No |

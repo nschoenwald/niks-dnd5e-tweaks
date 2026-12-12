@@ -27,6 +27,7 @@ import { initGridBasedTemplates } from "./features/canvas-tokens/grid-based-temp
 import { initTemplateTargeting } from "./features/canvas-tokens/template-targeting.js";
 import { initTemplatePlacementHUD } from "./features/canvas-tokens/template-placement-hud.js";
 import { initSummonPlacementHUD } from "./features/canvas-tokens/summon-placement-hud.js";
+import { initPlaceMembersWarning } from "./features/canvas-tokens/place-members-warning.js";
 import { initSummonPermissionNotice } from "./features/canvas-tokens/summon-permission-notice.js";
 import { initHideNpcRingFlash } from "./features/canvas-tokens/hide-npc-ring-flash.js";
 import { initHoverArmorClass } from "./features/canvas-tokens/hover-armor-class.js";
@@ -284,6 +285,7 @@ Hooks.once("setup", () => {
     initAutoCollapseDamageTrays();
     initTemplatePlacementHUD();
     initSummonPlacementHUD();
+    initPlaceMembersWarning();
     initSummonPermissionNotice();
     initTeleportTargeting();
     initPreventGroupActorRolls();
