@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.166.1] - 2026-12-12
+### Fixed
+- **Retroactive Advantage / Disadvantage**: Changing a saving throw after the damage was rolled now updates the damage tray. Before, a creature that first succeeded and then failed (for example on *Sacred Flame*) stayed crossed out with 0 damage, and one that first failed and then succeeded still took full damage. Also works with Carolingian UI's own retroactive advantage buttons. Damage that was already applied isn't changed.
+
 ## [14.166.0] - 2026-12-12
 ### Added
 - **Encounter Difficulty**: The combat tracker now shows the GM how hard the encounter is (Low, Moderate, High or beyond), by the XP budget of the 2024 rules. It uses the levels of the characters in the fight and the XP of the hostile creatures, and updates as you add or remove them. Hover it for the budgets, the creatures and a warning when there are more than two creatures per character. Players don't see it.

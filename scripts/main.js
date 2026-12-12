@@ -117,6 +117,7 @@ import { initFixPrivateRollTags } from "./features/patches/fix-private-roll-tags
 import { initFixBrowserLevelPrerequisite } from "./features/patches/fix-browser-level-prerequisite.js";
 import { initFixTeleportDamageActivity } from "./features/patches/fix-teleport-damage-activity.js";
 import { initFixDuplicateAppliedEffects } from "./features/patches/fix-duplicate-applied-effects.js";
+import { initFixChangedRollOutcomes } from "./features/patches/fix-changed-roll-outcomes.js";
 
 // Nik's Foundry Tweaks: dashboard registration and extensions
 import { coreApi, registerWithCore, warnIfCoreMissing } from "./core-integration.js";
@@ -265,6 +266,7 @@ Hooks.once("setup", () => {
     initFixBrowserLevelPrerequisite();
     initFixTeleportDamageActivity();
     initFixDuplicateAppliedEffects();
+    initFixChangedRollOutcomes();
 
     // Utilities
     initActorItemDragBehavior();

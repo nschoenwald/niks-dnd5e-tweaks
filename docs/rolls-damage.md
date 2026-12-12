@@ -7,6 +7,7 @@ Lets you change a d20 check, save or attack roll in chat to advantage, normal or
 * **Carolingian UI**: while Carolingian UI shows its own retroactive advantage buttons, this feature steps aside, so a card never gets two sets of buttons. The dashboard marks it as handled by Carolingian UI. Turn off Carolingian's *Retroactive advantage buttons* setting to use this one instead (it also lets owners who didn't make the roll change it, and covers plain d20 rolls).
 * **Cached Dice Results**: Switching modes reuses originally rolled dice without rolling new random numbers, preventing re-roll exploitation.
 * **3D Animation & Rules Support**: Animates newly evaluated dice with Dice So Nice. Supports Elven Accuracy (3d20) and Halfling Lucky. Automatically recalculates attack hit/miss badges, criticals, and fumbles.
+* **Saving Throws**: the damage tray follows the changed result, so a creature that now fails its save takes the damage, and one that now succeeds takes half or none. Damage that was already applied isn't changed.
 * *Sub-settings*: **Button Style** (arrows or bar), **Show Only on Hover** (shows the controls only while the mouse is over the message; the active arrow stays visible).
 
 <img width="297" height="202" alt="image" src="https://github.com/user-attachments/assets/a04c6f5b-859a-41f4-bada-ea7e9750a83c" />
