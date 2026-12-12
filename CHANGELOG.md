@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.166.2] - 2026-12-12
+### Fixed
+- **Dragging Items Between Actors**: Now works with Tidy 5e Sheets. Dropping an item from another actor onto a Tidy sheet, a group member or a Tidy container moves it and asks how many to move for stacks. Before, it always left a copy behind.
+
 ## [14.166.1] - 2026-12-12
 ### Fixed
 - **Retroactive Advantage / Disadvantage**: Changing a saving throw after the damage was rolled now updates the damage tray. Before, a creature that first succeeded and then failed (for example on *Sacred Flame*) stayed crossed out with 0 damage, and one that first failed and then succeeded still took full damage. Also works with Carolingian UI's own retroactive advantage buttons. Damage that was already applied isn't changed.

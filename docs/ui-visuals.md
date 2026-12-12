@@ -83,6 +83,8 @@ When you move a stack of more than one item (e.g. 20 arrows), a dialog asks how 
 
 This also applies to containers: dropping onto a container on another actor's sheet, or into another actor's open container window (e.g. the party's Bag of Holding), moves the item into it. Moving a container moves everything inside it.
 
+Also works with Tidy 5e Sheets. There, expand a container in the inventory or open its window to drop items into it; dropping onto a collapsed container adds the item to the inventory instead.
+
 Hold <kbd>Shift</kbd> to force a move or <kbd>Ctrl</kbd> to force a copy (D&D 5e's *Force Move/Copy when Dragging* keybindings). Items are copied whenever a move isn't allowed: when you can't remove items from the original actor, when the item comes from the sidebar or a compendium, or for spells, features and classes.
 
 ### World Language Filter

@@ -7,6 +7,7 @@
  * @updated v14.56.1 (Open container windows follow the same move rules and quantity prompt)
  * @updated v14.59.0 (Quantity prompt works with the options object `_onDropCreateItems` takes in D&D 5e 6.1)
  * @updated v14.116.0 (Only the D&D 5e 6.1 options object; the 6.0 behavior string path is gone)
+ * @updated v14.166.2 (Works on Tidy 5e Sheets' actor and container sheets)
  */
 import { debug, getSetting } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -60,11 +61,30 @@ import { patchMethod } from "../../utils/patch-helper.js";
  * its "create inside this container" step with the reduced clone.
  */
 
+/**
+ * Tidy 5e Sheets
+ * ---------------------------------------------------------------------------
+ * Tidy's sheets extend Foundry's ActorSheetV2 / ItemSheetV2, not dnd5e's sheets, and carry their own copies of the
+ * drag methods, so the patches above never reach them. The same handlers are applied to each registered Tidy sheet
+ * class. Differences to dnd5e's sheets:
+ *  - `_defaultDropBehavior` only runs while dragging over the sheet; the drop reuses that result (`dropEffect`).
+ *  - There is no `inventorySource`: the target is always the sheet's own actor.
+ *  - A container shown inside an actor sheet hands its drops to a new container sheet.
+ *  - The container sheet's `_onDropItem` takes the item instead of the drop data and reads the behavior from a private
+ *    field, so `_onDrop` is wrapped to note it.
+ * Foundry fills `CONFIG.<Document>.sheetClasses` between the `setup` and `ready` hooks, so this runs in `ready`.
+ */
+const TIDY_ID = "tidy5e-sheet";
+
+/** Drop events on Tidy container sheets -> their drop behavior. */
+const _tidyContainerDrops = new WeakMap();
+
 const SHEET_PATH = "dnd5e.applications.actor.BaseActorSheet.prototype";
 
 const CONTAINER_PATH = "dnd5e.applications.item.ContainerSheet.prototype";
 
 export function initActorItemDragBehavior() {
+    if (game.modules.get(TIDY_ID)?.active) Hooks.once("ready", _patchTidySheets);
     const proto = dnd5e?.applications?.actor?.BaseActorSheet?.prototype;
     if (typeof proto?._defaultDropBehavior !== "function") {
         debug("BaseActorSheet._defaultDropBehavior not found, skipping item drag behavior patch.");
@@ -85,6 +105,45 @@ export function initActorItemDragBehavior() {
         patchMethod(`${CONTAINER_PATH}._onDropItem`, _patchedContainerOnDropItem, "MIXED");
     }
     debug("Initialized item drag behavior patch.");
+}
+
+function _patchTidySheets() {
+    for (const { path, proto } of _tidySheets("Actor")) {
+        if (typeof proto._defaultDropBehavior !== "function") continue;
+        patchMethod(`${path}._defaultDropBehavior`, _patchedDefaultDropBehavior, "WRAPPER");
+        if (typeof proto._onDropCreateItems === "function") {
+            patchMethod(`${path}._onDropCreateItems`, _patchedOnDropCreateItems, "MIXED");
+        }
+    }
+    for (const { path, proto } of _tidySheets("Item", "container")) {
+        if (typeof proto._defaultDropBehavior !== "function") continue;
+        patchMethod(`${path}._defaultDropBehavior`, _patchedContainerDefaultDropBehavior, "WRAPPER");
+        if (["_onDrop", "_onDropItem", "_createContents"].every(m => typeof proto[m] === "function")) {
+            patchMethod(`${path}._onDrop`, _patchedTidyContainerOnDrop, "WRAPPER");
+            patchMethod(`${path}._onDropItem`, _patchedTidyContainerOnDropItem, "MIXED");
+        }
+    }
+    debug("Initialized item drag behavior patch for Tidy 5e Sheets.");
+}
+
+/**
+ * The registered Tidy sheet classes of a document type, each class once.
+ * Tidy registers them in the "dnd5e" scope, so they are recognized by their class name.
+ * @param {"Actor"|"Item"} documentName
+ * @param {string} [onlyType]  Limit to one subtype
+ * @returns {{path: string, proto: object}[]}
+ */
+function _tidySheets(documentName, onlyType) {
+    const sheets = new Map();
+    for (const [type, classes] of Object.entries(CONFIG[documentName].sheetClasses ?? {})) {
+        if (onlyType && (type !== onlyType)) continue;
+        for (const [id, { cls }] of Object.entries(classes)) {
+            if (!cls?.name?.startsWith("Tidy5e") || sheets.has(cls)) continue;
+            const path = `CONFIG.${documentName}.sheetClasses.${type}["${id}"].cls.prototype`;
+            sheets.set(cls, { path, proto: cls.prototype });
+        }
+    }
+    return [...sheets.values()];
 }
 
 function _patchedDefaultDropBehavior(wrapped, event, data, ...args) {
@@ -143,7 +202,7 @@ async function _patchedOnDropCreateItems(wrapped, event, items, options, ...args
     const item = items[0];
     if (!_isSplittableMove(this, item)) return wrapped(event, items, options, ...args);
 
-    const quantity = await _promptQuantity(item, this.inventorySource.name);
+    const quantity = await _promptQuantity(item, _inventoryActor(this).name);
     if (!quantity) return;
     if (quantity >= item.system.quantity) return wrapped(event, items, options, ...args);
 
@@ -158,7 +217,7 @@ async function _patchedOnDropItemContainer(wrapped, event, item, container, ...a
         return wrapped(event, item, container, ...args);
     }
 
-    const quantity = await _promptQuantity(item, this.inventorySource.name);
+    const quantity = await _promptQuantity(item, _inventoryActor(this).name);
     if (!quantity) return;
     if (quantity >= item.system.quantity) return wrapped(event, item, container, ...args);
 
@@ -209,14 +268,40 @@ async function _patchedContainerOnDropItem(wrapped, event, data, ...args) {
     return created;
 }
 
+function _patchedTidyContainerOnDrop(wrapped, event, ...args) {
+    // Before anything async: the drop behavior is lost once the drag ends
+    _tidyContainerDrops.set(event, this._dropBehavior(event));
+    return wrapped(event, ...args);
+}
+
+async function _patchedTidyContainerOnDropItem(wrapped, event, item, ...args) {
+    const container = this.item;
+    const target = container?.actor;
+    if (!target || !container.isOwner || (_tidyContainerDrops.get(event) !== "move")
+        || !_isSplittableMove(this, item, target)) {
+        return wrapped(event, item, ...args);
+    }
+
+    const quantity = await _promptQuantity(item, `${container.name} (${target.name})`);
+    if (!quantity) return false;
+    if (quantity >= item.system.quantity) return wrapped(event, item, ...args);
+
+    // Mirrors the copy path of Tidy's `_onDropItem`, with the reduced clone
+    let partial = item.clone({ "system.quantity": quantity });
+    if (partial.actor?.system.isNPC && partial.system.asGear) partial = await partial.system.asGear();
+    const created = await this._createContents(partial, event);
+    await _reduceSource(item, quantity);
+    return created;
+}
+
 /**
  * Whether a move of this item should ask how many to move.
  * @param {Application} sheet  The receiving sheet (unsupported item types are checked on actor sheets)
  * @param {Item} item
- * @param {Actor} [target]     The receiving actor, defaults to the sheet's inventory source
+ * @param {Actor} [target]     The receiving actor, defaults to the actor whose inventory the sheet shows
  * @returns {boolean}
  */
-function _isSplittableMove(sheet, item, target = sheet.inventorySource) {
+function _isSplittableMove(sheet, item, target = _inventoryActor(sheet)) {
     const source = item?.parent;
     if (!(item instanceof Item) || !(source instanceof Actor) || !target) return false;
     if ((source === target) || (source.uuid === target.uuid)) return false;
@@ -272,6 +357,15 @@ async function _reduceSource(item, quantity) {
 }
 
 /**
+ * The actor whose inventory an actor sheet shows. Tidy 5e Sheets has no `inventorySource`.
+ * @param {ActorSheet} sheet
+ * @returns {Actor|null}
+ */
+function _inventoryActor(sheet) {
+    return sheet.inventorySource ?? sheet.actor ?? null;
+}
+
+/**
  * The actor the item will be created on. Group sheets hand drops onto a member row to that member's sheet.
  * @param {ActorSheet} sheet
  * @param {DragEvent} event
@@ -283,5 +377,5 @@ function _resolveTargetActor(sheet, event) {
         const member = fromUuidSync(uuid);
         if (member instanceof Actor) return member;
     }
-    return sheet.inventorySource ?? sheet.actor ?? null;
+    return _inventoryActor(sheet);
 }

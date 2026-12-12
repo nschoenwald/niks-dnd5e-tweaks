@@ -65,7 +65,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 * **libWrapper**: All method and property overrides across combat automation, canvas layers, sheet hooks, and UI components automatically register cooperatively via `libWrapper` when installed (preventing conflict warnings with modules like Monk's Combat Details), while maintaining zero-dependency standalone fallback wrapping.
 * **Monk's Combat Details**: Seamless combat turn progression and target resolution compatibility.
 * **Monk's Little Details**: Its "Alter Token HUD Status" changes are switched off while the **Token HUD Condition Palette** is on, so they don't clash.
-* **Tidy 5e Sheets**: Full support for Classic & Quadrone sheets (including Compendium choice dialogs).
+* **Tidy 5e Sheets**: The **Item / Spell / Feature Add Choice Dialog** and **Dragging Items Between Actors** work on its sheets too.
 * **Carolingian UI**: With Nik's Foundry Tweaks' Carolingian UI Theme Harmony on, chat cards, the template and summoning HUDs and legendary action placeholders in the Combat Carousel follow the Carolingian theme too. **Retroactive Advantage** steps aside while Carolingian UI's own retroactive advantage buttons are on, and its default arrow style follows Carolingian's design (Carolingian UI by Caroline Rozendo, CC BY-NC 4.0; no code is used).
 * **Simple Cover 5e**: **Armor Class on Hover** shows Simple Cover's cover icon next to the AC and sits next to Simple Cover's distance label when both are shown on the same side of the token.
 * **Dice So Nice (DSN)**: Synchronized 3D dice rolling for retroactive advantage and damage prompts.
