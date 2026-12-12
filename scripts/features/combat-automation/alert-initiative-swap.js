@@ -1,10 +1,11 @@
 /**
  * Feature: Alert Initiative Swap
  * Description: After a creature with the 2024 Alert feat rolls initiative, a whispered chat card lets it swap its
- * initiative with an ally in the same combat, until the next turn starts.
+ * initiative with an ally in the same combat, until the first round has passed.
  *
  * @introduced v14.136.0
  * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
+ * @updated v14.167.0 (the swap stays possible until the first round has passed; follows a changed initiative roll)
  *
  * Alert (PHB 2024): "Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one
  * willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition."
@@ -14,9 +15,10 @@
  *   stores the swap window on each rolled combatant with Alert (it owns them) and whispers a card to the owners and
  *   GMs. The 2014 Alert has no swap: only feats with identifier `alert` whose `system.source.rules` is 2024 (or
  *   without rules, in a world on the 2024 rules) count.
- * - Window: the flag `alertSwap` records the rolled value and the combat's round and turn. The swap is possible while
- *   the round and turn are unchanged (rolled before the combat starts: until it begins), the initiative is still the
- *   rolled one and no swap was made. All state lives on the combatant, so the card is only a view: it is rebuilt from
+ * - Window: the flag `alertSwap` records the rolled value and the combat's round. The swap is possible until the first
+ *   round has passed (rolled in a later round: until that round has passed), while the initiative is still the rolled
+ *   one and no swap was made. Longer than the rules' "immediately", so nobody misses it at the start of a fight. The
+ *   value moves along when the roll is changed (Initiative Sync). All state lives on the combatant, so the card is only a view: it is rebuilt from
  *   the combat on every render and whenever combatants, the combat or effects change, so allies who roll later appear.
  * - Allies: same side as the holder (player characters and player-owned actors count as friendly, others by token
  *   disposition, Secret has no side), with an initiative, not defeated, not Incapacitated (or a condition that
@@ -24,11 +26,13 @@
  *   Initiative moves those with their leader). Hidden combatants are only offered to the GM. Willingness isn't asked.
  * - Swap: players can't change other combatants, so the request goes to the active GM through the socket router,
  *   authorized by the sender owning the holder. The GM re-checks everything and swaps both values (tiebreaker decimals
- *   included) in one update, which also marks the window used. During a running combat the current combatant keeps its
- *   turn, except on the very first turn of the combat, where nobody has acted yet and the new order counts.
+ *   included) in one update, which also marks the window used. If it is the turn of one of the two, the other takes
+ *   over that turn, since it now has the place in the order; nobody else loses or repeats a turn. On the first turn of
+ *   the combat the new order counts. The card marks who has already acted this round.
  * - Fallback: the combat tracker's context menu has "Swap Initiative (Alert)" while the window is open.
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
+import { setInitiatives } from "../../utils/initiative-order.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { getSummonLeader } from "./summon-initiative.js";
@@ -104,7 +108,7 @@ function _canTakePart(combatant) {
 /**
  * The stored swap window of a combatant.
  * @param {Combatant} combatant
- * @returns {{initiative: number, round: number, turn: number|null, swappedWith: string|null}|null}
+ * @returns {{initiative: number, round: number, swappedWith: string|null}|null}
  */
 function _state(combatant) {
     return combatant?.getFlag(MODULE_ID, FLAG) ?? null;
@@ -120,7 +124,23 @@ function _isWindowOpen(combat, holder) {
     const state = _state(holder);
     if (!state || state.swappedWith) return false;
     if (holder.initiative !== state.initiative) return false;
-    return (combat.round === state.round) && ((combat.turn ?? null) === (state.turn ?? null));
+    return combat.round <= Math.max(1, state.round);
+}
+
+/**
+ * Whether a combatant already had its turn this round.
+ * @param {Combat} combat
+ * @param {Combatant} combatant
+ * @returns {boolean}
+ */
+function _hasActed(combat, combatant) {
+    return combat.started && (combat.turns.indexOf(combatant) < combat.turn);
+}
+
+/** A combatant as a choice: name, initiative and whether it already acted. */
+function _allyLabel(combat, combatant) {
+    const key = _hasActed(combat, combatant) ? "ND5T.AlertSwap.AllyActed" : "ND5T.AlertSwap.Ally";
+    return game.i18n.format(key, { name: combatant.name, value: combatant.initiative });
 }
 
 /**
@@ -181,10 +201,9 @@ async function _openWindows(combat, ids) {
         .filter(c => c?.isOwner && _canTakePart(c) && _hasAlert(c.actor));
     if (!holders.length) return;
 
-    const turn = combat.turn ?? null;
     await combat.updateEmbeddedDocuments("Combatant", holders.map(c => ({
         _id: c.id,
-        [`flags.${MODULE_ID}.${FLAG}`]: { initiative: c.initiative, round: combat.round, turn, swappedWith: null }
+        [`flags.${MODULE_ID}.${FLAG}`]: { initiative: c.initiative, round: combat.round, swappedWith: null }
     })), { turnEvents: false, [SWAP_OPTION]: true });
 
     for (const holder of holders) {
@@ -251,7 +270,8 @@ function _renderCard(card) {
         return;
     }
 
-    const intro = note("ND5T.AlertSwap.Intro", { name: holder.name, value: holder.initiative });
+    const intro = note("ND5T.AlertSwap.Intro", { name: holder.name, value: holder.initiative })
+        + (_hasActed(combat, holder) ? note("ND5T.AlertSwap.HolderActed", { name: holder.name }) : "");
     const allies = _eligibleAllies(combat, holder);
     if (!allies.length) {
         body.innerHTML = intro + note("ND5T.AlertSwap.NoAllies");
@@ -260,7 +280,7 @@ function _renderCard(card) {
     const disabled = _canSwap(combat, holder) ? "" : " disabled";
     const buttons = allies.map(c => `
         <button type="button" data-action="nd5t-alert-swap" data-ally-id="${c.id}"${disabled}>
-            <i class="fa-solid fa-right-left" inert></i> ${esc(c.name)} (${esc(c.initiative)})
+            <i class="fa-solid fa-right-left" inert></i> ${esc(_allyLabel(combat, c))}
         </button>`).join("");
     body.innerHTML = `${intro}<div class="card-buttons">${buttons}</div>`;
 }
@@ -330,23 +350,16 @@ async function _performSwap(combat, holder, allyId, user) {
     const ally = _eligibleAllies(combat, holder, user).find(c => c.id === allyId);
     if (!ally) return false;
 
+    // Whoever of the two has the turn hands it over with its place in the order
     const currentId = combat.combatant?.id ?? null;
-    // Nobody has acted on the first turn of a combat, so the new order decides who goes first
-    const keepCurrent = combat.started && !((combat.round === 1) && (combat.turn === 0));
+    const current = (currentId === holder.id) ? ally.id : (currentId === ally.id) ? holder.id : currentId;
     const holderValue = holder.initiative;
     const allyValue = ally.initiative;
-    const options = { [SWAP_OPTION]: true };
-    if (keepCurrent) options.turnEvents = false;
 
-    await combat.updateEmbeddedDocuments("Combatant", [
+    await setInitiatives(combat, [
         { _id: holder.id, initiative: allyValue, [`flags.${MODULE_ID}.${FLAG}.swappedWith`]: ally.id },
         { _id: ally.id, initiative: holderValue }
-    ], options);
-
-    if (keepCurrent && currentId) {
-        const index = combat.turns.findIndex(c => c.id === currentId);
-        if ((index >= 0) && (index !== combat.turn)) await combat.update({ turn: index }, { turnEvents: false });
-    }
+    ], { current, operation: { [SWAP_OPTION]: true } });
     debug(`Alert Initiative Swap | ${holder.name} (${holderValue}) swapped with ${ally.name} (${allyValue})`);
     return true;
 }
@@ -403,7 +416,7 @@ async function _promptSwap(combat, holder) {
         content: `<p>${foundry.utils.escapeHTML(game.i18n.format("ND5T.AlertSwap.Intro", {
             name: holder.name, value: holder.initiative
         }))}</p>`,
-        buttons: allies.map(c => ({ action: c.id, label: `${c.name} (${c.initiative})` })),
+        buttons: allies.map(c => ({ action: c.id, label: _allyLabel(combat, c) })),
         rejectClose: false
     });
     if (allyId) await _requestSwap(combat.id, holder.id, allyId);

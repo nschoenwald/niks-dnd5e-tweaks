@@ -8,6 +8,7 @@
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.149.0 (default style: arrows beside the total, after Carolingian UI; paused while Carolingian UI shows its own buttons)
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
+ * @updated v14.167.0 (keeps dice rerolled with Dice Rerolls; minimums such as Reliable Talent and a 1 replaced by Halfling Luck survive a change; the combat tracker follows a changed initiative, see initiative-sync.js)
  *
  * Two styles (setting `retroactiveAdvantageStyle`):
  *  - "arrows" (default): an up arrow left of the roll's total button and a down arrow right of it, the look of
@@ -42,6 +43,27 @@ export function canUserModifyRoll(message) {
 }
 
 /**
+ * A d20 result as Foundry's minimum and maximum modifiers record it.
+ * @param {D20Die} die
+ * @param {number} result
+ * @param {boolean} counts
+ * @returns {DiceTermResult}
+ */
+function buildResult(die, result, counts) {
+    const entry = counts ? { result, active: true, discarded: false } : { result, active: false, discarded: true };
+    for (const modifier of die.modifiers) {
+        const match = /^(min|max)(\d+)$/i.exec(modifier);
+        if (!match) continue;
+        const limit = Number(match[2]);
+        if ((match[1].toLowerCase() === "min") ? (result < limit) : (result > limit)) {
+            entry.count = limit;
+            entry.rerolled = true;
+        }
+    }
+    return entry;
+}
+
+/**
  * Construct a new D20Roll from an existing roll with a new advantage mode.
  * Caches rolled results on roll.options to prevent re-roll exploitation when toggling
  * between Normal, Advantage, and Disadvantage.
@@ -56,7 +78,10 @@ export async function constructD20(roll, mode) {
 
     // Cache original die results on roll options so toggling back and forth
     // reuses the exact same values rather than generating new random rolls.
-    const currentValues = roll.d20?.results?.map(r => r.result) ?? [];
+    // Dice replaced by Halfling Luck or a reroll are only kept for display.
+    const isReplaced = r => !r.active && !r.discarded;
+    const replaced = roll.d20?.results?.filter(isReplaced) ?? [];
+    const currentValues = roll.d20?.results?.filter(r => !isReplaced(r)).map(r => r.result) ?? [];
     const cachedValues = Array.isArray(roll.options.nd5tOriginalResults)
         ? [...roll.options.nd5tOriginalResults]
         : [...currentValues];
@@ -78,38 +103,23 @@ export async function constructD20(roll, mode) {
 
     if (mode === 0) {
         // Normal mode: only the first die result is kept
-        newRoll.d20.results = [{ result: cachedValues[0] ?? currentValues[0] ?? newRoll.d20.results[0]?.result ?? 10, active: true, discarded: false }];
+        const value = cachedValues[0] ?? currentValues[0] ?? newRoll.d20.results[0]?.result ?? 10;
+        newRoll.d20.results = [...replaced, buildResult(newRoll.d20, value, true)];
     } else {
         // Advantage or Disadvantage: populate with cached dice where available,
         // or record newly evaluated dice into cachedValues
-        const results = newRoll.d20.results.map((r, i) => {
+        const values = newRoll.d20.results.filter(r => !isReplaced(r)).map((r, i) => {
             const isCached = cachedValues[i] !== undefined;
             const val = isCached ? cachedValues[i] : r.result;
             if (!isCached) {
                 newResults.push({ ...r, result: val });
             }
             cachedValues[i] = val;
-            return { ...r, result: val, active: false, discarded: true };
+            return val;
         });
-
-        if (mode === 1) {
-            // Advantage: highest die is active
-            const highest = Math.max(...results.map(r => r.result));
-            const activeResult = results.find(r => r.result === highest);
-            if (activeResult) {
-                activeResult.active = true;
-                activeResult.discarded = false;
-            }
-        } else {
-            // Disadvantage: lowest die is active
-            const lowest = Math.min(...results.map(r => r.result));
-            const activeResult = results.find(r => r.result === lowest);
-            if (activeResult) {
-                activeResult.active = true;
-                activeResult.discarded = false;
-            }
-        }
-        newRoll.d20.results = results;
+        // Advantage counts the highest die, Disadvantage the lowest
+        const counts = values.indexOf((mode === 1) ? Math.max(...values) : Math.min(...values));
+        newRoll.d20.results = [...replaced, ...values.map((value, i) => buildResult(newRoll.d20, value, i === counts))];
     }
 
     newRoll.options.nd5tOriginalResults = cachedValues;

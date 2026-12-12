@@ -8,6 +8,7 @@
  * @updated v14.146.0 (saves only on damage: Dominate Person, Dominate Beast, Dominate Monster, Enslave…)
  * @updated v14.147.0 (Shared responsible-user rule)
  * @updated v14.155.1 (socket requests sent only to the user who handles them)
+ * @updated v14.167.0 (a failed save that a reroll or Retroactive Advantage turns into a success ends the effect)
  *
  * Which effects (`_repeatSaveFor`): active effects on the creature whose source activity or item says the target
  * repeats the save at the end of each of its turns and a success ends it. Known spells by identifier (2014 and 2024),
@@ -402,11 +403,12 @@ function _onRollSavingThrow(rolls, { ability, subject } = {}) {
  * @param {string} messageId
  * @param {"saved"|"failed"|"resisted"} result
  * @param {User} user  Who reported it.
+ * @param {{changed?: boolean}} [options]  The save's roll was changed afterwards: a success replaces a failure.
  */
-async function _resolve(messageId, result, user) {
+async function _resolve(messageId, result, user, { changed = false } = {}) {
     const message = game.messages.get(messageId);
     const state = message?.getFlag(MODULE_ID, CARD_FLAG);
-    if (!state || (state.result && (result !== "resisted"))) return;
+    if (!state || (state.result && (result !== "resisted") && !(changed && (state.result === "failed")))) return;
     const doc = fromUuidSync(state.actorUuid, { strict: false });
     const actor = doc?.actor ?? doc;
     if (!(actor instanceof Actor) || !(user.isGM || actor.testUserPermission(user, "OWNER"))) return;
@@ -423,15 +425,21 @@ async function _resolve(messageId, result, user) {
 }
 
 /**
- * Active GM: a Legendary Resistance spent on a prompt's failed save ends the effect too.
+ * Active GM: a Legendary Resistance spent on a prompt's failed save ends the effect too, and so does a changed roll
+ * that now succeeds.
  * @param {ChatMessage} message
  * @param {object} changes
  */
 function _onUpdateChatMessage(message, changes) {
-    if (!game.user.isActiveGM || (foundry.utils.getProperty(changes, "system.resisted") !== true)) return;
+    if (!game.user.isActiveGM) return;
+    const resisted = foundry.utils.getProperty(changes, "system.resisted") === true;
+    if (!resisted && !("rolls" in changes)) return;
     const promptId = message.getFlag(MODULE_ID, SAVE_FLAG)?.promptId;
-    if (promptId) _resolve(promptId, "resisted", game.user)
-        .catch(err => console.error(`${MODULE_ID} | Repeat Saves: could not resolve the Legendary Resistance`, err));
+    if (!promptId) return;
+    const dc = game.messages.get(promptId)?.getFlag(MODULE_ID, CARD_FLAG)?.dc;
+    if (!resisted && !(message.rolls[0]?.total >= dc)) return;
+    _resolve(promptId, resisted ? "resisted" : "saved", game.user, { changed: !resisted })
+        .catch(err => console.error(`${MODULE_ID} | Repeat Saves: could not resolve the changed save`, err));
 }
 
 /**

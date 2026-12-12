@@ -42,6 +42,7 @@
  * @updated v14.164.0 (Creatures inside a newly cast area are triggered when the cast activity isn't the area's save,
  *   e.g. Spirit Guardians)
  * @updated v14.164.4 (the new-cast check uses the server's time, so a client with a wrong clock still triggers it)
+ * @updated v14.167.0 (conditions from failed saves follow a save roll that is changed afterwards)
  */
 import { log } from "../../../context.js";
 import { patchActivityBehaviorDispositions } from "./allies.js";

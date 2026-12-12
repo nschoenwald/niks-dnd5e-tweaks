@@ -81,6 +81,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Level Change Resources](https://nschoenwald.github.io/tweaks/combat-flow/#level-change-resources)** | Combat Flow | ✅ Enabled | No |
 | **[Summon at Full HP](https://nschoenwald.github.io/tweaks/combat-flow/#summon-at-full-hp)** | Combat Flow | ✅ Enabled | No |
 | **[Retroactive Advantage / Disadvantage](https://nschoenwald.github.io/tweaks/rolls-damage/#retroactive-advantage--disadvantage)** | Rolls & Damage | ✅ Enabled | Yes |
+| **[Dice Rerolls (Heroic Inspiration, Indomitable, Piercer and more)](https://nschoenwald.github.io/tweaks/rolls-damage/#dice-rerolls)** | Rolls & Damage | ✅ Enabled | Yes |
 | **[Prompt for Attack Damage](https://nschoenwald.github.io/tweaks/rolls-damage/#prompt--auto-roll-attack-damage)** | Rolls & Damage | ✅ For All | Yes |
 | **[Auto-Roll Attack Damage](https://nschoenwald.github.io/tweaks/rolls-damage/#prompt--auto-roll-attack-damage)** | Rolls & Damage | ❌ Disabled | Yes |
 | **[Auto-Open Damage Dialog for Saves](https://nschoenwald.github.io/tweaks/rolls-damage/#auto-open-damage-dialog-for-saves)** | Rolls & Damage | ✅ Enabled | Yes |

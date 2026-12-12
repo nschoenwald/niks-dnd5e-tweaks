@@ -248,14 +248,17 @@ export function onPreRollSavingThrow(config, dialog, message) {
 
 /**
  * Hook updateChatMessage: when a Legendary Resistance turns a failed Topple save into a success
- * (dnd5e sets `system.resisted` on the save message), remove the Prone condition again.
+ * (dnd5e sets `system.resisted` on the save message), or its changed roll now succeeds, remove the Prone condition
+ * again.
  * Runs on the active GM, who can update the actor and the prompt card.
  * @param {ChatMessage} message
  * @param {object} changes
  */
 export async function onUpdateToppleSave(message, changes) {
     if (!game.user.isActiveGM) return;
-    if (foundry.utils.getProperty(changes, "system.resisted") !== true) return;
+    const resisted = foundry.utils.getProperty(changes, "system.resisted") === true;
+    // A reroll or Retroactive Advantage may have turned the failure into a success
+    if (!resisted && !(("rolls" in changes) && message.rolls[0]?.isSuccess)) return;
     const toppleSave = message.getFlag(MODULE_ID, "toppleSave");
     if (!toppleSave) return;
 
@@ -268,7 +271,8 @@ export async function onUpdateToppleSave(message, changes) {
         // (resolveToppleSave skips prompts that have a result)
         const prompt = toppleSave.promptId ? game.messages.get(toppleSave.promptId) : null;
         const wasResolved = Boolean(prompt?.getFlag(MODULE_ID, "topple.result"));
-        await prompt?.setFlag(MODULE_ID, "topple.result", "resisted");
+        if (!resisted && prompt && (prompt.getFlag(MODULE_ID, "topple.result") !== "prone")) return;
+        await prompt?.setFlag(MODULE_ID, "topple.result", resisted ? "resisted" : "saved");
 
         // The failed save may still be applying Prone: wait for it a little (up to 2 s) rather than a fixed delay.
         // A prompt without a result had nothing applied yet, and now nothing will be.
@@ -277,7 +281,7 @@ export async function onUpdateToppleSave(message, changes) {
         }
         if (_isProne(actor)) {
             await actor.toggleStatusEffect("prone", { active: false });
-            debug(`Weapon Mastery | ${actor.name} used a Legendary Resistance against Topple; Prone removed`);
+            debug(`Weapon Mastery | ${actor.name} ${resisted ? "used a Legendary Resistance" : "now succeeds"} against Topple; Prone removed`);
         }
     } catch (err) {
         console.error("Weapon Mastery | Error removing Prone after Legendary Resistance:", err);

@@ -15,6 +15,7 @@
  * @updated v14.147.0 (No longer writes or reads dnd5e message flags; dropped 6.0 fallbacks)
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  * @updated v14.157.0 (Projectile Targeting: a ray's or dart's damage card uses its own target and the attack it belongs to)
+ * @updated v14.167.0 (open prompts follow a changed damage roll, such as a reroll)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -61,6 +62,7 @@ export function initPlayerDamagePrompt() {
     // Keep the rendered buttons in step when damageApplied is set or removed (e.g. by the GM after a player
     // clicks Apply), until Foundry's queued re-render of the message replaces them.
     Hooks.on("updateChatMessage", _onUpdateDamageApplied);
+    Hooks.on("updateChatMessage", _onUpdateDamageRolls);
 
     debug("Player Damage Prompt | Initialized hooks");
 }
@@ -158,6 +160,66 @@ function _waitForDiceSoNice(messageId) {
 // ── Core handler ─────────────────────────────────────────────────────
 
 /**
+ * The attack behind a damage card.
+ * @param {ChatMessage} message   The damage roll message.
+ * @param {string} [activityType]
+ * @returns {{projectile: object|null, attackMessage: ChatMessage|null, attackRoll: Roll|null}}
+ */
+function _findAttack(message, activityType) {
+    // Projectile Targeting: each ray's damage belongs to the attack named in its flag, darts to no attack
+    const projectile = projectileFlag(message) ?? null;
+    let attackMessage = null;
+    if (projectile) attackMessage = projectile.attack ? (game.messages.get(projectile.attack) ?? null) : null;
+    else if ((activityType === "attack") || !activityType) attackMessage = getAttackForMessage(message);
+    const attackRoll = attackMessage ? _getAttackD20Roll(attackMessage) : null;
+    if (attackMessage) {
+        debug("Player Damage Prompt | Found attack roll message:", attackMessage.id,
+            "| Rolls count:", attackMessage.rolls?.length);
+    }
+    return { projectile, attackMessage, attackRoll };
+}
+
+/**
+ * A damage card's rolls changed (a reroll): rebuild its open prompts. Prompts whose damage was applied stay as they
+ * are until that is undone.
+ * @param {ChatMessage} message  The damage roll message.
+ * @param {object} changed
+ */
+async function _onUpdateDamageRolls(message, changed) {
+    if (!("rolls" in changed) || !["damage", "healing"].includes(message.type)) return;
+    if (!game.users.activeGM?.isSelf) return;
+    await _rebuildPrompts(message, game.messages.filter(m => {
+        const flags = m.flags?.[MODULE_ID];
+        return flags?.damagePrompt && (flags.damageMessageId === message.id) && !flags.damageApplied;
+    }));
+}
+
+/**
+ * Rebuild prompts from the damage card's current rolls: their Apply buttons contain the damage.
+ * @param {ChatMessage|null} message  The damage roll message.
+ * @param {ChatMessage[]} prompts
+ */
+async function _rebuildPrompts(message, prompts) {
+    prompts = prompts.filter(p => p.flags?.[MODULE_ID]?.target);
+    if (!message || !prompts.length) return;
+    try {
+        const activityType = message.system?.activity?.type ?? message.getAssociatedActivity?.()?.type;
+        const { attackMessage, attackRoll } = _findAttack(message, activityType);
+        const originatingMessage = getUsageCard(message) ?? message;
+        const damageByType = _aggregateDamage(message.rolls);
+        const rawDamages = _buildDamageDescriptions(message.rolls);
+        const isPlayerAttack = Boolean(message.author && !message.author.isGM);
+        for (const prompt of prompts) {
+            debug("Player Damage Prompt | Damage roll changed, rebuilding prompt", prompt.id);
+            await _processTarget(prompt.flags[MODULE_ID].target, attackRoll, attackMessage, message, originatingMessage,
+                damageByType, rawDamages, isPlayerAttack, true, true, activityType || "attack", prompt);
+        }
+    } catch (err) {
+        console.error(`${MODULE_ID} | Player Damage Prompt: could not update the prompts of a changed damage roll`, err);
+    }
+}
+
+/**
  * Handle a newly created chat message to see if it is a damage roll from
  * an attack activity that hit a targeted token.
  * @param {ChatMessage} message  The message that was just created.
@@ -218,23 +280,7 @@ async function _onCreateChatMessage(message) {
         debug("Player Damage Prompt | Originating message:",
             (originatingMessage !== message) ? `ID ${originatingMessage.id}` : "(none)");
 
-        // The attack roll made from the same usage card
-        let attackMessage = null;
-        let attackRoll = null;
-
-        // Projectile Targeting: each ray's damage belongs to the attack named in its flag, darts to no attack
-        const projectile = projectileFlag(message);
-        if (projectile) {
-            attackMessage = projectile.attack ? (game.messages.get(projectile.attack) ?? null) : null;
-            if (attackMessage) attackRoll = _getAttackD20Roll(attackMessage);
-        } else if (activityType === "attack" || !activityType) {
-            attackMessage = getAttackForMessage(message);
-            if (attackMessage) {
-                attackRoll = _getAttackD20Roll(attackMessage);
-                debug("Player Damage Prompt | Found attack roll message:", attackMessage.id,
-                    "| Rolls count:", attackMessage.rolls?.length);
-            }
-        }
+        const { projectile, attackMessage, attackRoll } = _findAttack(message, activityType);
 
         // Prefer targets from originating message, attack message, or damage message
         const originTargets = originatingMessage?.system?.targets;
@@ -271,6 +317,9 @@ async function _onCreateChatMessage(message) {
             return;
         }
 
+        // Wait for Dice So Nice animation to finish (if enabled), before the damage is read: it may be rerolled meanwhile
+        await _waitForDiceSoNice(message.id);
+
         // Aggregate damage by type from the damage rolls
         const damageByType = _aggregateDamage(message.rolls);
         if (Object.keys(damageByType).length === 0) {
@@ -285,9 +334,6 @@ async function _onCreateChatMessage(message) {
         const rawDamages = _buildDamageDescriptions(message.rolls);
         debug("Player Damage Prompt | Built", rawDamages.length, "DamageDescriptions:",
             rawDamages.map(d => `${d.value} ${d.type} [${d.properties.join(",") || "no props"}]`));
-
-        // Wait for Dice So Nice animation to finish (if enabled)
-        await _waitForDiceSoNice(message.id);
 
         // Process each target
         debug("Player Damage Prompt | Processing", targets.length, "target(s)...");
@@ -872,8 +918,9 @@ function _getWhisperTargets(actor, tokenDoc = null) {
  * @param {boolean} isPlayerAttack       Whether the attacker is a player (non-GM).
  * @param {boolean} gmPromptEnabled      Whether the GM damage prompt setting is on.
  * @param {string}  activityType         The activity type (e.g. "attack", "save").
+ * @param {ChatMessage|null} [prompt=null]  The open prompt to update instead of sending a new one.
  */
-async function _processTarget(target, attackRoll, attackMessage, damageMessage, originatingMessage, damageByType, rawDamages, isPlayerAttack, playerPromptEnabled, gmPromptEnabled, activityType) {
+async function _processTarget(target, attackRoll, attackMessage, damageMessage, originatingMessage, damageByType, rawDamages, isPlayerAttack, playerPromptEnabled, gmPromptEnabled, activityType, prompt = null) {
     const targetLabel = target.name || target.token || target.actor || target.uuid;
     debug(`Player Damage Prompt | ── Processing target: ${targetLabel} (AC ${target.ac})`);
 
@@ -982,7 +1029,7 @@ async function _processTarget(target, attackRoll, attackMessage, damageMessage, 
         }
     }
     
-    await _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperTargets, false, activityType, sourceItem, hasHalfDamage, details, originatingMessage ?? damageMessage, damageMessage, evasion);
+    await _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperTargets, false, activityType, sourceItem, hasHalfDamage, details, originatingMessage ?? damageMessage, damageMessage, evasion, { target, prompt });
     debug(`Player Damage Prompt |    ✓ Whisper sent for ${actor.name}`);
 }
 
@@ -1447,8 +1494,12 @@ async function _handleGrazeMastery(targetActor, tokenDoc, targetName, attackRoll
  * @param {Array}    [details=[]]             Per-type breakdown for the structured layout.
  * @param {ChatMessage|null} [originatingMessage=null]  The usage message the prompt belongs to.
  * @param {ChatMessage|null} [damageMessage=null]       The damage roll message, for its application options.
+ * @param {boolean}  [evasion=false]
+ * @param {object}   [options]
+ * @param {object}   [options.target]  The target's descriptor, kept to rebuild the prompt when the damage changes.
+ * @param {ChatMessage} [options.prompt]  An open prompt to update instead of sending a new one.
  */
-async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperUsers, grazeMode = false, activityType = "attack", sourceItem = null, hasHalfDamage = false, details = [], originatingMessage = null, damageMessage = null, evasion = false) {
+async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperUsers, grazeMode = false, activityType = "attack", sourceItem = null, hasHalfDamage = false, details = [], originatingMessage = null, damageMessage = null, evasion = false, { target = null, prompt = null } = {}) {
     // Guard against empty whisper recipients (prevents accidental public broadcast)
     if (!whisperUsers?.length) {
         debug(`Player Damage Prompt | ✗ Aborting _sendDamagePrompt: no whisper recipients for ${actor?.name}`);
@@ -1491,11 +1542,21 @@ async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCrit
         </div>
     `;
 
+    if (prompt) {
+        // Applied or deleted in the meantime: leave it
+        if (game.messages.has(prompt.id) && !prompt.getFlag(MODULE_ID, "damageApplied")) await prompt.update({ content });
+        return;
+    }
+
     const flags = {
         [MODULE_ID]: {
             damagePrompt: true
         }
     };
+    if (target) {
+        const { token = null, actor: actorUuid = null, uuid = null, name = null, ac = null } = target;
+        flags[MODULE_ID].target = { token, actor: actorUuid, uuid, name, ac };
+    }
     const messageData = {
         content,
         whisper: whisperUsers,
@@ -2218,6 +2279,8 @@ async function _unmarkMessageApplied(messageId) {
     if (!message.getFlag(MODULE_ID, "damageApplied")) return;
 
     await message.unsetFlag(MODULE_ID, "damageApplied");
+    // The damage may have been rerolled while the prompt was applied
+    await _rebuildPrompts(game.messages.get(message.getFlag(MODULE_ID, "damageMessageId")) ?? null, [message]);
     debug("Player Damage Prompt | ✓ Message flagged as damage unapplied:", messageId);
 }
 

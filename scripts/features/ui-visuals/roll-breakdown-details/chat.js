@@ -186,6 +186,7 @@ async function _renderDamageBreakdown(message, damageRolls) {
             return typeMap.get(damageType);
         };
 
+        const notes = [];
         for (let i = 0; i < damageRolls.length; i++) {
             const roll = damageRolls[i];
             if (!roll.parent) roll.parent = message;
@@ -193,6 +194,7 @@ async function _renderDamageBreakdown(message, damageRolls) {
             const isBase = Boolean(roll.options?.base || roll.base || (isWeapon && i === 0));
             const data = await getDetailedRollBreakdown(roll, { isBase, actor, item, claimedEffectIds });
             if (!data) continue;
+            notes.push(...data.notes);
 
             const rollDamageType = (typeof roll.options?.type === "string") ? roll.options.type.trim().toLowerCase() : "";
 
@@ -250,6 +252,7 @@ async function _renderDamageBreakdown(message, damageRolls) {
             {
                 isDamageCard: true,
                 sections,
+                notes,
                 hasMultipleSections: sections.length > 1,
                 total: grandTotal,
                 totalLabel

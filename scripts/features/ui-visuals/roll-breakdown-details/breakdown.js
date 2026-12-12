@@ -556,7 +556,18 @@ function createPoolDieRows(poolTerm, roll, {
             const subRoll = subRolls[rIdx];
             const poolRes = poolResults[rIdx];
             const d = subRoll.dice[0];
-            const dieRes = d.results?.[0] ?? { result: subRoll.total };
+            // A rerolled die (Dice Rerolls) keeps its old results in front of the one that counts
+            const dieRes = d.results?.find(r => r.active !== false) ?? d.results?.[0] ?? { result: subRoll.total };
+            for (const old of d.results ?? []) {
+                if (old === dieRes) continue;
+                combinedRolls.push({
+                    result: d.getResultLabel ? d.getResultLabel(old) : old.result,
+                    classes: "rerolled discarded",
+                    active: false,
+                    isCritical: false,
+                    isFumble: false
+                });
+            }
             const isActive = poolRes ? (poolRes.active !== false && !poolRes.discarded) : true;
             const isCrit = Boolean(d.isCriticalSuccess || d.options?.critical || poolTerm.options?.critical || (d.faces === 20 && dieRes.result === 20));
             const isFumble = Boolean(d.isCriticalFailure || (d.faces === 20 && dieRes.result === 1));
@@ -691,7 +702,7 @@ export function buildD20Notes(roll, d20) {
     }
 
     // Halfling Lucky: only when a 1 was rerolled
-    if (options.halflingLucky && (d20?.results ?? []).some(r => r.rerolled)) {
+    if (options.halflingLucky && (d20?.results ?? []).some(r => r.rerolled && !r.active && (r.result === 1))) {
         notes.push({ kind: "halfling-lucky", icon: "fa-clover", label: game.i18n.localize("DND5E.FlagsHalflingLucky"), text: breakdownLabel("Rerolled") });
     }
 
@@ -711,6 +722,21 @@ export function buildD20Notes(roll, d20) {
     }
 
     return notes;
+}
+
+/**
+ * Notes for the dice rerolled by Dice Rerolls: "Piercer: d8, 2 → 7".
+ * @param {Roll} roll
+ * @returns {Array<{ kind: string, icon: string, label: string, text: string }>}
+ */
+function buildRerollNotes(roll) {
+    const byFeature = Map.groupBy(roll?.options?.nd5tRerolls ?? [], r => r.feature);
+    return Array.from(byFeature, ([feature, dice]) => ({
+        kind: "reroll",
+        icon: "fa-dice",
+        label: game.i18n.localize(`ND5T.Reroll.Feature.${feature.charAt(0).toUpperCase()}${feature.slice(1)}`),
+        text: dice.map(d => `d${d.faces}, ${d.from} → ${d.to}`).join("; ")
+    }));
 }
 
 /**
@@ -860,7 +886,7 @@ export async function getDetailedRollBreakdown(roll, options = {}) {
         baseDie: sortedDice[0] ?? null,
         diceRows: sortedDice,
         modifiers: sortedMods,
-        notes: d20 ? buildD20Notes(roll, d20) : [],
+        notes: [...(d20 ? buildD20Notes(roll, d20) : []), ...buildRerollNotes(roll)],
         total: roll.total,
         totalLabel,
         damageType,

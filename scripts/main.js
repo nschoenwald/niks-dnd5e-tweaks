@@ -14,6 +14,7 @@ import { initRollModeHighlight } from "./features/ui-visuals/roll-mode-highlight
 import { initChatCardStyling, enableChatCardStyling } from "./features/ui-visuals/chat-card-styling.js";
 import { initRollBreakdownDetails } from "./features/ui-visuals/roll-breakdown-details/index.js";
 import { initRetroactiveAdvantage } from "./features/ui-visuals/retroactive-advantage.js";
+import { initDiceRerolls } from "./features/combat-automation/rerolls/index.js";
 import { initAutoCollapseDamageTrays } from "./features/ui-visuals/auto-collapse-damage-trays.js";
 
 // Canvas & Tokens
@@ -69,6 +70,7 @@ import { initDeathWard } from "./features/combat-automation/death-ward.js";
 import { initCompanionLevelSync } from "./features/combat-automation/companion-level-sync.js";
 import { initSummonInitiative } from "./features/combat-automation/summon-initiative.js";
 import { initAlertInitiativeSwap } from "./features/combat-automation/alert-initiative-swap.js";
+import { initInitiativeSync } from "./features/combat-automation/initiative-sync.js";
 import { initLevelChangeResources } from "./features/utilities/level-change-resources.js";
 import { initUndeadFortitude } from "./features/combat-automation/undead-fortitude.js";
 import { initDamageHooks } from "./features/combat-automation/damage-hooks/index.js";
@@ -189,6 +191,7 @@ Hooks.once("setup", () => {
     initAutoRollInitiative();
     initSummonInitiative();
     initAlertInitiativeSwap();
+    initInitiativeSync();
     initDeathSavePrompt();
     initAutoStatusZeroHP();
     initLegendaryActionPlaceholders();
@@ -277,6 +280,7 @@ Hooks.once("setup", () => {
     initRollModeHighlight();
     initChatCardStyling();
     initRetroactiveAdvantage();
+    initDiceRerolls();
     initAutoCollapseDamageTrays();
     initTemplatePlacementHUD();
     initSummonPlacementHUD();

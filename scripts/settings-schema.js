@@ -108,6 +108,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableDiceRerolls",
+                            introduced: "14.167.0",
+                            pairedWith: "enableDiceRerolls",
+                            name: "Dice Rerolls",
+                            hint: "Shows the reroll entries in the right-click menu of chat cards (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableRecklessAttack",
                             introduced: "14.80.0",
                             pairedWith: "enableRecklessAttack",
@@ -1235,7 +1245,7 @@ export function getSettingsSchema() {
                             docs: "alert-initiative-swap",
                             keywords: ["Alert", "feat", "swap", "initiative", "combat tracker"],
                             name: "Alert Initiative Swap",
-                            hint: "After a creature with the 2024 Alert feat rolls initiative, a card whispered to its owners lets it swap initiative with an ally in the same combat who isn't Incapacitated, until the next turn starts (rolled before combat: until it begins). Also in the combat tracker's right-click menu.",
+                            hint: "After a creature with the 2024 Alert feat rolls initiative, a card whispered to its owners lets it swap initiative with an ally in the same combat who isn't Incapacitated, until the first round has passed. Also in the combat tracker's right-click menu.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -1891,7 +1901,7 @@ export function getSettingsSchema() {
                             docs: "retroactive-advantage--disadvantage",
                             keywords: ["reroll", "change roll mode", "forgot advantage"],
                             name: "Retroactive Advantage/Disadvantage",
-                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets. Not offered on midi-qol workflow cards. Paused while Carolingian UI shows its own retroactive advantage buttons.",
+                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets and the combat tracker's initiative. Not offered on midi-qol workflow cards. Paused while Carolingian UI shows its own retroactive advantage buttons.",
                             type: "Boolean",
                             default: true,
                             scope: "world",
@@ -1920,6 +1930,45 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             parentKey: "enableRetroactiveAdvantage"
+                        },
+                        {
+                            key: "enableDiceRerolls",
+                            kind: "workflow",
+                            introduced: "14.167.0",
+                            docs: "dice-rerolls",
+                            keywords: ["reroll", "re-roll", "Piercer", "Puncture", "Empowered Spell", "Metamagic", "Heroic Inspiration", "Inspiration", "Indomitable", "Disciplined Survivor", "Diamond Soul", "Fanatical Focus", "Living Legend", "Boon of Fortune's Favor", "Hypervigilance", "Survivor", "initiative", "dice", "d20", "save", "attack", "death save"],
+                            name: "Dice Rerolls",
+                            hint: "Rerolls chosen dice of a finished roll: right-click the chat card and pick Piercer or Empowered Spell (damage), Indomitable, Disciplined Survivor / Diamond Soul, Fanatical Focus, Living Legend or Boon of Fortune's Favor (failed saving throws), Hypervigilance (initiative) or Heroic Inspiration (any die of your latest roll, 2024 rules). The combat tracker follows a rerolled initiative. A dialog lets you choose the dice, the most useful ones preselected. Limits and costs are checked by the GM's client, which also rolls the new dice and posts a chat message that players can't delete. Needs a connected GM. Not offered on midi-qol cards.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "manualRerollAccess",
+                            introduced: "14.167.0",
+                            name: "Reroll Any Dice",
+                            hint: "Who gets the Reroll Dice entry in the same menu, which rerolls any dice of a roll without a limit or cost. Every reroll is logged in chat.",
+                            type: "Select",
+                            default: "gm",
+                            choices: [
+                                { value: "gm", label: "GM only" },
+                                { value: "owners", label: "GM and the creature's owners" },
+                                { value: "off", label: "Nobody" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableDiceRerolls"
+                        },
+                        {
+                            key: "enablePiercerCritical",
+                            kind: "rules",
+                            introduced: "14.167.0",
+                            docs: "dice-rerolls",
+                            keywords: ["Piercer", "critical", "Enhanced Critical", "feat"],
+                            name: "Piercer's Extra Critical Die",
+                            hint: "The Piercer feat adds one more damage die to critical hits of attacks that deal Piercing damage.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         }
                     ]
                 },

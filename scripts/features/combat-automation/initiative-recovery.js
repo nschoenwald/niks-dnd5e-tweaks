@@ -8,6 +8,7 @@
  * @updated v14.147.0 (Shared responsible-user rule)
  * @updated v14.151.0 (Persistent Rage and Uncanny Metabolism are offered as buttons on the chat card by default;
  *   setting `initiativeRecoveryPrompt` keeps the pop-up)
+ * @updated v14.167.0 (an Alert swap or a changed roll doesn't count as rolling Initiative again)
  *
  * When: a combatant's initiative is set to a number (`updateCombatant` / `createCombatant`, so rolls from the
  * sheet, the combat tracker, Roll All / Roll NPCs and Auto-Roll Initiative all count, and so does a reroll). It runs
@@ -38,6 +39,8 @@
  * nothing is offered.
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
+import { MOVED_OPTION } from "../../utils/initiative-order.js";
+import { newestMessages } from "../../utils/recent-messages.js";
 import { getResponsibleUser } from "../../utils/responsible-user.js";
 
 const CARD_FLAG = "initiativeRecovery";
@@ -398,6 +401,20 @@ function _onRenderChatMessage(message, html) {
     });
 }
 
+/**
+ * An initiative was swapped or its roll changed, which isn't a new roll: cards offered for the old value stay usable.
+ * @param {Combatant} combatant
+ * @param {number|null} from
+ */
+async function _moveCards(combatant, from) {
+    if (!game.user.isActiveGM) return;
+    for (const message of newestMessages()) {
+        const data = message.getFlag(MODULE_ID, CARD_FLAG);
+        if ((data?.combatantId !== combatant.id) || (data.initiative !== from)) continue;
+        await message.setFlag(MODULE_ID, `${CARD_FLAG}.initiative`, combatant.initiative);
+    }
+}
+
 /** Rebuild every card shown, after a combat, a combatant, an item or a usage card changed. */
 const _refreshCards = foundry.utils.debounce(() => {
     for (const container of document.querySelectorAll(`.${OPTIONS_CLASS}[data-message-id]`)) {
@@ -412,8 +429,9 @@ const _refreshCards = foundry.utils.debounce(() => {
  * Initialize Initiative Recovery. Called once during the "setup" phase from main.js.
  */
 export function initInitiativeRecovery() {
-    Hooks.on("updateCombatant", (combatant, changes) => {
-        if (("initiative" in changes) && (changes.initiative !== null)) _onInitiative(combatant);
+    Hooks.on("updateCombatant", (combatant, changes, options) => {
+        if (options?.[MOVED_OPTION]) _moveCards(combatant, options[MOVED_OPTION][combatant.id]);
+        else if (("initiative" in changes) && (changes.initiative !== null)) _onInitiative(combatant);
     });
     Hooks.on("createCombatant", combatant => {
         if (combatant.initiative !== null) _onInitiative(combatant);

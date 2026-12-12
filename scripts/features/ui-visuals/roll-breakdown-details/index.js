@@ -18,6 +18,7 @@
  *   maximums, Halfling Lucky and Elven Accuracy; scale values named by their advancement; Alert and the Dexterity
  *   tiebreaker labelled; labels in the viewer's language; damage rolls are no longer split by damage type)
  * @updated v14.164.2 (bonus sources worked out only for the roll that needs them, not on every actor preparation)
+ * @updated v14.167.0 (names the feature behind a reroll of Dice Rerolls; a rerolled die of a Savage Attacker pool shows its new value)
  *
  * Files:
  *  - `labels.js`: short labels for modifiers, damage type colors and icons, small roll tests.
@@ -34,6 +35,9 @@ import { log, isFeatureActive } from "../../../context.js";
 import { tagRollConfigParts } from "./formula-tagging.js";
 import { patchCombineFields } from "./bonus-sources.js";
 import { enhanceDamageChatMessageBreakdown, enhanceMidiSectionBreakdowns, patchDamageApplicationCalculateDamage, wrapBasicRollGetTooltip } from "./chat.js";
+
+export { extractCleanDieFlavor } from "./breakdown.js";
+export { localizeBreakdownLabel } from "./labels.js";
 
 let isInitialized = false;
 

@@ -47,6 +47,7 @@
  * @updated v14.147.0 (Shared responsible-user rule; dropped pre-6.0 flag reads)
  * @updated v14.155.1 (split into a folder; socket requests sent only to the user who handles them)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.167.0 (a Topple save that a reroll or Retroactive Advantage turns into a success removes Prone)
  *
  * Files: `effects.js` (Sap and Slow effects), `vex.js` (Vex), `damage.js` (which mastery a damage roll triggers),
  *   `topple.js` (Topple), `socket.js` (combat cleanup, GM requests), `index.js` (hooks)

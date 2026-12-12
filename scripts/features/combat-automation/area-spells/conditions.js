@@ -42,12 +42,12 @@ export function onCreateSaveMessage(message) {
 
 /**
  * Hook updateChatMessage: Legendary Resistance marks an existing save message as resisted (`system.resisted`,
- * read by `forceSuccess`).
+ * read by `forceSuccess`), and a reroll or Retroactive Advantage changes its roll.
  * @param {ChatMessage5e} message
  * @param {object} changes
  */
 export function onUpdateSaveMessage(message, changes) {
-    if (foundry.utils.hasProperty(changes, "system.resisted")) _onSaveMessage(message);
+    if (foundry.utils.hasProperty(changes, "system.resisted") || ("rolls" in changes)) _onSaveMessage(message);
 }
 
 /** @param {ChatMessage5e} message */

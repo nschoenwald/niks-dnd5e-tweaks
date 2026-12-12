@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.167.0] - 2026-12-12
+### Added
+- **Dice Rerolls**: Reroll dice after seeing the result. Right-click the chat card and choose one of your features:
+  - **Any die of your latest roll**: Heroic Inspiration (2024 rules)
+  - **Damage**: Piercer (one die, once per turn), Empowered Spell (dice up to your Charisma modifier, for 1 Sorcery Point)
+  - **Failed saving throws**: Indomitable, Disciplined Survivor / Diamond Soul, Fanatical Focus, Living Legend, Boon of Fortune's Favor, with their costs and bonuses
+  - **Initiative of 9 or lower**: Hypervigilance from Ravenloft's Survivor feat
+
+  A dialog shows your dice with the best ones to reroll already selected. With Advantage or Disadvantage you choose which d20 to reroll. The GM's computer checks the limits, rolls the new dice and posts a chat message that players can't edit or delete, so a GM has to be connected. The GM also gets **Reroll Dice…** for any other case. Not offered on midi-qol cards.
+- **Piercer's Extra Critical Die**: Critical hits that deal Piercing damage roll one more damage die if the attacker has the *Piercer* feat.
+
+### Changed
+- **Player Damage Prompt**: An open prompt now follows when the damage roll changes, such as after a reroll.
+- **Initiative**: The combat tracker now follows when an initiative roll is changed afterwards, with Retroactive Advantage or a reroll.
+- **Alert Initiative Swap**: The swap now stays possible until the first round has passed. The card marks who has already acted this round. If it is the turn of one of the two, the other takes over that turn.
+- **Changed Saves**: When a failed save becomes a success afterwards, through a reroll or Retroactive Advantage, the Prone condition from Topple, the conditions from area spells and effects with repeated saves now end.
+
+### Fixed
+- **Initiative Recovery**: Swapping initiative with Alert no longer gives back uses a second time.
+- **Retroactive Advantage**: Switching between Advantage, normal and Disadvantage now keeps minimums such as Reliable Talent, and no longer brings back a 1 that Halfling Luck had replaced.
+
 ## [14.166.2] - 2026-12-12
 ### Fixed
 - **Dragging Items Between Actors**: Now works with Tidy 5e Sheets. Dropping an item from another actor onto a Tidy sheet, a group member or a Tidy container moves it and asks how many to move for stacks. Before, it always left a copy behind.

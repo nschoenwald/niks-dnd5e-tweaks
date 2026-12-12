@@ -8,9 +8,47 @@ Lets you change a d20 check, save or attack roll in chat to advantage, normal or
 * **Cached Dice Results**: Switching modes reuses originally rolled dice without rolling new random numbers, preventing re-roll exploitation.
 * **3D Animation & Rules Support**: Animates newly evaluated dice with Dice So Nice. Supports Elven Accuracy (3d20) and Halfling Lucky. Automatically recalculates attack hit/miss badges, criticals, and fumbles.
 * **Saving Throws**: the damage tray follows the changed result, so a creature that now fails its save takes the damage, and one that now succeeds takes half or none. Damage that was already applied isn't changed.
+* **Initiative**: the combat tracker gets the new value, and creatures that share the roll too. After an *Alert* swap, the creature that now has the rolled number is changed. A number the GM typed in is left alone. Also works with Carolingian UI's own buttons.
 * *Sub-settings*: **Button Style** (arrows or bar), **Show Only on Hover** (shows the controls only while the mouse is over the message; the active arrow stays visible).
 
 <img width="297" height="202" alt="image" src="https://github.com/user-attachments/assets/a04c6f5b-859a-41f4-bada-ea7e9750a83c" />
+
+### Dice Rerolls
+Rerolls dice of a finished roll after you have seen the result. **Right-click the chat card** (or click its ⋮ control) and choose one of the reroll entries. Nothing on the card itself points to this, so it's worth telling your players.
+
+| Menu entry | Who has it | What it does |
+|---|---|---|
+| **Reroll: Piercer** | Creatures with the *Piercer* feat | One damage die of an attack that hit and deals Piercing damage. Any of the attack's damage dice, such as Sneak Attack dice. Once per turn, and once per card outside combat. |
+| **Reroll: Empowered Spell** | Creatures with the Metamagic option and a Sorcery Point left | Up to your Charisma modifier (at least one) of a spell's damage dice for 1 Sorcery Point. Once per damage roll. |
+| **Reroll: Indomitable** | Fighters with a use left | The d20 of a failed saving throw. 2024 rules: adds your Fighter level. |
+| **Reroll: Disciplined Survivor** / **Diamond Soul** | Monks with a Focus / Ki Point left | The d20 of a failed saving throw for 1 point. |
+| **Reroll: Fanatical Focus** | Path of the Zealot Barbarians while raging | The d20 of a failed saving throw, once per Rage. 2024 rules: adds your Rage Damage. |
+| **Reroll: Living Legend** | Oath of Glory Paladins while *Living Legend* is active | The d20 of a failed saving throw, as a Reaction. |
+| **Reroll: Boon of Fortune's Favor** | Characters with the boon | The d20 of a failed saving throw. Comes back at the start of your next turn. |
+| **Reroll: Hypervigilance** | Characters with the *Survivor* origin feat (Ravenloft) | An initiative d20 of 9 or lower, once per roll. |
+| **Reroll: Heroic Inspiration** | Characters with Heroic Inspiration, 2024 rules | One die of your latest roll: attack, ability check, skill, tool, saving throw, death saving throw, initiative, damage or healing. Spends the Heroic Inspiration. |
+| **Reroll Dice…** | GM only, unless changed | Any dice, without limit or cost, for everything else. |
+
+* **Only what applies is shown**: an entry is missing while it's used up, can't be paid or doesn't fit the roll.
+* **Choosing the dice**: a dialog shows the rolled dice by source and type. The ones that gain the most on average are preselected, never one that is already above average. You can change the selection. Closing the dialog costs nothing.
+* **Failed saves**: these entries appear on the creature's latest saving throw, unless it is known to have succeeded. A save rolled without a DC, for example from the sheet, always counts as possibly failed. Each feature works once per save. Death saving throws count too.
+* **Living Legend** is recognized by its active effect. The module only counts this Reaction itself, not others you took. Outside combat, Living Legend and Boon of Fortune's Favor aren't limited beyond once per save.
+* **Initiative**: the combat tracker gets the new value. Not offered while the creature is taking its turn (except on the first turn of the combat), or once the tracker shows a different number than the roll.
+* **d20 rolls**: with Advantage or Disadvantage you choose which one of the d20s to reroll. The dialog also shows the die that doesn't count, with a dashed border. Afterwards the higher or lower die counts as usual. Bonus dice on the same roll, such as the d4 from *Bless*, can be rerolled instead.
+* **Hits and saves follow**: the attack card, the save result and the damage tray use the new total. If a failed save becomes a success, conditions and effects this module applied or kept because of it end (Topple, area spells, repeated saves). A miss that becomes a hit doesn't open the damage roll by itself: roll it from the card. Damage already rolled or applied stays.
+* **Death saving throws**: the first result is taken back and the new one counted, also a third failure. It isn't offered anymore once the creature has been healed.
+* **Retroactive Advantage** keeps the new die when you change the roll afterwards. *Halfling Luck* also replaces a 1 on the new d20.
+* **The new roll counts**: there is no undo. The card, its damage tray and the right-click *Apply* use the new total, and the roll breakdown names the feature and shows the change (*Piercer: d8, 2 → 7*).
+* **No cheating**: the GM's computer checks every reroll, rolls the new dice, takes the cost and posts a chat message such as *Vex rerolled with Piercer: Longbow d8, 2 → 7. Damage 14 → 19.* Players can't edit or delete that message, and the limits are read from these messages. If the GM deletes one, that use is free again. Rerolls by the GM are logged too.
+* **A GM must be connected.**
+* **Damage already applied**: Hit Points aren't changed. The chat message tells you the difference so you can adjust them. An open Player Damage Prompt is updated instead.
+* **Other rules are kept**: a minimum from *Elemental Adept* also applies to the new die, and with *Savage Attacker* the set you used stays the one you use.
+* **Dice So Nice** shows only the new dice.
+* Not offered on midi-qol cards.
+* *Sub-setting*: **Reroll Any Dice** decides who gets *Reroll Dice…*: GM only (default), GM and the creature's owners, or nobody.
+* **Player Override**: players can hide the entries for themselves.
+
+**Piercer's Extra Critical Die** is a setting of its own: attacks of creatures with *Piercer* that deal Piercing damage roll one more damage die on a critical hit. Dice added by other features, such as Sneak Attack, don't get another one.
 
 ### Prompt / Auto-Roll Attack Damage
 * **Prompt for Attack Damage**: Opens the damage roll dialog when an attack hits target AC.
