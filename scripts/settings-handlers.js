@@ -26,6 +26,7 @@ import { onDisableActiveEffectExpiryChanged } from "./features/combat-automation
 import { resetDamageTrayCollapse } from "./features/ui-visuals/auto-collapse-damage-trays.js";
 import { isActorDead, removeBloodiedEffect } from "./features/combat-automation/suppress-bloodied-dead.js";
 import { refreshRetroactiveAdvantage } from "./features/ui-visuals/retroactive-advantage.js";
+import { refreshEncounterDifficulty } from "./features/combat-automation/encounter-difficulty.js";
 
 /** Spell Slots Expend Left to Right: world setting and personal override. */
 function onSpellSlotsChange() {
@@ -134,5 +135,6 @@ export const SETTING_HANDLERS = Object.freeze({
     enableRetroactiveAdvantage: () => refreshRetroactiveAdvantage(),
     clientEnableRetroactiveAdvantage: () => refreshRetroactiveAdvantage(),
     retroactiveAdvantageStyle: () => refreshRetroactiveAdvantage(),
-    retroactiveAdvantageHoverOnly: () => refreshRetroactiveAdvantage()
+    retroactiveAdvantageHoverOnly: () => refreshRetroactiveAdvantage(),
+    enableEncounterDifficulty: () => refreshEncounterDifficulty()
 });

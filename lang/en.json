@@ -611,5 +611,12 @@
   "ND5T.ProjectileTargeting.Noun.Blast.one": "Blast",
   "ND5T.ProjectileTargeting.Noun.Blast.other": "Blasts",
   "ND5T.ProjectileTargeting.Noun.Strike.one": "Strike",
-  "ND5T.ProjectileTargeting.Noun.Strike.other": "Strikes"
+  "ND5T.ProjectileTargeting.Noun.Strike.other": "Strikes",
+
+  "ND5T.EncounterDifficulty.Beyond": "Beyond High Difficulty",
+  "ND5T.EncounterDifficulty.Budget": "XP Budget",
+  "ND5T.EncounterDifficulty.Creatures": "Hostile Creatures",
+  "ND5T.EncounterDifficulty.Characters": "Characters (Level)",
+  "ND5T.EncounterDifficulty.Party": "Primary Party (Level)",
+  "ND5T.EncounterDifficulty.ManyCreatures": "More than two creatures per character: deadlier than the XP suggest, above all at levels 1 and 2."
 }

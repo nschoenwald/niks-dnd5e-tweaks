@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.166.0] - 2026-12-12
+### Added
+- **Encounter Difficulty**: The combat tracker now shows the GM how hard the encounter is (Low, Moderate, High or beyond), by the XP budget of the 2024 rules. It uses the levels of the characters in the fight and the XP of the hostile creatures, and updates as you add or remove them. Hover it for the budgets, the creatures and a warning when there are more than two creatures per character. Players don't see it.
+
 ## [14.165.0] - 2026-12-11
 ### Added
 - **No-Target Warning**: Now also warns when healing, such as *Lay on Hands* or *Cure Wounds*, is aimed only at enemies, which usually happens when the enemy you just attacked is still targeted. The healing roll dialog shows the warning with you and your allies to check. Checking someone untargets the enemy, so the healing card names the right creature. The same goes for effects meant for allies or willing creatures. When the dialog is skipped, you get a notification, or the question if you chose *Ask before rolling*. The GM can switch this off with the new *Healing Aimed at Enemies* option. Enemies are tokens on the other side (Friendly against Hostile); neutral creatures never count.

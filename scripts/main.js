@@ -89,6 +89,7 @@ import { initAutoStatusZeroHP } from "./features/combat-automation/auto-status-z
 import { initDeathSavePrompt } from "./features/combat-automation/death-save-prompt.js";
 import { initSuppressBloodiedDead } from "./features/combat-automation/suppress-bloodied-dead.js";
 import { initCombatExpTracker } from "./features/combat-automation/combat-exp-tracker.js";
+import { initEncounterDifficulty } from "./features/combat-automation/encounter-difficulty.js";
 import { initPreventGroupActorRolls } from "./features/combat-automation/prevent-group-actor-rolls.js";
 import { initAggregateShortRestRolls } from "./features/combat-automation/aggregate-short-rest-rolls.js";
 import { initWeaponMasteries } from "./features/combat-automation/weapon-masteries/index.js";
@@ -246,6 +247,7 @@ Hooks.once("setup", () => {
     initTemplateTargeting();
 
     initCombatExpTracker();
+    initEncounterDifficulty();
     initAmmunitionRecovery();
     initThrownWeaponRemoval();
     initAggregateShortRestRolls();

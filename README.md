@@ -68,6 +68,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Initiative Recovery](https://nschoenwald.github.io/tweaks/combat-flow/#initiative-recovery)** | Combat Flow | ✅ Enabled | No |
 | **[Prompt for Death Saves](https://nschoenwald.github.io/tweaks/combat-flow/#prompt-for-death-saves)** | Combat Flow | ✅ Enabled | Yes |
 | **[Legendary Action Placeholders](https://nschoenwald.github.io/tweaks/combat-flow/#legendary-action-placeholders)** | Combat Flow | ✅ Enabled | No |
+| **[Encounter Difficulty](https://nschoenwald.github.io/tweaks/combat-flow/#encounter-difficulty)** | Combat Flow | ✅ Enabled | No |
 | **[Undead Fortitude Automation](https://nschoenwald.github.io/tweaks/combat-flow/#undead-fortitude-automation)** | Combat Flow | ✅ Enabled | No |
 | **[Hit Point Maximum Reduction](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |
 | **[Lifesteal](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |

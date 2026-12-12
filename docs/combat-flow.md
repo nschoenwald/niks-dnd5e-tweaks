@@ -37,6 +37,12 @@ Inserts placeholder turns in the initiative tracker so legendary actions can be 
 * **Creatures added later**: When a creature joins a combat that has already started, the missing placeholders are added as well: after the other creatures' turns when a legendary creature joins, and after the newcomer's own turn once it has rolled initiative. Placeholders for creatures that already had their turn this round are added when the next round begins, so the current turn never moves. A placeholder deleted by hand also comes back then.
 * *Sub-settings*: **Placeholder Placement** (*After Every Creature's Turn*, or *After Opposing Creatures' Turns Only*: friendly legendary creatures only after hostile creatures and hostile ones only after friendly creatures, by token disposition; neutral and secret legendary creatures after every creature), **Auto-Skip When No Uses Left**, **Show to Players**, **Custom Icon**.
 
+### Encounter Difficulty
+Shows the GM how hard the encounter is, at the top of the combat tracker, by the XP budget of the 2024 *Dungeon Master's Guide*: **Low**, **Moderate** or **High Difficulty**, or **Beyond High Difficulty** when it costs more than the High budget. A bar shows how much of the High budget is used, with marks at the Low and Moderate budgets. Players don't see it.
+* **Budget**: The XP per character of the 2024 rules, added up for the player characters in the combat by each one's own level. As long as no character has joined, the world's primary party is used.
+* **Creatures**: The XP of all hostile NPCs in the combat, also defeated and hidden ones, so the difficulty doesn't drop during the fight. A creature in its lair counts with its lair XP. Summoned creatures don't count, and there is no multiplier for many creatures, as in the 2024 rules.
+* **Details**: Hover it for the three budgets, the creatures with their XP and the characters with their levels. It also points out when there are more than two creatures per character, which the rules call riskier than the XP suggest.
+
 ## Hit Points, Death & Dying
 
 ### Auto-Apply Status at 0 HP

@@ -1322,6 +1322,18 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             parentKey: "enableLegendaryActionPlaceholders"
+                        },
+                        {
+                            key: "enableEncounterDifficulty",
+                            kind: "interface",
+                            introduced: "14.166.0",
+                            docs: "encounter-difficulty",
+                            keywords: ["XP", "budget", "challenge rating", "CR", "combat tracker", "low", "moderate", "high", "2024"],
+                            name: "Encounter Difficulty",
+                            hint: "Shows the GM the encounter's difficulty in the combat tracker (Low, Moderate, High), by the XP budget of the 2024 rules. Hover it for the budgets and creatures.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         }
                     ]
                 },

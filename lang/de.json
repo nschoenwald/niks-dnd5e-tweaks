@@ -597,5 +597,12 @@
   "ND5T.ProjectileTargeting.Noun.Blast.one": "Stoß",
   "ND5T.ProjectileTargeting.Noun.Blast.other": "Stöße",
   "ND5T.ProjectileTargeting.Noun.Strike.one": "Schlag",
-  "ND5T.ProjectileTargeting.Noun.Strike.other": "Schläge"
+  "ND5T.ProjectileTargeting.Noun.Strike.other": "Schläge",
+
+  "ND5T.EncounterDifficulty.Beyond": "Mehr als hohe Schwierigkeit",
+  "ND5T.EncounterDifficulty.Budget": "EP-Budget",
+  "ND5T.EncounterDifficulty.Creatures": "Feindliche Kreaturen",
+  "ND5T.EncounterDifficulty.Characters": "Charaktere (Stufe)",
+  "ND5T.EncounterDifficulty.Party": "Hauptgruppe (Stufe)",
+  "ND5T.EncounterDifficulty.ManyCreatures": "Mehr als zwei Kreaturen pro Charakter: gefährlicher, als die EP vermuten lassen, vor allem auf Stufe 1 und 2."
 }
