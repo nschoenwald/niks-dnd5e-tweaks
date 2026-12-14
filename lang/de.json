@@ -576,6 +576,7 @@
   "ND5T.RetroAdvantage.BackToNormal": "Zurück zu einem normalen Wurf",
   "ND5T.RetroCritical.ToCritical": "Zu einem kritischen Treffer ändern",
   "ND5T.RetroCritical.ToNormal": "Zu einem normalen Treffer ändern",
+  "ND5T.RetroCritical.NormalHit": "Normaler Treffer",
   "ND5T.RetroCritical.AttackCritical": "Der Angriffswurf ist jetzt ein kritischer Treffer.",
   "ND5T.RetroCritical.AttackNormal": "Der Angriffswurf ist kein kritischer Treffer mehr.",
   "ND5T.RetroCritical.Applied": "{applied} Schaden wurden vor der Änderung angewendet. Unterschied: {difference}",

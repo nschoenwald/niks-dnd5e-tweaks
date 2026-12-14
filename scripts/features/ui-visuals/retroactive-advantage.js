@@ -9,6 +9,7 @@
  * @updated v14.149.0 (default style: arrows beside the total, after Carolingian UI; paused while Carolingian UI shows its own buttons)
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  * @updated v14.167.0 (keeps dice rerolled with Dice Rerolls; minimums such as Reliable Talent and a 1 replaced by Halfling Luck survive a change; the combat tracker follows a changed initiative, see initiative-sync.js)
+ * @updated v14.170.0 (players who can't change a roll see its controls read-only)
  *
  * Two styles (setting `retroactiveAdvantageStyle`):
  *  - "arrows" (default): an up arrow left of the roll's total button and a down arrow right of it, the look of
@@ -17,6 +18,9 @@
  *    markup (`.icon-row > button.dice-roll`, attack / check / save cards); rolls shown with the full formula fall back
  *    to the bar.
  *  - "bar": Advantage / Normal / Disadvantage buttons in a row under the roll.
+ *
+ * Users who may not change the roll (`canUserModifyRoll`) see the same controls read-only, as an indicator of the
+ * roll's mode, but only when they can see its result: the mode of a private or blind roll stays hidden.
  *
  * Carolingian UI (its bundled "dnd5e Compact Cards" package, also in Flash Token Bar 5e) adds the same controls to
  * attack, check and save cards when its "Retroactive advantage buttons" setting is on. Then this feature adds
@@ -315,14 +319,24 @@ function removeControls(root) {
 }
 
 /**
+ * The name of an advantage mode.
+ * @param {-1|0|1} mode
+ * @returns {string}
+ */
+function modeLabel(mode) {
+    return game.i18n.localize(`DND5E.${(mode === 1) ? "Advantage" : (mode === -1) ? "Disadvantage" : "Normal"}`);
+}
+
+/**
  * Put an up arrow (Advantage) before and a down arrow (Disadvantage) after a roll's total button.
  * @param {ChatMessage} message
  * @param {HTMLButtonElement} totalButton  D&D 5e's compact `button.dice-roll`.
  * @param {number} rollIndex
  * @param {-1|0|1} currentMode
  * @param {boolean} hoverOnly
+ * @param {boolean} readOnly  Only show the mode, for users who can't change the roll.
  */
-function insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly) {
+function insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly, readOnly) {
     const doc = totalButton.ownerDocument;
     const entries = [
         { mode: 1, icon: "fa-angles-up", key: "Advantage", side: "up" },
@@ -330,7 +344,7 @@ function insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly) {
     ];
     const buttons = entries.map(({ mode, icon, key, side }) => {
         const active = currentMode === mode;
-        const label = active
+        const label = readOnly ? modeLabel(currentMode) : active
             ? game.i18n.localize("ND5T.RetroAdvantage.BackToNormal")
             : game.i18n.format("ND5T.RetroAdvantage.ChangeTo", { mode: game.i18n.localize(`DND5E.${key}`) });
         const button = doc.createElement("button");
@@ -341,9 +355,13 @@ function insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly) {
         button.setAttribute("aria-label", label);
         button.setAttribute("aria-pressed", String(active));
         button.innerHTML = `<i class="fa-solid ${icon}" inert></i>`;
+        if (readOnly) {
+            button.disabled = true;
+            button.classList.add("nd5t-retro-readonly");
+        }
         return button;
     });
-    for (const button of buttons) {
+    if (!readOnly) for (const button of buttons) {
         button.addEventListener("click", async (event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -376,7 +394,8 @@ function insertButtons(message, html) {
     removeControls(root);
 
     if (!isFeatureActive("enableRetroactiveAdvantage", "clientEnableRetroactiveAdvantage")) return;
-    if (!canUserModifyRoll(message)) return;
+    const readOnly = !canUserModifyRoll(message);
+    if (readOnly && !message.isContentVisible) return;
 
     // Carolingian UI shows its own buttons on these cards: don't add a second set
     if (compactCardsRetroAdvantage()) return;
@@ -402,7 +421,7 @@ function insertButtons(message, html) {
         const totals = [...root.querySelectorAll(".icon-row > button.dice-roll")];
         const totalButton = totals.includes(diceRollEl) ? diceRollEl : null;
         if (totalButton) {
-            insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly);
+            insertArrows(message, totalButton, rollIndex, currentMode, hoverOnly, readOnly);
             return;
         }
     }
@@ -429,10 +448,16 @@ function insertButtons(message, html) {
         button.className = "nd5t-retro-btn" + (currentMode === opt.mode ? " active" : "");
         button.disabled = (currentMode === opt.mode);
         button.textContent = opt.label;
+        // Inert buttons keep their look, but can't be hovered, focused or clicked
+        button.inert = readOnly;
         menu.appendChild(button);
     }
 
-    menu.addEventListener("click", (event) => {
+    if (readOnly) {
+        menu.dataset.tooltip = modeLabel(currentMode);
+        menu.setAttribute("role", "img");
+        menu.setAttribute("aria-label", modeLabel(currentMode));
+    } else menu.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-advantage-mode]");
         if (!btn || btn.disabled) return;
         event.preventDefault();

@@ -590,6 +590,7 @@
   "ND5T.RetroAdvantage.BackToNormal": "Back to a normal roll",
   "ND5T.RetroCritical.ToCritical": "Change to a critical hit",
   "ND5T.RetroCritical.ToNormal": "Change to a normal hit",
+  "ND5T.RetroCritical.NormalHit": "Normal hit",
   "ND5T.RetroCritical.AttackCritical": "The attack roll is now a critical hit.",
   "ND5T.RetroCritical.AttackNormal": "The attack roll is no longer a critical hit.",
   "ND5T.RetroCritical.Applied": "{applied} damage was applied before the change. Difference: {difference}",

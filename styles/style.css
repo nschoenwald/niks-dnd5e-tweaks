@@ -2981,8 +2981,12 @@ body.nd5t-chat-card-styling .theme-dark :is(.chat-log, .chat-popout):not(.theme-
 }
 
 :is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow:disabled {
-    opacity: 0.5;
     cursor: default;
+}
+
+/* While a change is made. Read-only controls (another player's roll) keep their full color. */
+:is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow:disabled:not(.nd5t-retro-readonly) {
+    opacity: 0.5;
 }
 
 /* Show Only on Hover: the arrows keep their place, so the total doesn't move when they appear */

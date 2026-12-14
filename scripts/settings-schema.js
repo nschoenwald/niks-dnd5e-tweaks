@@ -1901,7 +1901,7 @@ export function getSettingsSchema() {
                             docs: "retroactive-advantage--disadvantage",
                             keywords: ["reroll", "change roll mode", "forgot advantage"],
                             name: "Retroactive Advantage/Disadvantage",
-                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets and the combat tracker's initiative. Not offered on midi-qol workflow cards. Paused while Carolingian UI shows its own retroactive advantage buttons.",
+                            hint: "Allows changing a d20 roll between Normal, Advantage, and Disadvantage after it has been rolled, preserving original die results and automatically updating attack targets and the combat tracker's initiative. Not offered on midi-qol workflow cards. Players who can't change a roll see its buttons as an indicator only. Paused while Carolingian UI shows its own retroactive advantage buttons.",
                             type: "Boolean",
                             default: true,
                             scope: "world",
@@ -1938,7 +1938,7 @@ export function getSettingsSchema() {
                             docs: "retroactive-critical-hit",
                             keywords: ["critical", "crit", "normal", "damage", "forgot", "change roll", "Paralyzed", "Unconscious"],
                             name: "Retroactive Critical Hit",
-                            hint: "Adds a button beside the total of an attack's damage card that changes the damage to a critical hit or back to a normal one. The dice already rolled stay; only the extra critical dice are rolled, once. The button is highlighted when the attack roll was changed afterwards and no longer fits the damage. Damage that was already applied isn't changed, but the card shows the difference. For the GM, the roller and the creature's owners; a GM has to be connected. Not offered on midi-qol cards.",
+                            hint: "Adds a button beside the total of an attack's damage card that changes the damage to a critical hit or back to a normal one. The dice already rolled stay; only the extra critical dice are rolled, once. The button is highlighted when the attack roll was changed afterwards and no longer fits the damage. Damage that was already applied isn't changed, but the card shows the difference. For the GM, the roller and the creature's owners (other players see the button as an indicator only); a GM has to be connected. Not offered on midi-qol cards.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

@@ -4,6 +4,7 @@
 Lets you change a d20 check, save or attack roll in chat to advantage, normal or disadvantage after it was rolled.
 * **Arrows Beside the Total** (default): a small up arrow to the left of the total switches to advantage, a down arrow to the right to disadvantage. The active one is highlighted; click it again to go back to a normal roll. The style follows Carolingian UI's retroactive advantage buttons (design only), so cards look the same with or without it.
 * **Bar Below the Roll**: the *Button Style* option switches to the earlier `[ ADV ] [ NORMAL ] [ DISADV ]` button group below the roll. Rolls shown with the full formula always use the bar.
+* **Who**: the GM, whoever rolled, and the creature's owners can change a roll. Everyone else who can see the result sees the same buttons without being able to use them, so the roll mode is visible on every card. Private and blind rolls don't show them.
 * **Carolingian UI**: while Carolingian UI shows its own retroactive advantage buttons, this feature steps aside, so a card never gets two sets of buttons. The dashboard marks it as handled by Carolingian UI. Turn off Carolingian's *Retroactive advantage buttons* setting to use this one instead (it also lets owners who didn't make the roll change it, and covers plain d20 rolls).
 * **Cached Dice Results**: Switching modes reuses originally rolled dice without rolling new random numbers, preventing re-roll exploitation.
 * **3D Animation & Rules Support**: Animates newly evaluated dice with Dice So Nice. Supports Elven Accuracy (3d20) and Halfling Lucky. Automatically recalculates attack hit/miss badges, criticals, and fumbles.
@@ -20,7 +21,7 @@ Changes the damage of an attack to a critical hit, or back to a normal one, afte
 * **Changed attack rolls**: when Retroactive Advantage or a reroll turns the attack into a critical hit, or takes it away, the button gets a colored frame and says so. It never switches by itself.
 * **Damage already applied** isn't changed. The card shows how much was applied and the difference, so you can correct the Hit Points.
 * **What follows**: the damage tray, open Player Damage Prompts, the critical hit effects of [Crusher & Slasher](#crusher--slasher), and Chromatic Orb's leap.
-* **Who**: the GM, whoever rolled, and the creature's owners. A GM has to be connected. Only for damage of attacks, not for saves or healing, and not on midi-qol cards.
+* **Who**: the GM, whoever rolled, and the creature's owners. Other players who can see the damage see the button without being able to use it. A GM has to be connected. Only for damage of attacks, not for saves or healing, and not on midi-qol cards.
 * **Show Only on Hover** of Retroactive Advantage applies to this button as well.
 
 ### Dice Rerolls

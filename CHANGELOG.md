@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.170.0] - 2026-12-14
+### Changed
+- **Retroactive Advantage / Disadvantage** and **Retroactive Critical Hit**: Players now also see the buttons on rolls they can't change, such as those of other players. They can't be clicked there, but show at a glance whether a roll was made with Advantage or Disadvantage, or was a critical hit. Private and blind rolls don't show them.
+
 ## [14.169.2] - 2026-12-14
 ### Changed
 - **Armor Class on Hover**: The label now sits closer to the token, just outside its border. Simple Cover 5e's distance label moves along when both are shown next to each other.

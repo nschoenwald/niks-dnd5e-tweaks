@@ -3,6 +3,7 @@
  * Description: A button beside the total of an attack's damage card that changes the roll to a critical hit or back to a normal one, keeping the dice already rolled.
  *
  * @introduced v14.169.0
+ * @updated v14.170.0 (players who can't change the damage see the button read-only)
  */
 
 /*
@@ -21,6 +22,8 @@
  *
  * When the attack roll itself changed after it was made (Retroactive Advantage, Dice Rerolls) and no longer fits the
  * damage, the button is highlighted. It never switches by itself: the GM may have ruled otherwise.
+ *
+ * Users who may not change the card but see its result get the button read-only, as an indicator, without that highlight.
  *
  * Not offered on midi-qol cards: midi-qol keeps its own copy of the damage and may have applied it.
  */
@@ -53,15 +56,24 @@ export function initRetroactiveCritical() {
 }
 
 /**
+ * Whether a card can be changed between a critical and a normal hit at all.
+ * @param {ChatMessage|undefined} message
+ * @returns {boolean}
+ */
+function _isConvertible(message) {
+    if ((message?.type !== "damage") || !getSetting("enableRetroactiveCritical") || isMidiMessage(message)) return false;
+    const activity = message.system?.activity?.type ?? message.getAssociatedActivity?.()?.type;
+    return (activity === "attack") && message.rolls.some(roll => roll.dice.length);
+}
+
+/**
  * Whether a user may change a card between a critical and a normal hit.
  * @param {ChatMessage|undefined} message
  * @param {User} user
  * @returns {boolean}
  */
 function _canChange(message, user) {
-    if ((message?.type !== "damage") || !getSetting("enableRetroactiveCritical") || isMidiMessage(message)) return false;
-    const activity = message.system?.activity?.type ?? message.getAssociatedActivity?.()?.type;
-    if ((activity !== "attack") || !message.rolls.some(roll => roll.dice.length)) return false;
+    if (!_isConvertible(message)) return false;
     if (user.isGM) return true;
     // The roller of a blind roll doesn't see its dice
     if (message.blind) return false;
@@ -99,10 +111,14 @@ function _onRender(message, html) {
         total.parentElement.after(note);
     }
 
-    if (!message.isContentVisible || !_canChange(message, game.user)) return;
+    if (!message.isContentVisible || !_isConvertible(message)) return;
+    const readOnly = !_canChange(message, game.user);
     const critical = isCriticalDamage(message.rolls);
-    const changed = _changedAttack(message);
-    let label = game.i18n.localize(_label(critical ? "ToNormal" : "ToCritical"));
+    // Only a hint for those who can act on it
+    const changed = readOnly ? null : _changedAttack(message);
+    let label = readOnly
+        ? game.i18n.localize(critical ? "DND5E.CriticalHit" : _label("NormalHit"))
+        : game.i18n.localize(_label(critical ? "ToNormal" : "ToCritical"));
     if (changed !== null) label = `${game.i18n.localize(_label(changed ? "AttackCritical" : "AttackNormal"))} ${label}`;
 
     const button = document.createElement("button");
@@ -114,7 +130,10 @@ function _onRender(message, html) {
     button.setAttribute("aria-label", label);
     button.setAttribute("aria-pressed", String(critical));
     button.innerHTML = `<i class="fa-solid fa-burst" inert></i>`;
-    button.addEventListener("click", event => {
+    if (readOnly) {
+        button.disabled = true;
+        button.classList.add("nd5t-retro-readonly");
+    } else button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
         button.disabled = true;
