@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.169.2] - 2026-12-14
+### Changed
+- **Armor Class on Hover**: The label now sits closer to the token, just outside its border. Simple Cover 5e's distance label moves along when both are shown next to each other.
+
 ## [14.169.1] - 2026-12-14
 ### Fixed
 - **Projectile Targeting: Chromatic Orb**: With Automated Animations or Boss Loot FX, each leap is now animated from the creature the orb just hit to the next one. Before, every leap flew from the caster.

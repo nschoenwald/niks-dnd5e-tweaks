@@ -6,6 +6,7 @@
  *              into the AC label, after the number.
  *
  * @introduced v14.133.0
+ * @updated v14.169.2 (4px from the token instead of 16px, Simple Cover's label beside it moves along)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 
@@ -14,15 +15,16 @@ import { debug, getSetting, isFeatureActive } from "../../context.js";
  * (2.x, `scripts/canvas/hover.mjs`) uses for its hover label (`.waypoint-label.hover-distance-label`). Both are
  * positioned the same way: `--position-x` / `--position-y` in canvas pixels (the HUD follows the canvas transform),
  * `--transformX: -50%` to center horizontally, `--transformY` for the side (above -100%, on -50%, below 0%) and
- * `--ui-scale` (Foundry: `transform: scale(var(--ui-scale)) translate(…)`). The anchor offsets match Simple Cover's:
- * half the token's height plus 16px × UI scale.
+ * `--ui-scale` (Foundry: `transform: scale(var(--ui-scale)) translate(…)`). Above and below, the label sits TOKEN_GAP
+ * (4px × UI scale) from the token's edge, just outside its border. Simple Cover's own label sits 16px away.
  *
  * Simple Cover's label appears only while one owned token is controlled and another is hovered, it is rendered
  * asynchronously, and it is replaced on every hover. A MutationObserver on `#measurement` re-runs the layout whenever a
  * label comes or goes. When Simple Cover's label is on the same side ("hoverLabelPosition" equal to ours), the AC label
- * takes its vertical position (so Simple Cover's Y offset applies to both) and the pair is centered on Simple Cover's
- * X position (which includes its X offset): AC on the left, Simple Cover's label on the right, 8px apart. Only the
- * labels' `--position-x` is changed; Simple Cover's original value is kept in `data-nd5t-origin-x`.
+ * takes its vertical position (so Simple Cover's Y offset applies to both), with both moved closer to the token by the
+ * difference between the two gaps, and the pair is centered on Simple Cover's X position (which includes its X offset):
+ * AC on the left, Simple Cover's label on the right, 8px apart. Simple Cover's original `--position-x` and
+ * `--position-y` are kept in `data-nd5t-origin-x` and `data-nd5t-origin-y`.
  *
  * Cover icon: Simple Cover appends the cover status icon (`span.img`) to its label. Cover raises the AC, so the icon is
  * moved into the AC label, after the number ("AC 15 🛡"), whatever side Simple Cover's label is on. A label left with
@@ -41,7 +43,12 @@ import { debug, getSetting, isFeatureActive } from "../../context.js";
 
 const SC_ID = "simplecover5e";
 const SC_LABEL = ".waypoint-label.hover-distance-label";
+/** Space between the AC label and Simple Cover's label. */
 const GAP = 8;
+/** Space between the token's edge and the label, above and below. */
+const TOKEN_GAP = 4;
+/** The same space in Simple Cover's own layout. */
+const SC_TOKEN_GAP = 16;
 
 /** @type {{token: Token|null, label: HTMLElement|null, coverHost: HTMLElement|null, coverIcons: HTMLElement[]}} */
 const _state = { token: null, label: null, coverHost: null, coverIcons: [] };
@@ -257,13 +264,15 @@ function _returnCoverIcons() {
 }
 
 /**
- * Put Simple Cover's label back on its own X position.
+ * Put Simple Cover's label back on its own position.
  */
 function _restoreSimpleCover() {
     const label = document.querySelector(`#hud #measurement ${SC_LABEL}[data-nd5t-origin-x]`);
     if (!label) return;
     label.style.setProperty("--position-x", label.dataset.nd5tOriginX);
+    label.style.setProperty("--position-y", label.dataset.nd5tOriginY);
     delete label.dataset.nd5tOriginX;
+    delete label.dataset.nd5tOriginY;
 }
 
 /**
@@ -280,27 +289,34 @@ function _layout() {
     let x = center.x;
     let y;
     let transformY;
+    let towardToken = 0;
     switch (position) {
         case "on":
             y = center.y;
             transformY = "-50%";
             break;
         case "below":
-            y = center.y + (token.h * 0.5) + (16 * uiScale);
+            y = center.y + (token.h * 0.5) + (TOKEN_GAP * uiScale);
             transformY = "0%";
+            towardToken = -1;
             break;
         default:
-            y = center.y - (token.h * 0.5) - (16 * uiScale);
+            y = center.y - (token.h * 0.5) - (TOKEN_GAP * uiScale);
             transformY = "-100%";
+            towardToken = 1;
     }
 
     const sc = _getSimpleCoverLabel();
     if (sc) {
         sc.dataset.nd5tOriginX ??= sc.style.getPropertyValue("--position-x");
+        sc.dataset.nd5tOriginY ??= sc.style.getPropertyValue("--position-y");
         const groupX = parseFloat(sc.dataset.nd5tOriginX);
-        const scY = sc.style.getPropertyValue("--position-y");
+        const scY = parseFloat(sc.dataset.nd5tOriginY);
         if (Number.isFinite(groupX)) x = groupX;
-        if (scY) y = parseFloat(scY);
+        if (Number.isFinite(scY)) {
+            y = scY + (towardToken * (SC_TOKEN_GAP - TOKEN_GAP) * uiScale);
+            sc.style.setProperty("--position-y", `${y}px`);
+        }
         // Foundry scales the label with the UI scale, so its drawn width is the layout width × UI scale
         const acWidth = label.offsetWidth * uiScale;
         const scWidth = sc.offsetWidth * uiScale;
