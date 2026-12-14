@@ -11,6 +11,7 @@ import { MODULE_ID, debug } from "../../../context.js";
 import { coreApi } from "../../../core-integration.js";
 import { tokenDistance } from "../../../utils/token-distance.js";
 import { convertLength } from "../../../utils/dnd5e-compat.js";
+import { isOccupied } from "../../../utils/token-space.js";
 
 /**
  * Let the caster pick a landing spot near the struck creatures and move there.
@@ -80,25 +81,4 @@ function landingCheck(token, topLeft, targets, reach) {
         }
     });
     return near || game.i18n.format("ND5T.ProjectileTargeting.LandTooFar", { distance: reach });
-}
-
-/**
- * Whether another token the user can see covers part of the spot.
- * @param {Token} token
- * @param {{x: number, y: number}} topLeft
- * @returns {boolean}
- */
-function isOccupied(token, topLeft) {
-    const eps = 1;
-    const left = topLeft.x + eps;
-    const top = topLeft.y + eps;
-    const right = topLeft.x + token.w - eps;
-    const bottom = topLeft.y + token.h - eps;
-    const level = token.document.level;
-    return canvas.tokens.placeables.some(other => {
-        if ((other === token) || !other.isVisible || !other.actor) return false;
-        if (level && other.document.level && (other.document.level !== level)) return false;
-        const b = other.bounds;
-        return (left < b.right) && (right > b.left) && (top < b.bottom) && (bottom > b.top);
-    });
 }

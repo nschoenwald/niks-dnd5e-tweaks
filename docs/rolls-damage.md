@@ -13,6 +13,16 @@ Lets you change a d20 check, save or attack roll in chat to advantage, normal or
 
 <img width="297" height="202" alt="image" src="https://github.com/user-attachments/assets/a04c6f5b-859a-41f4-bada-ea7e9750a83c" />
 
+### Retroactive Critical Hit
+Changes the damage of an attack to a critical hit, or back to a normal one, after it was rolled. Click the burst button to the right of the total on the damage card; it is highlighted while the damage is critical.
+* **The dice already rolled stay**: going to a critical hit rolls only the extra dice (shown with Dice So Nice), going back takes them out. They are kept, so switching again brings back the same dice.
+* **The whole card changes**: Sneak Attack, Hex and other extra damage too. Brutal Critical, Piercer's extra die, a weapon's extra critical damage, and D&D 5e's settings for flat modifiers and maximized dice all count.
+* **Changed attack rolls**: when Retroactive Advantage or a reroll turns the attack into a critical hit, or takes it away, the button gets a colored frame and says so. It never switches by itself.
+* **Damage already applied** isn't changed. The card shows how much was applied and the difference, so you can correct the Hit Points.
+* **What follows**: the damage tray, open Player Damage Prompts, the critical hit effects of [Crusher & Slasher](#crusher--slasher), and Chromatic Orb's leap.
+* **Who**: the GM, whoever rolled, and the creature's owners. A GM has to be connected. Only for damage of attacks, not for saves or healing, and not on midi-qol cards.
+* **Show Only on Hover** of Retroactive Advantage applies to this button as well.
+
 ### Dice Rerolls
 Rerolls dice of a finished roll after you have seen the result. **Right-click the chat card** (or click its ⋮ control) and choose one of the reroll entries. Nothing on the card itself points to this, so it's worth telling your players.
 
@@ -49,6 +59,21 @@ Rerolls dice of a finished roll after you have seen the result. **Right-click th
 * **Player Override**: players can hide the entries for themselves.
 
 **Piercer's Extra Critical Die** is a setting of its own: attacks of creatures with *Piercer* that deal Piercing damage roll one more damage die on a critical hit. Dice added by other features, such as Sneak Attack, don't get another one.
+
+### Crusher & Slasher
+Automates both feats (2014 and 2024 versions) for characters and NPCs that have them. *Piercer* is covered by [Dice Rerolls](#dice-rerolls).
+
+| Feat | Once per turn, on a hit | On a critical hit |
+|---|---|---|
+| *Slasher* (Slashing damage) | The creature's Speed is 10 ft lower, for every way it can move. | It has Disadvantage on attack rolls. |
+| *Crusher* (Bludgeoning damage) | You can push the creature 5 ft. | Attack rolls against it have Advantage, by anyone. |
+
+* **When**: the effects are applied as soon as the damage of an attack is rolled, not if the attack is known to have missed. Any attack counts that deals the damage type, spells included. The effects end at the start of the attacker's next turn, and lingering ones are removed when combat ends.
+* **Slasher's Speed reduction** goes to the first creature you hit in a turn. A creature that already has it isn't slowed further, so the next creature you hit gets it instead.
+* **Crusher's push**: the damage card gets a **Push** button for you, since pushing is optional. Click it and pick the space, in any direction. Occupied spaces and spaces behind a wall are refused, and there is no button for creatures more than one size larger than you. It works until the turn of the hit is over (outside combat for 10 minutes), once per turn. The card then notes who was pushed.
+* **GM needed**: effects on creatures you don't own and pushing them need a GM online.
+* **Other features it uses**: Crusher's Advantage comes from [Combat Marks](#combat-marks), so that has to be on. The push uses the *Enhanced Teleport Targeting UI* of Nik's Foundry Tweaks (14.37.0); without it a message asks you to move the token yourself.
+* **midi-qol**: the effects work with its workflows. The push button isn't offered on its cards.
 
 ### Prompt / Auto-Roll Attack Damage
 * **Prompt for Attack Damage**: Opens the damage roll dialog when an attack hits target AC.
@@ -119,13 +144,19 @@ Warns before an attack, damage or healing roll, or a spell or feature aimed at s
 
 ### Projectile Targeting
 Spells that split darts, rays or beams between targets skip the normal targeting: after casting, you click a creature on the canvas for each one, like picking a teleport destination.
-* **Spells**: *Magic Missile* (2 + spell level darts), *Scorching Ray* (1 + spell level rays), *Eldritch Blast* (one beam, plus one at character levels 5, 11 and 17), *Spellfire Flare* (one blast per spell level) and *Steel Wind Strike* (up to five different creatures). Recognized by their identifier, so translated and monster copies work too, as do wands that cast them (the Wand of Magic Missiles' charges set the level).
+* **Spells**: *Magic Missile* (2 + spell level darts), *Scorching Ray* (1 + spell level rays), *Eldritch Blast* (one beam, plus one at character levels 5, 11 and 17), *Spellfire Flare* (one blast per spell level), *Steel Wind Strike* (up to five different creatures) and *Chromatic Orb* of the 2024 rules (one orb that can leap on). Recognized by their identifier, so translated and monster copies work too, as do wands that cast them (the Wand of Magic Missiles' charges set the level).
 * **Before casting**: nothing needs to be targeted. The spell slot dialog shows how many there will be for the chosen level ("4 Darts"). If you have exactly one creature targeted, it takes the first one: the first ray's attack is rolled against it right away, or the first dart is placed on it. You click for the rest.
 * **One projectile**: when the spell has only one (*Eldritch Blast* below character level 5, *Spellfire Flare* at level 1) and you have exactly one creature targeted, the spell works as usual against that target, without clicking. With no target or several, you click as below.
 * **After casting**: the character sheet (and the spell's item sheet) minimize, the canvas pans to the caster if needed, and a banner slides in at the top with a short sound. It shows the spell, "Ray 2 of 3" with one marker per projectile, and the keys. A border marks the spell's range around the caster, and a line runs from the caster to the cursor.
 * **Likely targets**: every enemy in range gets faint target arrows from the start. A label at the cursor says what to do ("Dart 2 of 4 · Click a creature"), and over a creature its name and distance. Allies, neutral creatures and creatures at 0 HP aren't marked but can still be clicked: they get amber arrows and the label says why ("Ally"). Creatures out of range (or, for Steel Wind Strike, already struck) turn red and can't be clicked. The sheets come back when picking ends.
 * **Rays, beams, blasts and strikes**: each click rolls the attack against that creature, then its damage on a hit (a critical hit opens the damage dialog on *Critical*). Then you click for the next one, so a ray can go elsewhere when the first one dropped its target. The banner marks hits and misses.
 * **Magic Missile**: the darts strike at the same time, so you place them first: each click puts a dart on the creature (a "×2" badge shows how many). Right-click a creature or press Backspace to take one back, Enter to fire fewer. The last dart (or Enter) rolls the damage: every creature gets its own damage card with one 1d4 + 1 per dart. With **One Damage Roll per Target** (GM option), two darts on the same creature are one 2d4 + 2 roll.
+* **Chromatic Orb**: click the first creature as usual. If the damage dice show the same number twice or more on a hit, the orb leaps: you click a different creature within 30 ft of the one just hit (the range border moves there), and it gets its own attack and damage roll. This goes on until the orb misses, no dice match or it has leapt as often as the spell slot's level. Creatures it already targeted can't be clicked again.
+  * Only the spell's own dice count, critical dice included. *Elemental Adept* doesn't help: a 1 that counts as a 2 doesn't match a 2.
+  * You choose the damage type on the first damage roll, and the leaps keep it.
+  * The chat card shows the chain and the leaps used. If you stop, or if a reroll (*Empowered Spell*, *Heroic Inspiration*) makes a match afterwards, its **Leap** button continues. If a reroll removes the match, the leap is off.
+  * If the creature just hit was removed from the scene, any other creature can be clicked, and you check the distance yourself.
+  * The 2014 version doesn't leap and works as before. The spell's source rules decide, or the world's rules if it names none.
 * **Roll dialogs** open as usual. Shift, Alt or Ctrl on the click skip the attack dialog the D&D 5e way (normal, Advantage, Disadvantage). Players can turn the dialogs off in their personal settings to roll straight away.
 * **Damage cards**: each names only the creature it hit, so its Apply button needs no unchecking. The spell's chat card lists where every projectile went (hit, miss, or ×2 darts).
 * **Without a target**: for rays, beams, blasts and strikes, the banner's **No Target** button (or Backspace) fires the current one at no creature, for example at a creature the caster can't see. The attack is rolled without a hit check, then the damage (unless it's a natural 1), and its cards name no target, so the GM decides and applies the damage. The spell's chat card lists it as *No target*. The No-Target Warning stays quiet for these rolls.

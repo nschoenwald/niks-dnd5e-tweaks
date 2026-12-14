@@ -16,6 +16,7 @@
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  * @updated v14.157.0 (Projectile Targeting: a ray's or dart's damage card uses its own target and the attack it belongs to)
  * @updated v14.167.0 (open prompts follow a changed damage roll, such as a reroll)
+ * @updated v14.169.0 (shows a critical hit changed with Retroactive Critical Hit)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -977,6 +978,9 @@ async function _processTarget(target, attackRoll, attackMessage, damageMessage, 
     if (activityType === "attack" && attackRoll) {
         const d0 = attackRoll.dice?.[0];
         isCritical = Boolean(attackRoll.isCritical || attackRoll.options?.isCritical || (d0?.faces === 20 && d0?.total === 20));
+        // Changed afterwards with Retroactive Critical Hit: the damage card decides
+        const switched = damageMessage?.flags?.[MODULE_ID]?.retroCritical;
+        if (switched) isCritical = Boolean(switched.isCritical);
         attackTotal = attackRoll.total ?? 0;
         debug(`Player Damage Prompt |    Attack roll: ${attackTotal} | Critical: ${isCritical}`);
     } else {

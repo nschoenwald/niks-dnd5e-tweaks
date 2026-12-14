@@ -266,6 +266,11 @@ export async function rerollDice(rolls, chosen, feature, bonus = null) {
             fresh.rerolled = true;
         }
         if (_isD20(term)) _replaceD20(roll, term, old, fresh);
+        else {
+            // Next to the die it replaces: Retroactive Critical Hit tells the critical dice apart by their place
+            term.results.splice(term.results.indexOf(fresh), 1);
+            term.results.splice(term.results.indexOf(old) + 1, 0, fresh);
+        }
         const change = { die, from: die.value, to: limited, result: fresh.result };
         changes.push(change);
         (roll.options.nd5tRerolls ??= []).push({ feature, faces: die.faces, from: change.from, to: change.to });

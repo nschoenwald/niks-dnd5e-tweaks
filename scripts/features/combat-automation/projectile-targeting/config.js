@@ -3,6 +3,7 @@
  */
 import { matchesItem } from "../../../utils/item-match.js";
 import { convertLength } from "../../../utils/dnd5e-compat.js";
+import { isModernRules } from "../conditional-damage/index.js";
 
 /**
  * Spells by identifier (English name only as the fallback for copies without one).
@@ -10,7 +11,11 @@ import { convertLength } from "../../../utils/dnd5e-compat.js";
  *    one damage card per target).
  *  - `noun`: lang key part (`ND5T.ProjectileTargeting.Noun.<noun>.one|other`).
  *  - `count({ level, cantripIncrease })`: projectiles for the cast level.
- *  - `distinct`: each creature at most once. `upTo`: fewer is normal (Enter finishes without asking).
+ *  - `distinct`: each creature at most once.
+ *  - `land`: feet from a struck creature where the caster may land afterwards (`landing.js`).
+ *  - `leap`: the next projectile depends on the last one's damage dice and starts from its target, with this range in
+ *    feet (`leap.js`). `count` is then the first one plus every possible leap.
+ *  - `applies(item)`: further condition for the item.
  * @type {Array<{id: string, names: RegExp, kind: "attack"|"darts", noun: string, count: Function, distinct?: boolean}>}
  */
 export const PROJECTILE_SPELLS = [
@@ -18,8 +23,19 @@ export const PROJECTILE_SPELLS = [
     { id: "scorching-ray", names: /^scorching ray$/i, kind: "attack", noun: "Ray", count: ({ level }) => 1 + level },
     { id: "eldritch-blast", names: /^eldritch blast$/i, kind: "attack", noun: "Beam", count: ({ cantripIncrease }) => 1 + cantripIncrease },
     { id: "spellfire-flare", names: /^spellfire flare$/i, kind: "attack", noun: "Blast", count: ({ level }) => Math.max(1, level) },
-    { id: "steel-wind-strike", names: /^steel wind strike$/i, kind: "attack", noun: "Strike", count: () => 5, distinct: true, land: 5 }
+    { id: "steel-wind-strike", names: /^steel wind strike$/i, kind: "attack", noun: "Strike", count: () => 5, distinct: true, land: 5 },
+    { id: "chromatic-orb", names: /^chromatic orb$/i, kind: "attack", noun: "Orb", count: ({ level }) => 1 + level, distinct: true, leap: 30, applies: hasModernRules }
 ];
+
+/**
+ * Whether an item follows the 2024 rules: its own source rules, else the world's. (The 2014 Chromatic Orb doesn't leap.)
+ * @param {Item5e} item
+ * @returns {boolean}
+ */
+function hasModernRules(item) {
+    const rules = item.system?.source?.rules;
+    return rules ? (String(rules) === "2024") : isModernRules();
+}
 
 /**
  * The projectile spell an item is, or null.
@@ -28,7 +44,8 @@ export const PROJECTILE_SPELLS = [
  */
 export function projectileSpec(item) {
     if (item?.type !== "spell") return null;
-    return PROJECTILE_SPELLS.find(spec => matchesItem(item, { identifiers: [spec.id], names: spec.names })) ?? null;
+    return PROJECTILE_SPELLS.find(spec => matchesItem(item, { identifiers: [spec.id], names: spec.names })
+        && (spec.applies?.(item) ?? true)) ?? null;
 }
 
 /**

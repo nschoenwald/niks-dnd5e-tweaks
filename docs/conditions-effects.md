@@ -107,7 +107,7 @@ Many features of the official books put an effect on a creature that only marks 
 | *Faerie Fire* (Outlined) | Attack rolls against the creature have Advantage if the attacker can see it, and it can't benefit from Invisible. |
 | *Starry Wisp* (Illuminated) | The creature can't benefit from Invisible. |
 | *Vow of Enmity* | The paladin has Advantage on attack rolls against the creature. |
-| *Crusher* (critical hit) | Attack rolls against the creature have Advantage. |
+| *Crusher* (critical hit) | Attack rolls against the creature have Advantage. [Crusher & Slasher](#crusher--slasher) applies the effect. |
 | *Clairvoyant Combatant* | The warlock has Advantage on attack rolls against the creature, and it has Disadvantage on attack rolls against the warlock. |
 | *Distracting Strike* | The next attack roll against the creature by anyone but the Battle Master has Advantage. |
 | *Feinting Attack*, *Lords' Alliance Agent* (Reassert Honor) | The source's next attack roll against the creature has Advantage. |

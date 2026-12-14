@@ -1713,10 +1713,10 @@ export function getSettingsSchema() {
                             kind: "workflow",
                             introduced: "14.157.0",
                             docs: "projectile-targeting",
-                            keywords: ["Magic Missile", "Scorching Ray", "Eldritch Blast", "Spellfire Flare", "Steel Wind Strike", "dart", "ray", "beam", "projectile", "target", "upcast"],
+                            keywords: ["Magic Missile", "Scorching Ray", "Eldritch Blast", "Spellfire Flare", "Steel Wind Strike", "Chromatic Orb", "leap", "dart", "ray", "beam", "projectile", "target", "upcast"],
                             unavailableWith: "midi",
                             name: "Projectile Targeting",
-                            hint: "Spells that split darts, rays or beams between targets (Magic Missile, Scorching Ray, Eldritch Blast, Spellfire Flare, Steel Wind Strike) skip the normal targeting: after casting, the canvas shows how many there are for the spell level and you click a creature for each one, within range. Each ray's attack is rolled against the creature clicked, with its damage on a hit; Magic Missile's darts are placed first and rolled together. Every target gets its own damage card. Esc stops; a Continue button on the chat card picks up the rest. Disabled while midi-qol is active.",
+                            hint: "Spells that split darts, rays or beams between targets (Magic Missile, Scorching Ray, Eldritch Blast, Spellfire Flare, Steel Wind Strike, Chromatic Orb) skip the normal targeting: after casting, the canvas shows how many there are for the spell level and you click a creature for each one, within range. Each ray's attack is rolled against the creature clicked, with its damage on a hit; Magic Missile's darts are placed first and rolled together. Chromatic Orb (2024 rules) leaps on when its damage dice show a match: you click the next creature within 30 ft. Every target gets its own damage card. Esc stops; a Continue button on the chat card picks up the rest. Disabled while midi-qol is active.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -1925,11 +1925,23 @@ export function getSettingsSchema() {
                             key: "retroactiveAdvantageHoverOnly",
                             introduced: "14.29.0",
                             name: "Show Only on Hover",
-                            hint: "Only display the retroactive advantage buttons when hovering over the chat card.",
+                            hint: "Only display the retroactive advantage buttons, and the one of Retroactive Critical Hit, when hovering over the chat card.",
                             type: "Boolean",
                             default: true,
                             scope: "world",
                             parentKey: "enableRetroactiveAdvantage"
+                        },
+                        {
+                            key: "enableRetroactiveCritical",
+                            kind: "workflow",
+                            introduced: "14.169.0",
+                            docs: "retroactive-critical-hit",
+                            keywords: ["critical", "crit", "normal", "damage", "forgot", "change roll", "Paralyzed", "Unconscious"],
+                            name: "Retroactive Critical Hit",
+                            hint: "Adds a button beside the total of an attack's damage card that changes the damage to a critical hit or back to a normal one. The dice already rolled stay; only the extra critical dice are rolled, once. The button is highlighted when the attack roll was changed afterwards and no longer fits the damage. Damage that was already applied isn't changed, but the card shows the difference. For the GM, the roller and the creature's owners; a GM has to be connected. Not offered on midi-qol cards.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         },
                         {
                             key: "enableDiceRerolls",
@@ -1966,6 +1978,18 @@ export function getSettingsSchema() {
                             keywords: ["Piercer", "critical", "Enhanced Critical", "feat"],
                             name: "Piercer's Extra Critical Die",
                             hint: "The Piercer feat adds one more damage die to critical hits of attacks that deal Piercing damage.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableDamageFeats",
+                            kind: "rules",
+                            introduced: "14.169.0",
+                            docs: "crusher--slasher",
+                            keywords: ["Crusher", "Slasher", "Hamstring", "Push", "Enhanced Critical", "Crushed", "Slashed", "bludgeoning", "slashing", "critical", "feat", "forced movement"],
+                            name: "Crusher & Slasher",
+                            hint: "Slasher: once per turn, a hit with Slashing damage lowers the creature's Speed by 10 ft, and a critical hit gives it Disadvantage on attack rolls. Crusher: once per turn, a button on the damage card of a hit with Bludgeoning damage pushes the creature 5 ft, and after a critical hit attack rolls against it have Advantage (needs Combat Marks). The effects end at the start of the attacker's next turn. Works with midi-qol, except for the push.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

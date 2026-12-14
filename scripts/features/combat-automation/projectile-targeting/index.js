@@ -1,6 +1,6 @@
 /**
  * Feature: Projectile Targeting
- * Description: Magic Missile, Scorching Ray, Eldritch Blast, Spellfire Flare and Steel Wind Strike skip the normal
+ * Description: Magic Missile, Scorching Ray, Eldritch Blast, Spellfire Flare, Steel Wind Strike and Chromatic Orb skip the normal
  *              targeting: after the spell is used, the canvas switches to Nik's Foundry Tweaks' token picking mode and
  *              the caster clicks a creature for each dart, ray or beam. Rays are rolled one click at a time (attack,
  *              then damage on a hit); darts are placed first and rolled together, one damage card per target.
@@ -15,6 +15,7 @@
  * @updated v14.161.1 (the spell slot dialog's count hint only shows when the picking mode will start)
  * @updated v14.162.0 (Steel Wind Strike: one landing spot after the strikes, no Boss Loot FX teleport per strike; core 14.37.0)
  * @updated v14.164.4 (darts whose damage roll was closed stay available through Continue)
+ * @updated v14.169.0 (Chromatic Orb, 2024 rules: leaps to the next creature when its damage dice show a match)
  */
 
 /*
@@ -23,6 +24,7 @@
  * - `config.js`: the spells (by identifier), projectile count for the cast level, range, the rolling activity.
  * - `session.js`: starts core's `api.tokenPicking`, rolls each ray / the darts, keeps the progress on the usage card.
  * - `landing.js`: Steel Wind Strike's landing spot after the strikes (core's teleport picker with `canPlace`).
+ * - `leap.js`: Chromatic Orb's chain: when the orb leaps, the picker per leap, the locked damage type.
  * - `card.js`: the usage card's summary row and Continue button.
  * - `state.js`: on/off check, the roll flag other features read.
  *
@@ -54,6 +56,7 @@ import { nounLabels, projectileSpec } from "./config.js";
 import { casterToken, prepare, runSession } from "./session.js";
 import { coreApi } from "../../../core-integration.js";
 import { onRenderChatMessage } from "./card.js";
+import { lockDamageType, onDamageChanged } from "./leap.js";
 import { lendUserTargets } from "../../../utils/attack-context.js";
 
 export { isActive as isProjectileTargetingActive, projectileFlag };
@@ -72,6 +75,11 @@ export function initProjectileTargeting() {
         }
     });
     Hooks.on("renderActivityUsageDialog", onRenderUsageDialog);
+    // Chromatic Orb: a damage roll that was made or rerolled decides whether the orb can leap
+    Hooks.on("createChatMessage", message => onDamageChanged(message));
+    Hooks.on("updateChatMessage", (message, changes) => {
+        if ("rolls" in changes) onDamageChanged(message);
+    });
     // Before Boss Loot FX's listeners (registered in `ready`) on the same hooks; Automated Animations uses the V2 ones
     Hooks.on("dnd5e.rollAttack", lendUserTargets);
     Hooks.on("dnd5e.rollDamage", lendUserTargets);
@@ -123,13 +131,14 @@ function usesOwnTarget(count) {
 /* -------------------------------------------- */
 
 /**
- * dnd5e.preRollDamageV2: one roll per dart on the card's target, or one scaled roll.
+ * dnd5e.preRollDamageV2: one roll per dart on the card's target, or one scaled roll. A leaping orb keeps its type.
  * @param {object} config
  * @param {object} dialog
  * @param {object} message
  */
 function onPreRollDamage(config, dialog, message) {
     const flag = message?.data?.flags ? projectileFlag({ flags: message.data.flags }) : null;
+    lockDamageType(config, flag);
     const darts = Number(flag?.darts) || 1;
     if ((darts < 2) || !Array.isArray(config.rolls)) return;
     if (flag.aggregate) {
@@ -206,12 +215,14 @@ function onRenderUsageDialog(app, html) {
         const count = Math.max(1, Math.floor(spec.count({ level, cantripIncrease })) || 1);
         if (usesOwnTarget(count)) return;
         const noun = nounLabels(spec);
+        const leaps = count - 1;
+        const text = spec.leap
+            ? game.i18n.format(`ND5T.ProjectileTargeting.UsageLeaps.${(leaps === 1) ? "one" : "other"}`, { count: leaps })
+            : game.i18n.format("ND5T.ProjectileTargeting.UsageCount", { count, noun: (count === 1) ? noun.one : noun.other });
         const hint = document.createElement("p");
         hint.className = "hint nd5t-projectile-count";
         hint.innerHTML = `<i class="fa-solid fa-crosshairs" inert></i> `;
-        hint.append(document.createTextNode(game.i18n.format("ND5T.ProjectileTargeting.UsageCount", {
-            count, noun: (count === 1) ? noun.one : noun.other
-        })));
+        hint.append(document.createTextNode(text));
         const slotGroup = root?.querySelector('[name="spell.slot"]')?.closest(".form-group");
         if (slotGroup) slotGroup.after(hint);
         else root?.querySelector(".window-content form, .window-content")?.prepend(hint);

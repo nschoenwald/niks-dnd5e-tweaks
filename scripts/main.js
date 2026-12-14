@@ -14,6 +14,7 @@ import { initRollModeHighlight } from "./features/ui-visuals/roll-mode-highlight
 import { initChatCardStyling, enableChatCardStyling } from "./features/ui-visuals/chat-card-styling.js";
 import { initRollBreakdownDetails } from "./features/ui-visuals/roll-breakdown-details/index.js";
 import { initRetroactiveAdvantage } from "./features/ui-visuals/retroactive-advantage.js";
+import { initRetroactiveCritical } from "./features/combat-automation/retroactive-critical/index.js";
 import { initDiceRerolls } from "./features/combat-automation/rerolls/index.js";
 import { initAutoCollapseDamageTrays } from "./features/ui-visuals/auto-collapse-damage-trays.js";
 
@@ -95,6 +96,7 @@ import { initCombatExpTracker } from "./features/combat-automation/combat-exp-tr
 import { initEncounterDifficulty } from "./features/combat-automation/encounter-difficulty.js";
 import { initPreventGroupActorRolls } from "./features/combat-automation/prevent-group-actor-rolls.js";
 import { initAggregateShortRestRolls } from "./features/combat-automation/aggregate-short-rest-rolls.js";
+import { initDamageFeats } from "./features/combat-automation/damage-feats/index.js";
 import { initWeaponMasteries } from "./features/combat-automation/weapon-masteries/index.js";
 import { initConditionalDamage } from "./features/combat-automation/conditional-damage/index.js";
 import { initGreatWeaponFighting } from "./features/combat-automation/great-weapon-fighting.js";
@@ -282,6 +284,7 @@ Hooks.once("setup", () => {
     initChatCardStyling();
     initRetroactiveAdvantage();
     initDiceRerolls();
+    initRetroactiveCritical();
     initAutoCollapseDamageTrays();
     initTemplatePlacementHUD();
     initSummonPlacementHUD();
@@ -290,6 +293,7 @@ Hooks.once("setup", () => {
     initTeleportTargeting();
     initPreventGroupActorRolls();
     initWeaponMasteries();
+    initDamageFeats();
     initProneRules();
     initFastestMovementAction();
     initConditionRollModes();

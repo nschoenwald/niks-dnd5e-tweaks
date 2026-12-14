@@ -38,14 +38,23 @@ export function requestReroll(message, feature, dice) {
     else emitToActiveGM(data, { notify: "ND5T.NoGMConnected" });
 }
 
+/**
+ * GM's client: run a change of a chat card's rolls after the ones before it.
+ * @param {() => Promise<void>} change
+ * @param {string} feature  For the error message.
+ */
+export function enqueueRollChange(change, feature) {
+    _queue = _queue.then(change).catch(err => console.error(`${MODULE_ID} | ${feature}: changing the roll failed`, err));
+}
+
 function _enqueue(data, user) {
-    _queue = _queue.then(async () => {
+    enqueueRollChange(async () => {
         const refused = await _perform(data, user);
         if (!refused) return;
         debug(`Dice Rerolls | Refused ${data.feature} of ${user.name}: ${refused}`);
         if (user.isSelf) _showRefusal(refused);
         else emitSocket({ action: "diceRerollRefused", reason: refused }, { to: user });
-    }).catch(err => console.error(`${MODULE_ID} | Dice Rerolls: the reroll failed`, err));
+    }, "Dice Rerolls");
 }
 
 function _showRefusal(reason) {
@@ -75,9 +84,9 @@ async function _perform(data, user) {
     const after = cardTotal(rolls);
     // Only now, so an error while rolling costs nothing
     if (offer.pay && !(await offer.pay())) return "ND5T.Reroll.Refused.Cost";
-    await _animate(message, changes, user);
+    await showNewDice(message, changes, user);
 
-    const applied = _wasApplied(message);
+    const applied = wasDamageApplied(message);
     if (game.messages.has(message.id)) {
         const outcome = (message.system?.type === "death") ? await replaceDeathSave(message, offer.actor, rolls[0]) : {};
         await message.update({ rolls, ...outcome });
@@ -95,7 +104,7 @@ async function _perform(data, user) {
  * Show the new dice, and only them, with Dice So Nice, in the colors of whoever asked. It doesn't animate a changed
  * roll by itself.
  */
-async function _animate(message, changes, user) {
+export async function showNewDice(message, changes, user) {
     if (!game.dice3d) return;
     try {
         const { Die, OperatorTerm } = foundry.dice.terms;
@@ -123,7 +132,7 @@ async function _animate(message, changes, user) {
  * @param {ChatMessage} message
  * @returns {boolean}
  */
-function _wasApplied(message) {
+export function wasDamageApplied(message) {
     if (_appliedCards.has(message.id)) return true;
     return game.messages.some(m => {
         const flags = m.flags?.[MODULE_ID];
@@ -136,7 +145,7 @@ function _wasApplied(message) {
  * The damage tray names the card as `origin`, the right-click menu as `originatingMessage`.
  */
 export function reportAppliedDamage(actor, amount, options) {
-    if (!getSetting("enableDiceRerolls")) return;
+    if (!getSetting("enableDiceRerolls") && !getSetting("enableRetroactiveCritical")) return;
     const card = [options?.origin, options?.originatingMessage].find(m => ["damage", "healing"].includes(m?.type));
     if (!card || _reportedCards.has(card.id)) return;
     if (game.users.activeGM?.isSelf) _appliedCards.add(card.id);

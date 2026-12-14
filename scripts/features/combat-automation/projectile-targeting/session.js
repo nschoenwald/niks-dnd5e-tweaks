@@ -12,6 +12,7 @@
  *   own Steel Wind Strike macro would fade the caster out and ask for a teleport after every strike); once the strikes
  *   end, `landing.js` lets the caster pick a spot within `land` feet of a struck creature. Done once per card
  *   (`landed` in the progress), also when continued later.
+ * - Leaps (`spec.leap`, Chromatic Orb): one orb at a time, the next one only after a match on the damage dice (`leap.js`).
  * - Every roll is linked to the usage card
  *   (`system.origin`) and carries `flags.niks-dnd5e-tweaks.projectile` (`card`, `run`, `index`, `attack`, `darts`).
  * - Progress is stored on the usage card (`flags.niks-dnd5e-tweaks.projectiles`), which shows it and a Continue
@@ -23,6 +24,7 @@ import { tokenDistance } from "../../../utils/token-distance.js";
 import { withAttackTargets } from "../../../utils/attack-context.js";
 import { allySide } from "../../../utils/allies.js";
 import { pickLanding } from "./landing.js";
+import { nextStep, runLeaps } from "./leap.js";
 import { nounLabels, projectileCount, projectileRange, projectileSpec, rollingActivity, scaledActivity } from "./config.js";
 
 /** Usage card ids with a running session. */
@@ -93,17 +95,28 @@ export async function runSession(card, { spec, activity, count, token, initialTa
     const dartsUsed = () => shots.reduce((sum, s) => sum + (s.darts ?? 1), 0);
     const fired = (spec.kind === "darts") ? dartsUsed() : shots.length;
     const remaining = count - fired;
-    if (remaining <= 0) return;
+    if ((remaining <= 0) || (spec.leap && !nextStep(card, shots, count))) return;
 
     _running.add(card.id);
     const run = foundry.utils.randomID();
     const showDialogs = getSetting("projectileRollDialogs") !== false;
     const noun = nounLabels(spec);
     const shotUuids = new Set(shots.map(s => s.token));
-    const base = { count, kind: spec.kind, noun: spec.noun, ...(stored?.landed ? { landed: true } : {}) };
+    const base = { count, kind: spec.kind, noun: spec.noun, ...(stored?.landed ? { landed: true } : {}), ...(spec.leap ? { leap: true } : {}) };
     let finalStatus = "stopped";
     try {
         await saveProgress(card, { ...base, shots, status: "running" });
+        if (spec.leap) {
+            finalStatus = await runLeaps({
+                card, spec, activity, count, token, initialTarget, shots,
+                prefer: likelyTargetTest(token),
+                fire: (target, { event, picker: handle }, damageType) => fireAttack({
+                    card, activity, target, index: 0, fired: shots.length, event, run, showDialogs, handle, shots, damageType
+                })
+            });
+            debug(`Projectile Targeting | ${activity.item.name}: ${finalStatus}, ${shots.length} of up to ${count}.`);
+            return;
+        }
         const picker = coreApi().tokenPicking.start({
             sourceToken: token,
             title: activity.item.name,
@@ -250,7 +263,7 @@ function isHit(roll) {
  * @param {object} options
  * @returns {Promise<boolean>} false when the attack wasn't rolled (dialog closed).
  */
-async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots, quiet = false }) {
+async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots, quiet = false, damageType = null }) {
     const shot = fired + index;
     // No target (the banner's No Target button): no hit check, a card without targets, damage unless a natural 1
     const tokens = target ? [target] : [];
@@ -269,20 +282,23 @@ async function fireAttack({ card, activity, target, index, fired, event, run, sh
     const hit = isHit(roll);
     const result = !hit ? "miss" : (target ? "hit" : "untargeted");
     handle.markPip(index, (result === "untargeted") ? "done" : result);
-    shots.push({ token: target?.document.uuid ?? null, name: target?.name ?? "", result });
+    const attack = findRunMessage(run, "attack", shot);
+    const entry = { token: target?.document.uuid ?? null, name: target?.name ?? "", result, attack: attack?.id ?? null };
+    shots.push(entry);
     await saveProgress(card, { ...progressOf(card), shots, status: "running" });
     if (!hit) return true;
 
-    const attack = findRunMessage(run, "attack", shot);
     const { ability, ammunitionItem: ammunition, mode: attackMode } = attack?.system ?? {};
     const isCritical = !!roll.isCritical;
     const dialog = showDialogs ? {} : { configure: false };
     if (isCritical) dialog.options = { defaultButton: "critical" };
-    await withAttackTargets(tokens, () => activity.rollDamage(
+    const damage = await withAttackTargets(tokens, () => activity.rollDamage(
         { ability, ammunition, attackMode, isCritical },
         dialog,
-        { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: { ...flag, attack: attack?.id ?? null } } } } }
+        { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: { ...flag, attack: attack?.id ?? null, ...(damageType ? { damageType } : {}) } } } } }
     ));
+    // Saved with the next progress: a leap depends on this card's dice
+    if (damage?.length) entry.damage = findRunMessage(run, "damage", shot)?.id ?? null;
     return true;
 }
 

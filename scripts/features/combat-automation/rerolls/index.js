@@ -3,6 +3,7 @@
  * Description: Rerolls chosen dice of a finished roll from the chat card's right-click menu: Piercer and Empowered Spell for damage, Indomitable and similar features for failed saves, Hypervigilance for initiative, Heroic Inspiration for any die, plus a manual reroll.
  *
  * @introduced v14.167.0
+ * @updated v14.169.0 (a rerolled damage die keeps its place; helpers shared with Retroactive Critical Hit)
  *
  * Flow:
  *  1. `menu.js` adds the entries. Each is shown only while its rule (`rules.js`) allows it on that card.
@@ -31,6 +32,10 @@ import { log } from "../../../context.js";
 import { addPiercerCritical } from "./critical.js";
 import { reportAppliedDamage } from "./gm.js";
 import { addMenuEntries } from "./menu.js";
+
+// For Retroactive Critical Hit, which changes damage cards the same way
+export { cardTotal } from "./engine.js";
+export { enqueueRollChange, showNewDice, wasDamageApplied } from "./gm.js";
 
 export function initDiceRerolls() {
     Hooks.on("getChatMessageContextOptions", addMenuEntries);

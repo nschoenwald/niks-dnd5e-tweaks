@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.169.0] - 2026-12-14
+### Added
+- **Projectile Targeting: Chromatic Orb**: The 2024 version of the spell now leaps by itself. Click the first creature after casting. When the damage dice show the same number twice or more, click the next creature within 30 ft of the one just hit, and its attack and damage are rolled. The damage type stays the same, no creature can be targeted twice, and the orb leaps at most as often as the spell slot's level. The chat card shows the chain and lets you continue if you stopped, or if a reroll such as *Empowered Spell* makes a match afterwards.
+- **Crusher & Slasher**: Both feats are now automated.
+  - **Slasher**: Once per turn, a hit with Slashing damage lowers the creature's Speed by 10 ft. A critical hit gives it Disadvantage on attack rolls.
+  - **Crusher**: Once per turn, a hit with Bludgeoning damage offers a **Push** button on the damage card: pick a free space within 5 ft, and the creature is moved there. After a critical hit, attack rolls against it have Advantage.
+
+  The effects end at the start of the attacker's next turn. The GM can turn this off in the settings.
+- **Retroactive Critical Hit**: A new button beside the total of an attack's damage card changes the damage to a critical hit, or back to a normal one. The dice already rolled stay, and only the extra dice are rolled. The button is highlighted when a changed attack roll no longer fits the damage. If the damage was already applied, the card shows the difference. A GM has to be connected.
+
 ## [14.168.0] - 2026-12-12
 ### Added
 - **Duplicate Token Warning: Place Members**: The Place Members button of groups and encounters asks first when a player character or linked NPC among them already has a token on the scene: keep the new tokens, keep both, or cancel. Needs Nik's Foundry Tweaks 14.42.0 and follows its Duplicate Token Warning setting.

@@ -2995,6 +2995,24 @@ body.nd5t-chat-card-styling .theme-dark :is(.chat-log, .chat-popout):not(.theme-
     opacity: 1;
 }
 
+/* Retroactive Critical Hit: the same button right of a damage card's total. Highlighted when the attack roll was changed
+   and no longer fits the damage. */
+:is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow.nd5t-retro-critical {
+    --nd5t-retro-arrow-width: 24px;
+    margin-inline-start: 2px;
+}
+
+:is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow.nd5t-retro-suggested {
+    color: var(--color-text-primary);
+    box-shadow: inset 0 0 0 2px var(--color-level-warning, #c9a227);
+}
+
+.nd5t-retro-critical-note {
+    margin: 4px 0;
+    font-size: var(--font-size-12);
+    font-style: italic;
+}
+
 /* ==========================================================================
    Template Placement Controls HUD
    ========================================================================== */
@@ -5472,6 +5490,13 @@ body.nd5t-no-target-warning .nd5t-ntw-question .nd5t-ntw-picker {
     color: var(--nd5t-projectile-dart);
 }
 
+/* Between the creatures a Chromatic Orb leapt to */
+.nd5t-projectile-summary .nd5t-projectile-leap {
+    align-self: center;
+    font-size: 0.8em;
+    opacity: 0.65;
+}
+
 /* Without a target: muted in every theme (the card's own text color, faded) */
 .nd5t-projectile-summary .nd5t-projectile-shot.untargeted {
     opacity: 0.65;
@@ -5484,6 +5509,23 @@ body.nd5t-no-target-warning .nd5t-ntw-question .nd5t-ntw-picker {
 
 .nd5t-projectile-count > i {
     margin-inline-end: 2px;
+}
+
+/* ==========================================
+   Crusher & Slasher (damage-feats/push.js)
+   ========================================== */
+
+.nd5t-crusher-push {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 0;
+    font-size: var(--font-size-12);
+}
+
+.nd5t-crusher-push:not(:has(button)) {
+    display: block;
+    font-style: italic;
 }
 
 /* ==========================================
