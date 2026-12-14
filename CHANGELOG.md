@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.169.1] - 2026-12-14
+### Fixed
+- **Projectile Targeting: Chromatic Orb**: With Automated Animations or Boss Loot FX, each leap is now animated from the creature the orb just hit to the next one. Before, every leap flew from the caster.
+
 ## [14.169.0] - 2026-12-14
 ### Added
 - **Projectile Targeting: Chromatic Orb**: The 2024 version of the spell now leaps by itself. Click the first creature after casting. When the damage dice show the same number twice or more, click the next creature within 30 ft of the one just hit, and its attack and damage are rolled. The damage type stays the same, no creature can be targeted twice, and the orb leaps at most as often as the spell slot's level. The chat card shows the chain and lets you continue if you stopped, or if a reroll such as *Empowered Spell* makes a match afterwards.

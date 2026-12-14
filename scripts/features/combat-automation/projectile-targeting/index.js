@@ -16,6 +16,7 @@
  * @updated v14.162.0 (Steel Wind Strike: one landing spot after the strikes, no Boss Loot FX teleport per strike; core 14.37.0)
  * @updated v14.164.4 (darts whose damage roll was closed stay available through Continue)
  * @updated v14.169.0 (Chromatic Orb, 2024 rules: leaps to the next creature when its damage dice show a match)
+ * @updated v14.169.1 (Chromatic Orb: a leap's animation starts at the creature just hit, not at the caster)
  */
 
 /*
@@ -46,6 +47,7 @@
  *
  * Animations: Automated Animations and Boss Loot FX read `game.user.targets` in dnd5e's after-roll hooks. While a
  * projectile roll runs, `lendUserTargets` (attack-context.js) puts its creature there for those hooks only, silently.
+ * A leaping orb's animation starts at the creature it just hit (`withAttackTargets` option `from`).
  * Darts on one creature share one damage card, so they get one animation.
  *
  * midi-qol: off (its workflow owns targeting and rolls).
@@ -57,7 +59,7 @@ import { casterToken, prepare, runSession } from "./session.js";
 import { coreApi } from "../../../core-integration.js";
 import { onRenderChatMessage } from "./card.js";
 import { lockDamageType, onDamageChanged } from "./leap.js";
-import { lendUserTargets } from "../../../utils/attack-context.js";
+import { lendAutomatedAnimationsSource, lendUserTargets } from "../../../utils/attack-context.js";
 
 export { isActive as isProjectileTargetingActive, projectileFlag };
 
@@ -83,6 +85,7 @@ export function initProjectileTargeting() {
     // Before Boss Loot FX's listeners (registered in `ready`) on the same hooks; Automated Animations uses the V2 ones
     Hooks.on("dnd5e.rollAttack", lendUserTargets);
     Hooks.on("dnd5e.rollDamage", lendUserTargets);
+    Hooks.on("aa.getRequiredData", lendAutomatedAnimationsSource);
     debug("Projectile Targeting | Initialized");
 }
 

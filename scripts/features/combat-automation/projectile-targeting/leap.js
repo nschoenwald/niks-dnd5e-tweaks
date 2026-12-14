@@ -163,8 +163,8 @@ async function waitForDice(messageId) {
  * @param {Token|null} options.initialTarget
  * @param {object[]} options.shots          Progress, extended by `fire`.
  * @param {(token: Token) => true|string} options.prefer
- * @param {(target: Token|null, context: object, damageType: string|null) => Promise<boolean>} options.fire
- *   Rolls an attack and its damage; false when the attack dialog was closed.
+ * @param {(target: Token|null, context: object, leap: {damageType: string|null, from: Token|null}) => Promise<boolean>} options.fire
+ *   Rolls an attack and its damage (`from`: the creature the orb leaps from, for the animation); false when the attack dialog was closed.
  * @returns {Promise<"complete"|"stopped">}
  */
 export async function runLeaps({ card, spec, activity, count, token, initialTarget, shots, prefer, fire }) {
@@ -181,7 +181,7 @@ export async function runLeaps({ card, spec, activity, count, token, initialTarg
         const used = new Set(shots.map(s => s.token));
         const state = { damage: leaping ? damageOf(card, last)?.id : null, handle: null, firing: null };
         const roll = async (target, context) => {
-            state.firing = fire(target, context, damageType);
+            state.firing = fire(target, context, { damageType, from: leaping ? hitToken : null });
             const rolled = await state.firing;
             // The attack dialog was closed: the picker is open again
             if (!rolled) state.firing = null;

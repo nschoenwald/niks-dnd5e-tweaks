@@ -110,8 +110,8 @@ export async function runSession(card, { spec, activity, count, token, initialTa
             finalStatus = await runLeaps({
                 card, spec, activity, count, token, initialTarget, shots,
                 prefer: likelyTargetTest(token),
-                fire: (target, { event, picker: handle }, damageType) => fireAttack({
-                    card, activity, target, index: 0, fired: shots.length, event, run, showDialogs, handle, shots, damageType
+                fire: (target, { event, picker: handle }, { damageType, from }) => fireAttack({
+                    card, activity, target, index: 0, fired: shots.length, event, run, showDialogs, handle, shots, damageType, from
                 })
             });
             debug(`Projectile Targeting | ${activity.item.name}: ${finalStatus}, ${shots.length} of up to ${count}.`);
@@ -261,9 +261,10 @@ function isHit(roll) {
 /**
  * Fire mode: one ray against the clicked token, then its damage on a hit.
  * @param {object} options
+ * @param {Token|null} [options.from]  Where the animation starts, if not at the caster (a leap).
  * @returns {Promise<boolean>} false when the attack wasn't rolled (dialog closed).
  */
-async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots, quiet = false, damageType = null }) {
+async function fireAttack({ card, activity, target, index, fired, event, run, showDialogs, handle, shots, quiet = false, damageType = null, from = null }) {
     const shot = fired + index;
     // No target (the banner's No Target button): no hit check, a card without targets, damage unless a natural 1
     const tokens = target ? [target] : [];
@@ -275,7 +276,7 @@ async function fireAttack({ card, activity, target, index, fired, event, run, sh
         { event, target: descriptor?.ac ?? null },
         showDialogs ? {} : { configure: false },
         { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: flag } } } }
-    ), quiet ? { lend: [] } : {});
+    ), { from, ...(quiet ? { lend: [] } : {}) });
     if (!rolls?.length) return false;
 
     const roll = rolls[0];
@@ -296,7 +297,7 @@ async function fireAttack({ card, activity, target, index, fired, event, run, sh
         { ability, ammunition, attackMode, isCritical },
         dialog,
         { data: { system: { origin: card.id, targets }, flags: { [MODULE_ID]: { projectile: { ...flag, attack: attack?.id ?? null, ...(damageType ? { damageType } : {}) } } } } }
-    ));
+    ), { from });
     // Saved with the next progress: a leap depends on this card's dice
     if (damage?.length) entry.damage = findRunMessage(run, "damage", shot)?.id ?? null;
     return true;

@@ -9,6 +9,7 @@
  * @updated v14.157.1 (target override: Projectile Targeting rolls each ray against its creature without targeting it)
  * @updated v14.157.2 (the override is lent to the user's target set while dnd5e's after-roll hooks run, for animation modules)
  * @updated v14.162.0 (`withAttackTargets` option `lend`: other tokens, or none, for the animation modules)
+ * @updated v14.169.1 (`withAttackTargets` option `from`: the token the animation starts at, if not the attacker's)
  */
 
 /** Tokens that stand in for the user's targets while a roll made by code runs (see `withAttackTargets`). */
@@ -16,6 +17,9 @@ let _override = null;
 
 /** Tokens lent to the user's target set during dnd5e's after-roll hooks (default: `_override`). */
 let _lendTokens = null;
+
+/** Token the animation modules show the roll coming from, if not the attacker's (`from` in `withAttackTargets`). */
+let _from = null;
 
 /**
  * Run a roll with these tokens as the attack's targets for the module's target-based rules, without changing the
@@ -28,17 +32,21 @@ let _lendTokens = null;
  * @param {Token[]} [options.lend]  What the animation modules see as the roll's targets (see `lendUserTargets`),
  *   if not `tokens`. An empty array keeps them from animating the roll at all (Steel Wind Strike's attacks, which
  *   Boss Loot FX would turn into a teleport each).
+ * @param {Token|null} [options.from]  The token the animation starts at, if not the attacker's own (a leaping
+ *   Chromatic Orb comes from the creature it just hit). The rules still use the attacker.
  * @returns {Promise<T>}
  */
-export async function withAttackTargets(tokens, fn, { lend } = {}) {
+export async function withAttackTargets(tokens, fn, { lend, from = null } = {}) {
     _override = tokens;
     _lendTokens = Array.isArray(lend) ? lend : tokens;
+    _from = from;
     try {
         return await fn();
     } finally {
         returnUserTargets();
         _override = null;
         _lendTokens = null;
+        _from = null;
     }
 }
 
@@ -52,18 +60,24 @@ let _lent = null;
  * `token.targeted`, so nothing is drawn or broadcast (Smart Target, other users). Listen to the first of dnd5e's two
  * hooks (`dnd5e.rollAttack` / `dnd5e.rollDamage`, registered before `ready` so it runs before Boss Loot FX's own
  * listener there); `withAttackTargets` puts the user's targets back when the roll returns, right after the hooks.
+ * @param {Roll[]} _rolls
+ * @param {object} [data]
+ * @param {Activity} [data.subject]  The activity that was rolled.
  */
-export function lendUserTargets() {
+export function lendUserTargets(_rolls, { subject } = {}) {
     if (!_override || _lent) return;
     const targets = game.user?.targets;
     if (!targets) return;
     _lent = Array.from(targets);
     Set.prototype.clear.call(targets);
     for (const token of (_lendTokens ?? _override)) Set.prototype.add.call(targets, token);
+    lendBlfxSource(subject?.actor);
 }
 
 /** Restore the user's own targets after `lendUserTargets`, again without hooks. */
 function returnUserTargets() {
+    _returnBlfxSource?.();
+    _returnBlfxSource = null;
     if (!_lent) return;
     const targets = game.user?.targets;
     if (targets) {
@@ -71,6 +85,40 @@ function returnUserTargets() {
         for (const token of _lent) if (!token.destroyed) Set.prototype.add.call(targets, token);
     }
     _lent = null;
+}
+
+/** Undoes `lendBlfxSource`, or null. */
+let _returnBlfxSource = null;
+
+/**
+ * Boss Loot FX looks up the attacker's token itself, in its `dnd5e.rollAttack` / `dnd5e.rollDamage` listener, through
+ * the helpers it publishes as `globalThis.blfx.helpers`. While the targets are lent, that lookup answers with `_from`.
+ * @param {Actor5e} actor  The attacker.
+ */
+function lendBlfxSource(actor) {
+    const helpers = globalThis.blfx?.helpers;
+    const original = helpers?.getTokenForActor;
+    const from = _from;
+    if (!from || from.destroyed || !actor || (typeof original !== "function")) return;
+    // It would turn this token toward the target (an option per actor), which fails without permission
+    if (!from.isOwner && from.actor?.flags?.["boss-loot-assets-premium"]?.customSettings?.flipToken) return;
+    const lent = function(subject, ...args) {
+        return (subject === actor) ? from : original.call(this, subject, ...args);
+    };
+    helpers.getTokenForActor = lent;
+    _returnBlfxSource = () => {
+        if (helpers.getTokenForActor === lent) helpers.getTokenForActor = original;
+    };
+}
+
+/**
+ * aa.getRequiredData: Automated Animations collected the token and targets of a roll (called from its
+ * `dnd5e.rollAttackV2` / `dnd5e.rollDamageV2` listeners). Its animation starts at `_from` instead.
+ * @param {object} data
+ */
+export function lendAutomatedAnimationsSource(data) {
+    if (!_lent || !_from || _from.destroyed) return;
+    if (data?.rollAttackHook || data?.rollDamageHook) data.token = _from;
 }
 
 /**
