@@ -69,6 +69,37 @@ Rules that happen when damage is applied, each with its own setting. They work h
 * **Recognized**: The official spells and abilities by their identifier, and others by the English wording of their description; content in other languages is recognized by identifier only. Homebrew: give an item the flag `flags.niks-dnd5e-tweaks.maxHpDrain` (`true`, or a damage type) or `flags.niks-dnd5e-tweaks.lifesteal` (`{ "type": "necrotic", "half": true, "temp": false }`), an effect the flag `flags.niks-dnd5e-tweaks.retaliation` (`{ "formula": "2d8", "type": "fire", "range": 5 }`) or `flags.niks-dnd5e-tweaks.endOnDamage` (`"end"` or `"wake"`). See [Homebrew Flags](#homebrew-flags).
 * **Not Included**: Blocked healing (*Chill Touch* and the like), *Aid*, *Warding Bond* and damage absorption (the golems).
 
+## Short & Long Rests
+
+### Hit Point Die Bonuses
+Hit Point Die rolls follow the items and traits that change them, wherever the die is rolled (the Short Rest dialog, the sheet or automatic spending).
+* **Periapt of Wound Closure** (equipped, and attuned) and **Blessing of Wound Closure**: the Hit Points regained from the die are doubled, Constitution modifier included.
+* **Durable** (2014 version): a Hit Point Die restores at least twice the Constitution modifier (minimum 2). The 2024 Durable has no such minimum; its Speedy Recovery is an activity of the feat.
+* **Black Blood Healing** (Verdan): a 1 or 2 on the die is rerolled once.
+* **Special Traits**: Characters get a *Hit Point Dice* section in their Special Traits with **Hit Point Die Bonus** (a number or formula, e.g. `1d4 + 2`), **Hit Point Die Advantage** and **Maximize Hit Point Dice**. They are flags (`flags.dnd5e.hitDieBonus`, `flags.dnd5e.hitDieAdvantage`, `flags.dnd5e.hitDieMaximize`), so Active Effects can set them too. Values set with Rest Recovery for 5E keep working.
+* The 2024 minimum of 1 Hit Point per die stays as D&D 5e has it. If another module already changed the Hit Point Die formula, only the bonus, Durable and the doubling are added.
+* **Recognized** by identifier (`periapt-of-wound-closure`, `blessing-of-wound-closure`, `durable`, `black-blood-healing`), or by the English name for items without one.
+* Changing the setting reloads the page.
+
+### Song of Rest & Chef
+A creature that spends Hit Point Dice during a Short Rest regains extra Hit Points at the end of the rest:
+* **Song of Rest** (Bard, 2014 rules): the bard's Song of Rest die (1d6 to 1d12 by level, from 2nd level). With several bards, the largest die counts.
+* **Chef** (2014 and 2024): 1d8, if the chef has Cook's Utensils.
+* **Who helps**: conscious members of the primary party (or, without one, the player characters), including the resting creature itself. Each bonus applies once per rest. Hearing the performance, eating the food and the chef's limit of 4 + Proficiency Bonus creatures are left to the table.
+* The dice are rolled with the rest, the healing is saved with it (up to the Hit Point maximum), and the rest's chat card shows the rolls with a line per bonus saying how many Hit Points it added.
+* **Recognized** by identifier (`song-of-rest`, `chef`, `cooks-utensils`), or by the English name for items without one.
+
+### Arcane Recovery & Natural Recovery
+The Short Rest dialog of a wizard with **Arcane Recovery**, or a Circle of the Land druid with **Natural Recovery**, lists the character's expended spell slots of levels 1 to 5 when the feature has a use left.
+* Tick the slots to recover. Their combined level can't go over the feature's limit (half the Wizard or Druid level, rounded up; an attuned **Arcane Grimoire** adds 1 to Arcane Recovery). The count is shown above the slots.
+* When the rest ends, the slots are recovered and the feature's use is spent (for the 2024 Natural Recovery, the use of its *Recover Spell Slots* activity). The rest's chat card lists the recovered slots.
+* A character with both features (a wizard and druid multiclass) gets a list for each.
+* Ticking nothing leaves the slots and the use alone, so the feature can still be used from the sheet.
+* **Recognized** by identifier (`arcane-recovery`, `natural-recovery`), or by the English name for items without one.
+
+### Resourceful
+Characters with **Resourceful** (2024 Human) gain Heroic Inspiration when they finish a Long Rest, unless they already have it. The rest's chat card says so. Recognized by the identifier `resourceful` or the English name.
+
 ## Encounter End
 
 ### Combat Experience Tracker

@@ -700,5 +700,18 @@
   "ND5T.Reroll.Refused.Points": "Keine Zaubereipunkte übrig.",
   "ND5T.Reroll.Refused.Newest": "Heldenhafte Inspiration wirkt nur auf deinen letzten Wurf.",
   "ND5T.Reroll.Refused.Dice": "Die Würfel auf der Karte haben sich geändert. Wähle noch einmal.",
-  "ND5T.Reroll.Refused.Cost": "Die Kosten konnten nicht bezahlt werden, daher wurde nichts neu gewürfelt."
+  "ND5T.Reroll.Refused.Cost": "Die Kosten konnten nicht bezahlt werden, daher wurde nichts neu gewürfelt.",
+
+  "ND5T.HitDieTraits.Section": "Trefferpunktwürfel",
+  "ND5T.HitDieTraits.Bonus.Name": "Bonus auf Trefferpunktwürfel",
+  "ND5T.HitDieTraits.Bonus.Hint": "Wird zu jedem Trefferpunktwürfel addiert, der zum Zurückerhalten von Trefferpunkten gewürfelt wird. Auch eine Formel, z. B. 1d4 + 2.",
+  "ND5T.HitDieTraits.Advantage.Name": "Vorteil auf Trefferpunktwürfel",
+  "ND5T.HitDieTraits.Advantage.Hint": "Trefferpunktwürfel werden zweimal gewürfelt, der höhere Wurf zählt.",
+  "ND5T.HitDieTraits.Maximize.Name": "Maximale Trefferpunktwürfel",
+  "ND5T.HitDieTraits.Maximize.Hint": "Trefferpunktwürfel zählen immer ihre höchste Zahl.",
+  "ND5T.ShortRestDice.Healed": "{feature} ({source}): +{applied} Trefferpunkte",
+  "ND5T.ShortRestDice.Capped": "{feature} ({source}): {total} gewürfelt, +{applied} Trefferpunkte (Maximum erreicht)",
+  "ND5T.SlotRecovery.Hint": "Verbrauchte Zauberplätze zum Wiederherstellen wählen: {used} von {budget} Graden.",
+  "ND5T.SlotRecovery.Note": "{feature}: {slots} wiederhergestellt.",
+  "ND5T.Resourceful.Note": "{feature}: erhält Heldenhafte Inspiration."
 }

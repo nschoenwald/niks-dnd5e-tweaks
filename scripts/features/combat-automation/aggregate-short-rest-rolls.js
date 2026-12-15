@@ -6,6 +6,7 @@
  *
  * @introduced v14.41.0
  * @updated v14.147.0 (Dropped the pre-6.0 message flag read)
+ * @updated v14.171.0 (one Hit Point Die per roll in the summary, whatever its formula)
  */
 import { MODULE_ID, log, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -547,10 +548,10 @@ export function initAggregateShortRestRolls() {
                 session.rolls.push(r);
                 session.lastRoll = r;
 
-                for (const die of (r.dice || [])) {
-                    const d = `d${die.faces}`;
-                    session.spentByDenom[d] = (session.spentByDenom[d] || 0) + (die.number || 1);
-                }
+                // One Hit Point Die per roll: rollHitDie writes the denomination it used into the config. Counting
+                // dice would count 2 for an advantage roll (2d8kh) and none for a maximized one.
+                const d = config?.denomination ?? (r.dice?.[0] ? `d${r.dice[0].faces}` : null);
+                if (d) session.spentByDenom[d] = (session.spentByDenom[d] || 0) + 1;
 
                 // Play 3D dice locally for the active player only (no chat broadcast)
                 if (game.dice3d?.showForRoll) {

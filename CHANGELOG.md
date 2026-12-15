@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.171.0] - 2026-12-15
+### Added
+- **Hit Point Die Bonuses**: Hit Point Die rolls now follow the items that change them. A worn Periapt of Wound Closure or the Blessing of Wound Closure doubles the Hit Points regained, Durable (2014) makes the minimum twice your Constitution modifier, and Black Blood Healing rerolls a 1 or 2. Characters also get a *Hit Point Dice* section in their Special Traits for a Hit Point Die bonus, advantage and maximized Hit Point Dice.
+- **Song of Rest & Chef**: A creature that spends Hit Point Dice during a Short Rest regains the extra Hit Points of a party bard's Song of Rest and of a Chef's food. The dice are rolled with the rest and shown on its chat card.
+- **Arcane Recovery & Natural Recovery**: Wizards and Circle of the Land druids pick the spell slots they recover right in the Short Rest dialog. The slots come back when the rest ends, and the feature's use is spent.
+- **Resourceful**: Characters with Resourceful (2024 Human) gain Heroic Inspiration when they finish a Long Rest.
+- These four are in the new **Short & Long Rests** section of the Combat Flow tab, and switch off while Rest Recovery for 5E is active.
+
+### Changed
+- **Aggregate Short Rest Hit Dice Rolls**: The summary counts one Hit Point Die per roll, also when the die is rolled with advantage or maximized.
+
 ## [14.170.1] - 2026-12-15
 ### Fixed
 - **Free Cast Spell Level Picker**: Spells cast without a spell slot can be upcast again when one of their consumption costs scales with the level (e.g. a resource that costs more at higher levels). The **Cast at Level** choice is only hidden on spells whose costs don't scale, such as *Mystic Arcanum*.

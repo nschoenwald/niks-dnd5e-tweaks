@@ -17,6 +17,7 @@
  * @updated v14.70.0 (system-independent entries moved to Nik's Foundry Tweaks; tab order, status picker condition check)
  * @updated v14.148.0 (every feature has a `kind`; Retroactive Advantage to Attack & Damage Rolls; Summons, Companions & Leveling and Fixes sections)
  * @updated v14.154.0 (list settings have type "Array" and array defaults)
+ * @updated v14.171.0 (Short & Long Rests section)
  */
 import { DEFAULT_HIDDEN_STATUSES, isSystemCondition } from "./features/canvas-tokens/condition-hud.js";
 import { overrideSchemaChoices } from "./utils/personal-override.js";
@@ -1518,6 +1519,66 @@ export function getSettingsSchema() {
                             keywords: ["Sleep", "Hypnotic Pattern", "Catnap", "Friends", "Drow Poison", "wake up", "takes damage", "Unconscious"],
                             name: "Effects That End on Damage",
                             hint: "When a creature takes damage, effects that end then are removed: Sleep, Hypnotic Pattern, Catnap, Friends, Sleep Breath and similar. Poisons and abilities that only knock it out (Drow Poison, Oil of Taggit, the Pseudodragon's Sting) remove just the Unconscious condition.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        }
+                    ]
+                },
+                {
+                    id: "rests",
+                    title: "Short & Long Rests",
+                    icon: "fa-solid fa-campground",
+                    settings: [
+                        {
+                            key: "enableHitDieBonuses",
+                            kind: "rules",
+                            introduced: "14.171.0",
+                            unavailableWith: "restRecovery",
+                            docs: "hit-point-die-bonuses",
+                            keywords: ["hit dice", "Hit Point Dice", "Periapt of Wound Closure", "Blessing of Wound Closure", "Durable", "Black Blood Healing", "Verdan", "special traits", "advantage", "maximize", "short rest"],
+                            name: "Hit Point Die Bonuses",
+                            hint: "Hit Point Die rolls follow the items that change them: a worn Periapt of Wound Closure or the Blessing of Wound Closure doubles the Hit Points regained, Durable (2014) makes the minimum twice the Constitution modifier, Black Blood Healing rerolls a 1 or 2. Characters get Special Traits for a Hit Point Die bonus, advantage and maximized Hit Point Dice. Changing this setting reloads the page.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            requiresReload: true
+                        },
+                        {
+                            key: "enableShortRestDice",
+                            kind: "rules",
+                            introduced: "14.171.0",
+                            unavailableWith: "restRecovery",
+                            docs: "song-of-rest--chef",
+                            keywords: ["Song of Rest", "Bard", "Chef", "Cook's Utensils", "Replenishing Meal", "short rest", "hit dice"],
+                            name: "Song of Rest & Chef",
+                            hint: "A creature that spends Hit Point Dice during a Short Rest regains the extra Hit Points of a bard's Song of Rest and of a Chef's food, if a conscious party member has the feature (the Chef also needs Cook's Utensils). The dice are rolled with the rest and shown on its chat card.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableSlotRecovery",
+                            kind: "rules",
+                            introduced: "14.171.0",
+                            unavailableWith: "restRecovery",
+                            docs: "arcane-recovery--natural-recovery",
+                            keywords: ["Arcane Recovery", "Natural Recovery", "Wizard", "Druid", "Circle of the Land", "Arcane Grimoire", "spell slots", "short rest"],
+                            name: "Arcane Recovery & Natural Recovery",
+                            hint: "The Short Rest dialog of a wizard or Circle of the Land druid with a use of Arcane Recovery or Natural Recovery left lists their expended spell slots. Picked slots, up to the feature's combined level and level 5, are recovered when the rest ends, and the use is spent.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableResourceful",
+                            kind: "rules",
+                            introduced: "14.171.0",
+                            unavailableWith: "restRecovery",
+                            docs: "resourceful",
+                            keywords: ["Resourceful", "Human", "Heroic Inspiration", "Inspiration", "long rest"],
+                            name: "Resourceful",
+                            hint: "Characters with Resourceful (2024 Human) gain Heroic Inspiration when they finish a Long Rest.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

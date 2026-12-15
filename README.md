@@ -71,6 +71,10 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Legendary Action Placeholders](https://nschoenwald.github.io/tweaks/combat-flow/#legendary-action-placeholders)** | Combat Flow | ✅ Enabled | No |
 | **[Encounter Difficulty](https://nschoenwald.github.io/tweaks/combat-flow/#encounter-difficulty)** | Combat Flow | ✅ Enabled | No |
 | **[Undead Fortitude Automation](https://nschoenwald.github.io/tweaks/combat-flow/#undead-fortitude-automation)** | Combat Flow | ✅ Enabled | No |
+| **[Hit Point Die Bonuses](https://nschoenwald.github.io/tweaks/combat-flow/#hit-point-die-bonuses)** | Combat Flow | ✅ Enabled | No |
+| **[Song of Rest & Chef](https://nschoenwald.github.io/tweaks/combat-flow/#song-of-rest--chef)** | Combat Flow | ✅ Enabled | No |
+| **[Arcane Recovery & Natural Recovery](https://nschoenwald.github.io/tweaks/combat-flow/#arcane-recovery--natural-recovery)** | Combat Flow | ✅ Enabled | No |
+| **[Resourceful](https://nschoenwald.github.io/tweaks/combat-flow/#resourceful)** | Combat Flow | ✅ Enabled | No |
 | **[Hit Point Maximum Reduction](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |
 | **[Lifesteal](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |
 | **[Retaliation Damage](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |

@@ -5696,3 +5696,17 @@ body.nd5t-no-target-warning .nd5t-ntw-question .nd5t-ntw-picker {
     margin-top: 0.25rem;
     font-style: italic;
 }
+
+/* ── Arcane Recovery & Natural Recovery (Short Rest dialog) ── */
+fieldset.nd5t-slot-recovery .hint {
+    margin: 0 0 0.25rem;
+}
+fieldset.nd5t-slot-recovery .nd5t-slot-recovery-pips {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+fieldset.nd5t-slot-recovery .nd5t-slot-recovery-pips input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin: 0;
+}

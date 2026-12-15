@@ -8,12 +8,14 @@
  * @updated v14.130.0 (canUseWeaponMasteries: NPCs through Nik's NPC Weapon Masteries)
  * @updated v14.134.0 (midiHandlesRangeCheck)
  * @updated v14.149.0 (compactCardsRetroAdvantage: Carolingian UI's retroactive advantage buttons)
+ * @updated v14.171.0 (isRestRecoveryActive)
  */
 
 const MIDI_ID = "midi-qol";
 const AC5E_ID = "automated-conditions-5e";
 const WM5E_ID = "wm5e";
 const NPC_MASTERIES_ID = "niks-npc-weapon-masteries";
+const REST_RECOVERY_ID = "rest-recovery";
 
 /**
  * Whether Automated Conditions 5e is active. It computes advantage / disadvantage for d20 rolls
@@ -22,6 +24,15 @@ const NPC_MASTERIES_ID = "niks-npc-weapon-masteries";
  */
 export function isAc5eActive() {
     return Boolean(game.modules.get(AC5E_ID)?.active);
+}
+
+/**
+ * Whether Rest Recovery for 5E is active. It replaces dnd5e's rest dialogs and automates Hit Point Die features,
+ * Song of Rest, Chef, Arcane / Natural Recovery and Resourceful itself.
+ * @returns {boolean}
+ */
+export function isRestRecoveryActive() {
+    return Boolean(game.modules.get(REST_RECOVERY_ID)?.active);
 }
 
 /**

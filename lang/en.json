@@ -714,5 +714,18 @@
   "ND5T.Reroll.Refused.Points": "No Sorcery Points left.",
   "ND5T.Reroll.Refused.Newest": "Heroic Inspiration only works on your latest roll.",
   "ND5T.Reroll.Refused.Dice": "The dice on the card have changed. Choose again.",
-  "ND5T.Reroll.Refused.Cost": "The cost could not be paid, so nothing was rerolled."
+  "ND5T.Reroll.Refused.Cost": "The cost could not be paid, so nothing was rerolled.",
+
+  "ND5T.HitDieTraits.Section": "Hit Point Dice",
+  "ND5T.HitDieTraits.Bonus.Name": "Hit Point Die Bonus",
+  "ND5T.HitDieTraits.Bonus.Hint": "Added to every Hit Point Die rolled to regain Hit Points. Can be a formula, e.g. 1d4 + 2.",
+  "ND5T.HitDieTraits.Advantage.Name": "Hit Point Die Advantage",
+  "ND5T.HitDieTraits.Advantage.Hint": "Hit Point Dice are rolled twice and the higher roll is used.",
+  "ND5T.HitDieTraits.Maximize.Name": "Maximize Hit Point Dice",
+  "ND5T.HitDieTraits.Maximize.Hint": "Hit Point Dice always count as their highest number.",
+  "ND5T.ShortRestDice.Healed": "{feature} ({source}): +{applied} Hit Points",
+  "ND5T.ShortRestDice.Capped": "{feature} ({source}): rolled {total}, +{applied} Hit Points (at maximum)",
+  "ND5T.SlotRecovery.Hint": "Choose expended spell slots to recover: {used} of {budget} combined levels.",
+  "ND5T.SlotRecovery.Note": "{feature}: recovered {slots}.",
+  "ND5T.Resourceful.Note": "{feature}: gains Heroic Inspiration."
 }
