@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.170.1] - 2026-12-15
+### Fixed
+- **Free Cast Spell Level Picker**: Spells cast without a spell slot can be upcast again when one of their consumption costs scales with the level (e.g. a resource that costs more at higher levels). The **Cast at Level** choice is only hidden on spells whose costs don't scale, such as *Mystic Arcanum*.
+
 ## [14.170.0] - 2026-12-14
 ### Changed
 - **Retroactive Advantage / Disadvantage** and **Retroactive Critical Hit**: Players now also see the buttons on rolls they can't change, such as those of other players. They can't be clicked there, but show at a glance whether a roll was made with Advantage or Disadvantage, or was a critical hit. Private and blind rolls don't show them.
