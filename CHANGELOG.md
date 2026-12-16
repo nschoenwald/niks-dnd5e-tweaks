@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.172.1] - 2026-12-16
+### Changed
+- **Armor Class on Hover**: Works with the hover label of the new Nik's DnD5e Cover module (a rewrite of Simple Cover 5e) the same way as with Simple Cover 5e: its cover icon moves into the AC label, and both labels sit next to each other on the same side.
+
 ## [14.172.0] - 2026-12-16
 ### Added
 - **Secret Death Saves**: Death saving throws of player characters can be kept secret. They are always rolled as a Blind GM Roll (only the GM sees the result, and players don't see their successes and failures on the sheet, also on Tidy5e sheets) or, if the GM chooses, as a Private GM Roll (the rolling player sees it too). A character stabilized by its third success keeps the three successes, so the GM sees it is stable and it isn't asked to roll again. Can also cover important NPCs. Off by default; in the *Hit Points, Death & Dying* section of the Combat Flow tab.

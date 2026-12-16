@@ -1,12 +1,13 @@
 /**
  * Feature: Armor Class on Hover
  * Description: Hovering a token shows its Armor Class in a label next to the token, styled like Foundry's ruler
- *              labels and Simple Cover 5e's distance label. When Simple Cover 5e shows its label on the same side,
- *              both labels sit next to each other, centered on the token together. Simple Cover's cover icon moves
- *              into the AC label, after the number.
+ *              labels and the hover label of Nik's DnD5e Cover (or Simple Cover 5e). When that label is on the same
+ *              side, both labels sit next to each other, centered on the token together. Its cover icon moves into
+ *              the AC label, after the number.
  *
  * @introduced v14.133.0
  * @updated v14.169.2 (4px from the token instead of 16px, Simple Cover's label beside it moves along)
+ * @updated v14.172.1 (Nik's DnD5e Cover's hover label, which keeps Simple Cover's markup and setting key)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 
@@ -32,6 +33,10 @@ import { debug, getSetting, isFeatureActive } from "../../context.js";
  * label goes (hover out, refresh), the icon goes back and the label is shown again, so Simple Cover's own cleanup and a
  * refreshed AC label find everything where they left it.
  *
+ * Nik's DnD5e Cover (a rewrite of Simple Cover 5e) builds the same label with the same classes, the same 16px gap and
+ * the same "hoverLabelPosition" setting, so everything below applies to it; it is preferred when both are active.
+ * "Simple Cover" below means whichever of the two is active.
+ *
  * Timing: Simple Cover appends and positions its label in one synchronous run after its template promise resolves.
  * The observer's callback is a microtask after that run, so the layout happens before the next paint: the icon never
  * shows in Simple Cover's label first.
@@ -41,7 +46,8 @@ import { debug, getSetting, isFeatureActive } from "../../context.js";
  * to show everything, the same rule dnd5e uses for showing AC on attack rolls).
  */
 
-const SC_ID = "simplecover5e";
+/** Modules with the hover label, preferred first. */
+const SC_IDS = ["niks-dnd5e-cover", "simplecover5e"];
 const SC_LABEL = ".waypoint-label.hover-distance-label";
 /** Space between the AC label and Simple Cover's label. */
 const GAP = 8;
@@ -195,11 +201,19 @@ function _getPosition() {
 }
 
 /**
+ * The active module with the hover label.
+ * @returns {string|null}
+ */
+function _getCoverModuleId() {
+    return SC_IDS.find(id => game.modules.get(id)?.active) ?? null;
+}
+
+/**
  * Simple Cover's hover label, on any side.
  * @returns {HTMLElement|null}
  */
 function _findSimpleCoverLabel() {
-    if (!game.modules.get(SC_ID)?.active) return null;
+    if (!_getCoverModuleId()) return null;
     return document.querySelector(`#hud #measurement ${SC_LABEL}`);
 }
 
@@ -212,7 +226,7 @@ function _getSimpleCoverLabel() {
     if (!label || label.classList.contains("hidden") || !label.style.getPropertyValue("--position-x")) return null;
     let side;
     try {
-        side = game.settings.get(SC_ID, "hoverLabelPosition");
+        side = game.settings.get(_getCoverModuleId(), "hoverLabelPosition");
     } catch {
         return null;
     }

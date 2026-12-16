@@ -470,7 +470,7 @@ export function getSettingsSchema() {
                             key: "hoverArmorClassPosition",
                             introduced: "14.133.0",
                             name: "Armor Class Label Position",
-                            hint: "Where the Armor Class label appears. Pick the same side as Simple Cover 5e's Hover Label Position to show both labels next to each other.",
+                            hint: "Where the Armor Class label appears. Pick the same side as the Label Position of Nik's DnD5e Cover (or Simple Cover 5e) to show both labels next to each other.",
                             type: "Select",
                             default: "above",
                             choices: [
@@ -899,9 +899,9 @@ export function getSettingsSchema() {
                             kind: "interface",
                             introduced: "14.133.0",
                             docs: "armor-class-on-hover",
-                            keywords: ["AC", "armor class", "hover", "label", "Simple Cover", "distance"],
+                            keywords: ["AC", "armor class", "hover", "label", "Simple Cover", "Nik's DnD5e Cover", "cover", "distance"],
                             name: "Armor Class on Hover",
-                            hint: "Hovering a token shows its Armor Class in a label above the token, styled like the ruler's distance labels. With Simple Cover 5e, its cover icon moves into the AC label, and its distance label sits next to the AC label when both are on the same side.",
+                            hint: "Hovering a token shows its Armor Class in a label above the token, styled like the ruler's distance labels. With Nik's DnD5e Cover (or Simple Cover 5e), its cover icon moves into the AC label, and its distance label sits next to the AC label when both are on the same side.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

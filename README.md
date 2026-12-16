@@ -157,7 +157,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 
 ## 🤝 Module Compatibility
 
-Works alongside midi-qol: features that would do the same job as midi-qol step back, the others keep working inside its workflows. Automated Conditions 5e, Automated Masteries 5e, Carolingian UI, Tidy 5e Sheets, Simple Cover 5e, Dice So Nice, Monk's modules and libWrapper are supported too. Details, including the midi-qol matrix: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
+Works alongside midi-qol: features that would do the same job as midi-qol step back, the others keep working inside its workflows. Automated Conditions 5e, Automated Masteries 5e, Carolingian UI, Tidy 5e Sheets, Nik's DnD5e Cover, Simple Cover 5e, Dice So Nice, Monk's modules and libWrapper are supported too. Details, including the midi-qol matrix: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
 
 ---
 
