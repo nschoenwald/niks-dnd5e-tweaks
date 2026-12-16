@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.173.0] - 2026-12-16
+### Added
+- **Armor Class on Hover**: When cover raises the AC, the label shows it as AC plus cover bonus, e.g. "AC 17+2" for Half Cover. With Nik's DnD5e Cover 14.1.3 or newer, the bonus follows the cover shown against your selected token.
+
 ## [14.172.2] - 2026-12-16
 ### Fixed
 - **Armor Class on Hover**: The cover icon no longer piles up in the AC label when the cover module refreshes its hover label (e.g. while tokens move).

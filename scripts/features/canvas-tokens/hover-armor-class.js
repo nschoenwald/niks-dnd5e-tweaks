@@ -9,6 +9,7 @@
  * @updated v14.169.2 (4px from the token instead of 16px, Simple Cover's label beside it moves along)
  * @updated v14.172.1 (Nik's DnD5e Cover's hover label, which keeps Simple Cover's markup and setting key)
  * @updated v14.172.2 (cover icons of a replaced label no longer pile up in the AC label)
+ * @updated v14.173.0 (AC with cover shown as "base+bonus", e.g. "17+2")
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 
@@ -38,6 +39,11 @@ import { debug, getSetting, isFeatureActive } from "../../context.js";
  * the same "hoverLabelPosition" setting, so everything below applies to it; it is preferred when both are active.
  * "Simple Cover" below means whichever of the two is active.
  *
+ * Cover bonus: AC raised by cover is shown as "base+bonus" ("17+2"). Nik's DnD5e Cover marks its label with the cover
+ * level it worked out against the selected token (`data-ndc-cover`); that level wins over a cover condition on the
+ * actor, since it is the cover the icon shows. Otherwise the condition's bonus (dnd5e's `ac.cover`) is split off.
+ * Total Cover adds nothing (the target can't be attacked directly), and an AC override is shown as is.
+ *
  * Timing: Simple Cover appends and positions its label in one synchronous run after its template promise resolves.
  * The observer's callback is a microtask after that run, so the layout happens before the next paint: the icon never
  * shows in Simple Cover's label first.
@@ -57,8 +63,11 @@ const TOKEN_GAP = 4;
 /** The same space in Simple Cover's own layout. */
 const SC_TOKEN_GAP = 16;
 
-/** @type {{token: Token|null, label: HTMLElement|null, coverHost: HTMLElement|null, coverIcons: HTMLElement[]}} */
-const _state = { token: null, label: null, coverHost: null, coverIcons: [] };
+/**
+ * @type {{token: Token|null, label: HTMLElement|null, ac: object|null, coverHost: HTMLElement|null,
+ *   coverIcons: HTMLElement[]}}
+ */
+const _state = { token: null, label: null, ac: null, coverHost: null, coverIcons: [] };
 
 let _observer = null;
 let _layoutQueued = false;
@@ -101,13 +110,41 @@ function _canSee(token) {
 }
 
 /**
- * The AC to show, or null.
+ * The AC to show, or null: the AC without cover and the cover bonus from a cover condition on the actor.
  * @param {Token} token
- * @returns {number|null}
+ * @returns {{base: number, cover: number, fixed: boolean}|null}
  */
 function _getArmorClass(token) {
-    const value = token.actor?.system?.attributes?.ac?.value;
-    return Number.isFinite(value) ? value : null;
+    const ac = token.actor?.system?.attributes?.ac;
+    const value = ac?.value;
+    if (!Number.isFinite(value)) return null;
+    // An override ignores cover (dnd5e)
+    if (Number.isFinite(ac.override)) return { base: value, cover: 0, fixed: true };
+    const cover = Number.isFinite(ac.cover) ? Math.max(ac.cover, 0) : 0;
+    return { base: Math.max(value - cover, 0), cover, fixed: false };
+}
+
+/** Cover levels of Nik's DnD5e Cover and the dnd5e conditions that give their AC bonus. */
+const COVER_STATUSES = { none: null, half: "coverHalf", threeQuarters: "coverThreeQuarters", total: null };
+
+/**
+ * Write the AC into the label: "17", or "17+2" with cover. The cover level of the cover module's label wins.
+ * @param {HTMLElement} label
+ * @param {HTMLElement|null} sc  The cover module's label.
+ */
+function _updateValue(label, sc) {
+    const value = label.querySelector(".total-measurement");
+    const ac = _state.ac;
+    if (!value || !ac) return;
+    let bonus = ac.cover;
+    const level = sc?.dataset.ndcCover;
+    if (!ac.fixed && Object.hasOwn(COVER_STATUSES, level)) {
+        const id = COVER_STATUSES[level];
+        bonus = id ? (Number(CONFIG.DND5E.statusEffects[id]?.coverBonus) || 0) : 0;
+    }
+    const lang = game.i18n.lang;
+    const text = bonus ? `${ac.base.toLocaleString(lang)}+${bonus.toLocaleString(lang)}` : ac.base.toLocaleString(lang);
+    if (value.textContent !== text) value.textContent = text;
 }
 
 /**
@@ -144,12 +181,12 @@ function _show(token) {
     icon.textContent = game.i18n.localize("DND5E.AC");
     const value = document.createElement("span");
     value.classList.add("total-measurement");
-    value.textContent = ac.toLocaleString(game.i18n.lang);
     label.append(icon, value);
     hud.append(label);
 
     _state.token = token;
     _state.label = label;
+    _state.ac = ac;
     _observe(hud);
     _layout();
 }
@@ -162,6 +199,7 @@ function _remove() {
     _state.label?.remove();
     _state.label = null;
     _state.token = null;
+    _state.ac = null;
     _restoreSimpleCover();
 }
 
@@ -299,6 +337,8 @@ function _layout() {
     const { token, label } = _state;
     if (!token || !label?.isConnected) return;
     _adoptCoverIcons(label);
+    // Before measuring: the text decides the label's width
+    _updateValue(label, _findSimpleCoverLabel());
     const uiScale = canvas.dimensions?.uiScale ?? 1;
     const center = token.center ?? { x: token.x, y: token.y };
     const position = _getPosition();
