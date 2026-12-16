@@ -28,6 +28,7 @@ import { isActorDead, removeBloodiedEffect } from "./features/combat-automation/
 import { refreshRetroactiveAdvantage } from "./features/ui-visuals/retroactive-advantage.js";
 import { refreshRetroactiveCritical } from "./features/combat-automation/retroactive-critical/index.js";
 import { refreshEncounterDifficulty } from "./features/combat-automation/encounter-difficulty.js";
+import { refreshSecretDeathSaves } from "./features/combat-automation/secret-death-saves.js";
 
 /** Spell Slots Expend Left to Right: world setting and personal override. */
 function onSpellSlotsChange() {
@@ -141,5 +142,8 @@ export const SETTING_HANDLERS = Object.freeze({
         refreshRetroactiveCritical();
     },
     enableRetroactiveCritical: () => refreshRetroactiveCritical(),
-    enableEncounterDifficulty: () => refreshEncounterDifficulty()
+    enableEncounterDifficulty: () => refreshEncounterDifficulty(),
+    enableSecretDeathSaves: () => refreshSecretDeathSaves(),
+    secretDeathSaves_mode: () => refreshSecretDeathSaves(),
+    secretDeathSaves_npcs: () => refreshSecretDeathSaves()
 });

@@ -52,6 +52,14 @@ Configurable status overlays (Unconscious, Dead, None) and combat tracker action
 ### Prompt for Death Saves
 Automatically prompts the owning player with the death save dialog at the start of their turn when at 0 HP. If several players own the character, only one gets the dialog: the player whose character it is, otherwise one of the owners. Whispers a fallback card to the GM if no owner is online.
 
+### Secret Death Saves
+Death saving throws of player characters are always rolled as a **Blind GM Roll** or a **Private GM Roll**, however they are rolled: from the sheet, without the dialog, or from **Prompt for Death Saves**. The roll dialog has no Roll Mode choice for them.
+* **Blind GM Roll** (default): Only the GM sees the roll and its result. The player sees neither, and their character sheet hides the successes and failures (also on Tidy5e sheets). The chat card doesn't say whether the character is stable or has died; the Dead status on the token still shows a death.
+* **Private GM Roll**: The rolling player and the GM see the roll and its result; other players don't. The sheet shows the successes and failures as usual.
+* **Stable**: A character stabilized by its third success keeps the three successes on its sheet instead of resetting them, so the GM sees at a glance that it is stable, and it isn't asked to roll again. Healing resets them as usual. When a stable character gains a failure (midi-qol adds one for damage at 0 Hit Points), the successes reset, as it is dying again.
+* *Sub-settings*: **Death Save Roll Mode** (Blind or Private) and **Include NPCs**, which also covers the death saves of important NPCs.
+* A player can't reroll a death save they can't see (e.g. with Heroic Inspiration); the GM still can, from the card.
+
 ### Undead Fortitude Automation
 When damage would reduce a creature with **Undead Fortitude** (Zombies, Ogre Zombies and the like) to 0 HP, it rolls a Constitution saving throw with a DC of 5 + the damage taken. On a success it stays at 1 HP; on a failure it drops to 0 HP. Radiant damage and critical hits skip the save, and the GM gets a whispered note saying why.
 * **While the save is rolled** the creature stays at 1 HP, so Dead status, defeated marks and other 0 HP automation only happen once the save has failed. Cancelling the roll dialog counts as a failure.

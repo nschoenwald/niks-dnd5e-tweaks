@@ -92,6 +92,7 @@ import { initAutoEndClassFeatures } from "./features/combat-automation/auto-end-
 import { initDisableActiveEffectExpiry } from "./features/combat-automation/disable-active-effect-expiry.js";
 import { initAutoStatusZeroHP } from "./features/combat-automation/auto-status-zero-hp.js";
 import { initDeathSavePrompt } from "./features/combat-automation/death-save-prompt.js";
+import { initSecretDeathSaves } from "./features/combat-automation/secret-death-saves.js";
 import { initSuppressBloodiedDead } from "./features/combat-automation/suppress-bloodied-dead.js";
 import { initCombatExpTracker } from "./features/combat-automation/combat-exp-tracker.js";
 import { initEncounterDifficulty } from "./features/combat-automation/encounter-difficulty.js";
@@ -197,6 +198,7 @@ Hooks.once("setup", () => {
     initAlertInitiativeSwap();
     initInitiativeSync();
     initDeathSavePrompt();
+    initSecretDeathSaves();
     initAutoStatusZeroHP();
     initLegendaryActionPlaceholders();
     initTemplateGridSnap();

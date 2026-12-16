@@ -5710,3 +5710,14 @@ fieldset.nd5t-slot-recovery .nd5t-slot-recovery-pips input[type="checkbox"] {
     flex: 0 0 auto;
     margin: 0;
 }
+
+/* ── Secret Death Saves (blind mode, non-GM clients) ── */
+/* Hidden, not removed, so the death tray keeps its layout and the roll button its place */
+body.nd5t-secret-death-saves .dnd5e2.sheet.actor.character .death-tray .death-saves .pips,
+body.nd5t-secret-death-saves .tidy5e-sheet.actor.character [data-tidy-sheet-part="death-save-successes"],
+body.nd5t-secret-death-saves .tidy5e-sheet.actor.character [data-tidy-sheet-part="death-save-failures"],
+body.nd5t-secret-death-saves-npcs .dnd5e2.sheet.actor.npc .death-saves .results,
+body.nd5t-secret-death-saves-npcs .tidy5e-sheet.actor.npc [data-tidy-sheet-part="death-save-successes"],
+body.nd5t-secret-death-saves-npcs .tidy5e-sheet.actor.npc [data-tidy-sheet-part="death-save-failures"] {
+    visibility: hidden;
+}

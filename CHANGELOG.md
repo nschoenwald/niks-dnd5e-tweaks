@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.172.0] - 2026-12-16
+### Added
+- **Secret Death Saves**: Death saving throws of player characters can be kept secret. They are always rolled as a Blind GM Roll (only the GM sees the result, and players don't see their successes and failures on the sheet, also on Tidy5e sheets) or, if the GM chooses, as a Private GM Roll (the rolling player sees it too). A character stabilized by its third success keeps the three successes, so the GM sees it is stable and it isn't asked to roll again. Can also cover important NPCs. Off by default; in the *Hit Points, Death & Dying* section of the Combat Flow tab.
+
 ## [14.171.0] - 2026-12-15
 ### Added
 - **Hit Point Die Bonuses**: Hit Point Die rolls now follow the items that change them. A worn Periapt of Wound Closure or the Blessing of Wound Closure doubles the Hit Points regained, Durable (2014) makes the minimum twice your Constitution modifier, and Black Blood Healing rerolls a 1 or 2. Characters also get a *Hit Point Dice* section in their Special Traits for a Hit Point Die bonus, advantage and maximized Hit Point Dice.

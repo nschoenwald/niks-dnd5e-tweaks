@@ -1438,6 +1438,42 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "enableSecretDeathSaves",
+                            kind: "rules",
+                            introduced: "14.172.0",
+                            docs: "secret-death-saves",
+                            keywords: ["death saving throw", "blind", "private", "GM roll", "hidden", "stable", "dying", "0 HP"],
+                            name: "Secret Death Saves",
+                            hint: "Death saving throws of player characters are always rolled as Blind or Private GM Rolls, and a stabilized character keeps its three successes.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "world"
+                        },
+                        {
+                            key: "secretDeathSaves_mode",
+                            introduced: "14.172.0",
+                            name: "Death Save Roll Mode",
+                            hint: "Blind: only the GM sees the roll and its result, and players don't see the successes and failures on the sheet. Private: the roller sees them too.",
+                            type: "Select",
+                            default: "blind",
+                            choices: [
+                                { value: "blind", label: "Blind GM Roll" },
+                                { value: "private", label: "Private GM Roll" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableSecretDeathSaves"
+                        },
+                        {
+                            key: "secretDeathSaves_npcs",
+                            introduced: "14.172.0",
+                            name: "Include NPCs",
+                            hint: "Also applies to the death saves of NPCs (important NPCs).",
+                            type: "Boolean",
+                            default: false,
+                            scope: "world",
+                            parentKey: "enableSecretDeathSaves"
+                        },
+                        {
                             key: "enableUndeadFortitude",
                             kind: "rules",
                             introduced: "14.65.0",
