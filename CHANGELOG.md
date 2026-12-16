@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.172.2] - 2026-12-16
+### Fixed
+- **Armor Class on Hover**: The cover icon no longer piles up in the AC label when the cover module refreshes its hover label (e.g. while tokens move).
+
 ## [14.172.1] - 2026-12-16
 ### Changed
 - **Armor Class on Hover**: Works with the hover label of the new Nik's DnD5e Cover module (a rewrite of Simple Cover 5e) the same way as with Simple Cover 5e: its cover icon moves into the AC label, and both labels sit next to each other on the same side.

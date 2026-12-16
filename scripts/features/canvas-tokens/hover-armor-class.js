@@ -8,6 +8,7 @@
  * @introduced v14.133.0
  * @updated v14.169.2 (4px from the token instead of 16px, Simple Cover's label beside it moves along)
  * @updated v14.172.1 (Nik's DnD5e Cover's hover label, which keeps Simple Cover's markup and setting key)
+ * @updated v14.172.2 (cover icons of a replaced label no longer pile up in the AC label)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 
@@ -239,8 +240,10 @@ function _getSimpleCoverLabel() {
  */
 function _adoptCoverIcons(label) {
     const sc = _findSimpleCoverLabel();
-    // Simple Cover replaced its label (another hover): the old icons went with the old label
+    // The cover module replaced its label (another hover, or a refresh): the icons taken from the old label belong
+    // to a label that is gone, so they go too (otherwise every refresh added one more icon to the AC label)
     if (_state.coverHost && (_state.coverHost !== sc)) {
+        for (const icon of _state.coverIcons) icon.remove();
         _state.coverHost = null;
         _state.coverIcons = [];
     }
