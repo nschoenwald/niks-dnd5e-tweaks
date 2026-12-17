@@ -2611,6 +2611,18 @@ export function getSettingsSchema() {
                             ],
                             scope: "world",
                             parentKey: "enableProneRotation"
+                        },
+                        {
+                            key: "enableConditionImmunityNotice",
+                            kind: "interface",
+                            introduced: "14.174.0",
+                            docs: "condition-immunity-notice",
+                            keywords: ["immune", "immunity", "condition immunities", "status", "notification"],
+                            name: "Condition Immunity Notice",
+                            hint: "When you apply a condition to a creature that is immune to it, a notification says so. The system keeps the condition on the creature without effect and doesn't tell you.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         }
                     ]
                 },

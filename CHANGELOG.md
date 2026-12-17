@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.174.0] - 2026-12-18
+### Added
+- **Condition Immunity Notice**: Applying a condition to a creature that is immune to it now shows a notification. D&D 5e keeps such a condition on the creature without effect and didn't say anything. On by default, in the *Conditions* section of the Conditions & Effects tab.
+
 ## [14.173.2] - 2026-12-17
 ### Fixed
 - **Legendary Action Placeholders**: Removing creatures from a combat no longer leaves several placeholders in a row: the extra ones are removed. When the last legendary creature is removed, all placeholders go with it.

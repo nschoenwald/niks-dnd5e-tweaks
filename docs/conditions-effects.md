@@ -64,6 +64,9 @@ Automatically tilts tokens when given the Prone, Unconscious or Dead condition, 
 * **Rotation**: Prone & Unconscious and Dead each have their own setting: 90° clockwise (the default for both) or 90° counter-clockwise. Dead wins when a creature has both. Changing a setting turns the tokens on the scene the GM is viewing right away; other scenes follow when the GM opens them.
 * **Manual rotations are kept**: A token you rotated yourself (for example to 180°) isn't turned back upright.
 
+### Condition Immunity Notice
+D&D 5e lets you apply a condition to a creature that is immune to it without a word: the condition sits on the creature but does nothing. Now whoever applies it gets a notification, for example "Skeleton is immune to Poisoned. The condition has no effect.", whether it was applied from the Token HUD or from a chat card's effects. With Nik's Effects Panel 14.11.0 or newer, the panel shows such a condition with a shield, marked as suppressed by immunity.
+
 ## Concentration & Incapacitation
 
 ### Auto-Roll / Prompt Concentration Saves

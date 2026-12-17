@@ -451,6 +451,7 @@
   "ND5T.DamagePrompt.ApplyFailed": "Failed to apply the damage. See the console for details.",
   "ND5T.DeathSavePrompt.ActorNotFound": "Could not find the creature for the death saving throw.",
   "ND5T.AutoRollInitiative.CombatantNotFound": "Could not find this combatant in the active combat.",
+  "ND5T.ConditionImmunity.Notice": "{name} is immune to {conditions}. The condition has no effect.",
   "ND5T.ProneRules.NeedsMovement": "Prone: {name} needs {cost} {units} of movement to stand up but has only {left} {units} left this turn.",
   "ND5T.ProneRules.SpeedZero": "Prone: {name} has a Speed of 0 and can't stand up.",
   "ND5T.ProneRules.GMOverride": "{reason} Removed anyway because you are the GM.",

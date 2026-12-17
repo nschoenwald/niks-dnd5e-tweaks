@@ -78,6 +78,7 @@ import { initLevelChangeResources } from "./features/utilities/level-change-reso
 import { initUndeadFortitude } from "./features/combat-automation/undead-fortitude.js";
 import { initDamageHooks } from "./features/combat-automation/damage-hooks/index.js";
 import { initProneRules } from "./features/combat-automation/prone-rules.js";
+import { initConditionImmunityNotice } from "./features/combat-automation/condition-immunity-notice.js";
 import { initConditionRollModes } from "./features/combat-automation/condition-roll-modes.js";
 import { initRangedCloseCombat } from "./features/combat-automation/ranged-close-combat.js";
 import { initLongRangeDisadvantage } from "./features/combat-automation/long-range-disadvantage.js";
@@ -301,6 +302,7 @@ Hooks.once("setup", () => {
     initWeaponMasteries();
     initDamageFeats();
     initProneRules();
+    initConditionImmunityNotice();
     initFastestMovementAction();
     initConditionRollModes();
     // Before Ranged Attacks in Close Combat: it may switch a thrown weapon's attack mode, which that check reads
