@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.173.2] - 2026-12-17
+### Fixed
+- **Legendary Action Placeholders**: Removing creatures from a combat no longer leaves several placeholders in a row: the extra ones are removed. When the last legendary creature is removed, all placeholders go with it.
+- **Aggregate Short Rest Hit Dice Rolls**: Clicking the roll button again while a Hit Point Die is still being rolled no longer starts another roll. Overlapping rolls could roll more dice than the character has, while spending fewer Hit Dice and restoring fewer Hit Points than they showed (e.g. 27 dice on the card, 15 spent). Extra clicks are now ignored.
+
 ## [14.173.1] - 2026-12-17
 ### Changed
 - **Auto-Collapse Damage Trays for GM**: Healing and temporary HP rolls whose targets all belong to connected players now collapse the GM's tray too, whoever rolled them (e.g. a cleric's *Mass Cure Wounds* on the party). The players apply the healing themselves.

@@ -40,6 +40,8 @@
  * @updated v14.155.1 (split into a folder)
  * @updated v14.163.1 (Placeholders where only hidden legendary creatures may act are hidden too, and follow later
  *   hiding / revealing of creatures)
+ * @updated v14.173.2 (Removing creatures removes placeholders left back to back, and all of them with the last
+ *   legendary creature; `queuePlaceholderCleanUp` in sync.js)
  *
  * Visibility (with "Show Placeholders to Players" on, `isPlaceholderSecret`): a placeholder is hidden when every
  * creature it follows is hidden, or when every legendary creature that may act during it is hidden. The sync below
@@ -58,6 +60,11 @@
  * index, so a placeholder inserted before it would move the turn to another combatant (and correcting `turn`
  * afterwards would fire every updateCombat handler, e.g. midi-qol untargets all tokens). So groups that already had
  * their turn this round wait: the sync runs again when the round changes and adds theirs then.
+ *
+ * Removals (`queuePlaceholderCleanUp`, active GM only): when creatures are removed from the combat, placeholders that
+ * now follow each other directly (turn order wraps) are removed except the first, and all of them once no legendary
+ * creature is left. Deleting combatants keeps the current turn on its combatant (core's
+ * `Combatant._preDeleteOperation`), or moves it to the next one when the current turn was a removed placeholder.
  */
 import { MODULE_ID, getSetting, debug } from "../../../context.js";
 import { getSummonLeader } from "../summon-initiative.js";
@@ -65,7 +72,7 @@ import { PLACEHOLDER_OFFSET, TIE_BREAKER_STEP, canActAfter, _coreGroup, getPlace
 import { isSkippablePlaceholder, hasRemainingLegendaryActions, isLegendaryPlaceholderTurn } from "./turns.js";
 import { isLegendaryCombatant } from "./uses.js";
 import { wrapCombatMethods } from "./markers.js";
-import { handleActiveEffectChange, queuePlaceholderSync, resolveIcon, startingCombats } from "./sync.js";
+import { handleActiveEffectChange, queuePlaceholderSync, queuePlaceholderCleanUp, resolveIcon, startingCombats } from "./sync.js";
 
 export function initLegendaryActionPlaceholders() {
     // 1. Wrap nextTurn / previousTurn on Combat document class to automatically skip placeholders
@@ -163,6 +170,8 @@ export function initLegendaryActionPlaceholders() {
     Hooks.on("deleteCombatant", c => {
         invalidateLegendaryCache(c.combat);
         if (c.combat?.isView && isLegendaryPlaceholderTurn(c.combat)) c.combat._updateTurnMarkers();
+        // Placeholders left back to back, or without any legendary creature, have nothing to track any more
+        if (!isPlaceholder(c)) queuePlaceholderCleanUp(c.combat);
     });
     Hooks.on("updateCombatant", (c, changed, options) => {
         // Hiding or revealing a creature can change which placeholders players may see

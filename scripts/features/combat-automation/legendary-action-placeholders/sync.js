@@ -65,6 +65,60 @@ export function queuePlaceholderSync(combat) {
     }, 250));
 }
 
+/** Pending placeholder clean-ups, by combat id: several creatures removed at once are handled together. */
+const _pendingCleanUps = new Map();
+
+/**
+ * Queue a placeholder clean-up after creatures were removed from a combat (active GM). See `_cleanUpPlaceholders`.
+ * @param {Combat} [combat]
+ */
+export function queuePlaceholderCleanUp(combat) {
+    if (!combat || !game.users.activeGM?.isSelf || !getSetting("enableLegendaryActionPlaceholders")) return;
+    clearTimeout(_pendingCleanUps.get(combat.id));
+    _pendingCleanUps.set(combat.id, setTimeout(() => {
+        _pendingCleanUps.delete(combat.id);
+        _cleanUpPlaceholders(combat)
+            .catch(err => console.error(`${MODULE_ID} | Failed to remove legendary action placeholders:`, err));
+    }, 100));
+}
+
+/**
+ * Remove the placeholders that removed creatures left without a purpose:
+ * - every placeholder, when no legendary creature is left in the combat;
+ * - otherwise all but the first of placeholders that now follow each other directly in turn order (the first one
+ *   follows the creature still before it). Turn order wraps: placeholders at the top of the order count as following
+ *   one at the bottom.
+ * Defeated legendary creatures still in the combat count: removing them is what ends their placeholders.
+ * @param {Combat} combat
+ * @returns {Promise<void>}
+ */
+async function _cleanUpPlaceholders(combat) {
+    if (combat.destroyed || !game.combats?.has(combat.id) || !game.users.activeGM?.isSelf) return;
+    invalidateLegendaryCache(combat);
+    const turns = combat.combatants.contents.sort(combat._sortCombatants);
+    const placeholders = turns.filter(c => isPlaceholder(c));
+    if (!placeholders.length) return;
+
+    let remove;
+    if (!turns.some(c => !isPlaceholder(c) && isLegendaryCombatant(c))) remove = placeholders;
+    else {
+        remove = turns.filter((c, i) => isPlaceholder(c) && (i > 0) && isPlaceholder(turns[i - 1]));
+        // Wrapping around: placeholders at the top directly follow one at the bottom
+        if (isPlaceholder(turns.at(-1))) {
+            for (const c of turns) {
+                if (!isPlaceholder(c)) break;
+                if (c !== turns.at(-1) && !remove.includes(c)) remove.push(c);
+            }
+        }
+        // Never all of them: with only placeholders left there is nothing to follow anyway
+        if (remove.length === placeholders.length) remove = remove.slice(1);
+    }
+    const ids = remove.map(c => c.id).filter(id => combat.combatants.has(id));
+    if (!ids.length) return;
+    debug(`Legendary Action Placeholders | Removing ${ids.length} placeholders from combat ${combat.id} after creatures left it.`);
+    await combat.deleteEmbeddedDocuments("Combatant", ids, { nd5tPlaceholderSync: true });
+}
+
 /**
  * Add the placeholders a started combat is missing, e.g. after a legendary creature (or any creature after whose turn
  * one may act) joined it. See "Later additions" in the header.

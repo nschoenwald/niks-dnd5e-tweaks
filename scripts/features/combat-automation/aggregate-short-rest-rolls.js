@@ -7,6 +7,7 @@
  * @introduced v14.41.0
  * @updated v14.147.0 (Dropped the pre-6.0 message flag read)
  * @updated v14.171.0 (one Hit Point Die per roll in the summary, whatever its formula)
+ * @updated v14.173.2 (a roll started while the actor's previous one is still running is ignored)
  */
 import { MODULE_ID, log, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -536,6 +537,28 @@ export function initAggregateShortRestRolls() {
             return wrapped(config, dialog, message);
         }
 
+        // One roll at a time. dnd5e's dialog starts rollHitDie on every click without waiting for the previous one,
+        // and rollHitDie writes `spent + 1` and `hp + healing` from the values it read before rolling: overlapping
+        // rolls overwrite each other's updates and can roll more dice than the actor has. Seen live: 27 rolls
+        // recorded, 15 Hit Dice spent, for a character with 19. Clicks made while a roll is running are ignored.
+        if (session.rolling) {
+            debug(`Aggregate Short Rest | Ignored a hit die roll for ${this.name}: the previous one is still running.`);
+            return null;
+        }
+        session.rolling = true;
+        try {
+            return await _rollInSession.call(this, session, wrapped, config, dialog, message);
+        } finally {
+            session.rolling = false;
+        }
+    }, "WRAPPER");
+    log("Aggregate Short Rest | Successfully wrapped Actor5e.prototype.rollHitDie");
+
+    /**
+     * Roll one hit die for a rest session, without its chat card.
+     * @this {Actor5e}
+     */
+    async function _rollInSession(session, wrapped, config, dialog, message) {
         // Suppress individual chat card creation directly via messageConfig
         const messageConfig = foundry.utils.mergeObject(message || {}, { create: false });
         messageConfig.create = false;
@@ -565,8 +588,7 @@ export function initAggregateShortRestRolls() {
         }
 
         return rolls;
-    }, "WRAPPER");
-    log("Aggregate Short Rest | Successfully wrapped Actor5e.prototype.rollHitDie");
+    }
 
     // =========================================================================
     // 2. Hook: dnd5e.preShortRest — Pre-initialize session when short rest starts

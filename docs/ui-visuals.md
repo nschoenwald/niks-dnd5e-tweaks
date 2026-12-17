@@ -55,6 +55,7 @@ Fixes chat log spam during short rests when characters roll multiple hit dice:
 * **Targeted 3D Dice (Dice So Nice)**: When rolling hit dice in the dialog, 3D dice animate in real-time only on the active player's screen, preserving tactile rolling satisfaction without cluttering other players' views or re-animating all dice at the end.
 * **Consolidated Tiny Changelogs**: When `niks-tiny-changelogs` is active, suppresses individual per-roll messages and outputs exactly two consolidated entries: one for total Hit Dice expended and one for total HP gained.
 * **Anti-Cheat & Save-Scumming Prevention**: Hit dice and HP changes are committed to the database immediately on every roll. Closing or canceling the short rest dialog after rolling dice immediately posts the aggregated card and changelogs for the dice rolled, preventing roll-fishing or re-rolling bad outcomes.
+* **One Roll at a Time**: A click on the roll button while a Hit Point Die is still being rolled is ignored, so quick clicks can't roll more dice than the character has or lose Hit Point and Hit Dice updates.
 
 ## Sheets & Items
 
