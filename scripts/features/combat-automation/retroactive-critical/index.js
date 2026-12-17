@@ -1,9 +1,10 @@
 /**
  * Feature: Retroactive Critical Hit
- * Description: A button beside the total of an attack's damage card that changes the roll to a critical hit or back to a normal one, keeping the dice already rolled.
+ * Description: A button left of the total of an attack's damage card that changes the roll to a critical hit or back to a normal one, keeping the dice already rolled.
  *
  * @introduced v14.169.0
  * @updated v14.170.0 (players who can't change the damage see the button read-only)
+ * @updated v14.173.1 (left of the total; with Show Only on Hover it is faded instead of hidden)
  */
 
 /*
@@ -141,7 +142,7 @@ function _onRender(message, html) {
         setTimeout(() => { button.disabled = false; }, 2000);
         _request(message, !critical);
     });
-    total.after(button);
+    total.before(button);
 }
 
 /**

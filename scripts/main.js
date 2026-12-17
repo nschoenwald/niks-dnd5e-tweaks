@@ -125,6 +125,7 @@ import { initFixBrowserLevelPrerequisite } from "./features/patches/fix-browser-
 import { initFixTeleportDamageActivity } from "./features/patches/fix-teleport-damage-activity.js";
 import { initFixDuplicateAppliedEffects } from "./features/patches/fix-duplicate-applied-effects.js";
 import { initFixChangedRollOutcomes } from "./features/patches/fix-changed-roll-outcomes.js";
+import { initFixRulerElevationNaN } from "./features/patches/fix-ruler-elevation-nan.js";
 
 // Nik's Foundry Tweaks: dashboard registration and extensions
 import { coreApi, registerWithCore, warnIfCoreMissing } from "./core-integration.js";
@@ -277,6 +278,7 @@ Hooks.once("setup", () => {
     initFixTeleportDamageActivity();
     initFixDuplicateAppliedEffects();
     initFixChangedRollOutcomes();
+    initFixRulerElevationNaN();
 
     // Utilities
     initActorItemDragBehavior();

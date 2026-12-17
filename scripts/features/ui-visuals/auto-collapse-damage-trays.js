@@ -1,8 +1,8 @@
 /**
  * Feature: Auto-Collapse Damage Trays (GM & Players)
  * Description: Automatically collapses damage and healing application trays on chat cards when they are not actionable:
- * - For GMs: Collapses when a hostile NPC's roll targets only player characters whose players are connected
- *   (delegating application to the players). A usage card's effect tray collapses when every target belongs to a
+ * - For GMs: Collapses when a hostile NPC's roll, or any healing / temporary HP roll, targets only player characters
+ *   whose players are connected (delegating application to the players). A usage card's effect tray collapses when every target belongs to a
  *   connected player and dnd5e's "Allow Players to Apply Effects" is on.
  * - For Players: Collapses when no targeted tokens are owned by the current player (such as damage rolls targeting NPCs).
  * - For Healing / Temp HP: Never collapsed for players when aimed at enemy NPCs (assumed combat mistargets); the tray
@@ -15,6 +15,7 @@
  *                     trays; one wrapper instead of three render paths; no cached decisions; shared tray helper;
  *                     GM effect trays collapse when the players apply the effects themselves)
  * @updated v14.154.0 (effect trays of Self Effect Application's self cards are left to that feature)
+ * @updated v14.173.1 (GM: healing / temporary HP on connected players' characters collapses too, whoever rolled it)
  */
 import { getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -30,7 +31,8 @@ import { isSelfEffectCard } from "../combat-automation/self-effect-application.j
  * (`dnd5e.allowPlayerDamageTray`) is enabled, players apply damage and healing to their own tokens themselves.
  *
  * - GM: a hostile monster's damage tray is clutter when every creature it hit belongs to a connected player who
- *   applies it. With an ally NPC among the targets, or a player offline, the GM still needs the tray.
+ *   applies it. With an ally NPC among the targets, or a player offline, the GM still needs the tray. The same goes
+ *   for healing and temporary HP, whoever rolled it (a cleric's Mass Cure Wounds on the party).
  * - GM, effect trays: with dnd5e's "Allow Players to Apply Effects" on, each player sees a usage card's effect tray
  *   when they own one of its targets and applies its effects to their own tokens (dnd5e skips unowned targets). When
  *   every target belongs to a connected player, whoever cast it, the players apply them and the GM's tray collapses.
@@ -124,13 +126,16 @@ function isPlayerHealingAimedAtNpc(message, targets) {
 }
 
 /**
- * Whether the GM's tray should collapse: a hostile NPC's roll whose targets all belong to connected players.
+ * Whether the GM's tray should collapse: a hostile NPC's roll, or a healing / temporary HP roll from anyone, whose
+ * targets all belong to connected players.
  * @param {ChatMessage5e} message
  * @param {Actor5e[]} targets
  * @returns {boolean}
  */
 function _gmShouldCollapse(message, targets) {
     if (!getSetting("enableAutoCollapseHostileDamageTrays") || !targets.length) return false;
+    // The players heal their own characters, whoever cast it
+    if (isHealingOrTempHpRoll(message)) return _allPlayersConnected(targets);
     const source = _sourceActor(message);
     if (!source || source.hasPlayerOwner) return false;
     let token = null;

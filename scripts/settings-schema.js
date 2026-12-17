@@ -785,7 +785,7 @@ export function getSettingsSchema() {
                             docs: "auto-collapse-hostile--unowned-damage--healing-trays",
                             keywords: ["damage tray", "apply damage"],
                             name: "Auto-Collapse Hostile Damage Trays for GM",
-                            hint: "Automatically collapses damage and healing application trays for the GM when rolls from hostile NPCs target only player characters whose players are connected, and DnD5e's 'Allow Players to Apply Damage' setting is enabled. With DnD5e's 'Allow Players to Apply Effects' enabled, a card's effect tray also collapses when all its targets belong to connected players, who apply the effects themselves.",
+                            hint: "Automatically collapses damage and healing application trays for the GM when rolls from hostile NPCs, or healing and temporary HP rolls from anyone, target only player characters whose players are connected, and DnD5e's 'Allow Players to Apply Damage' setting is enabled. With DnD5e's 'Allow Players to Apply Effects' enabled, a card's effect tray also collapses when all its targets belong to connected players, who apply the effects themselves.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -2022,7 +2022,7 @@ export function getSettingsSchema() {
                             key: "retroactiveAdvantageHoverOnly",
                             introduced: "14.29.0",
                             name: "Show Only on Hover",
-                            hint: "Only display the retroactive advantage buttons, and the one of Retroactive Critical Hit, when hovering over the chat card.",
+                            hint: "Only display the retroactive advantage buttons when hovering over the chat card. The button of Retroactive Critical Hit stays visible, faded, until you hover over the card.",
                             type: "Boolean",
                             default: true,
                             scope: "world",

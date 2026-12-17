@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.173.1] - 2026-12-17
+### Changed
+- **Auto-Collapse Damage Trays for GM**: Healing and temporary HP rolls whose targets all belong to connected players now collapse the GM's tray too, whoever rolled them (e.g. a cleric's *Mass Cure Wounds* on the party). The players apply the healing themselves.
+- **Retroactive Critical Hit**: The button now sits left of the damage total. With *Show Only on Hover*, it stays visible but faded until you hover over the card, instead of being hidden.
+
+### Fixed
+- **Ruler Elevation**: The token ruler no longer shows "NaN" as the change in elevation while a token moves up or down.
+
 ## [14.173.0] - 2026-12-16
 ### Added
 - **Armor Class on Hover**: When cover raises the AC, the label shows it as AC plus cover bonus, e.g. "AC 17+2" for Half Cover. With Nik's DnD5e Cover 14.1.3 or newer, the bonus follows the cover shown against your selected token.

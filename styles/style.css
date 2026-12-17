@@ -2999,11 +2999,21 @@ body.nd5t-chat-card-styling .theme-dark :is(.chat-log, .chat-popout):not(.theme-
     opacity: 1;
 }
 
-/* Retroactive Critical Hit: the same button right of a damage card's total. Highlighted when the attack roll was changed
+/* Retroactive Critical Hit: the same button left of a damage card's total. Highlighted when the attack roll was changed
    and no longer fits the damage. */
 :is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow.nd5t-retro-critical {
     --nd5t-retro-arrow-width: 24px;
-    margin-inline-start: 2px;
+    margin-inline-end: 2px;
+}
+
+/* Show Only on Hover: faded instead of hidden, so the card shows it can be made a critical hit */
+:is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow.nd5t-retro-critical.nd5t-hover-only:not([aria-pressed="true"]) {
+    opacity: var(--nd5t-retro-critical-faded, 0.35);
+}
+
+:is(.chat-log, .chat-popout, #chat-notifications) .message:hover .icon-row > button.nd5t-retro-arrow.nd5t-retro-critical.nd5t-hover-only,
+:is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow.nd5t-retro-critical.nd5t-hover-only:focus-visible {
+    opacity: 1;
 }
 
 :is(.chat-log, .chat-popout, #chat-notifications) .message .icon-row > button.nd5t-retro-arrow.nd5t-retro-suggested {

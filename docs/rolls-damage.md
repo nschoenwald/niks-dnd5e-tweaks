@@ -15,14 +15,14 @@ Lets you change a d20 check, save or attack roll in chat to advantage, normal or
 <img width="297" height="202" alt="image" src="https://github.com/user-attachments/assets/a04c6f5b-859a-41f4-bada-ea7e9750a83c" />
 
 ### Retroactive Critical Hit
-Changes the damage of an attack to a critical hit, or back to a normal one, after it was rolled. Click the burst button to the right of the total on the damage card; it is highlighted while the damage is critical.
+Changes the damage of an attack to a critical hit, or back to a normal one, after it was rolled. Click the burst button to the left of the total on the damage card; it is highlighted while the damage is critical.
 * **The dice already rolled stay**: going to a critical hit rolls only the extra dice (shown with Dice So Nice), going back takes them out. They are kept, so switching again brings back the same dice.
 * **The whole card changes**: Sneak Attack, Hex and other extra damage too. Brutal Critical, Piercer's extra die, a weapon's extra critical damage, and D&D 5e's settings for flat modifiers and maximized dice all count.
 * **Changed attack rolls**: when Retroactive Advantage or a reroll turns the attack into a critical hit, or takes it away, the button gets a colored frame and says so. It never switches by itself.
 * **Damage already applied** isn't changed. The card shows how much was applied and the difference, so you can correct the Hit Points.
 * **What follows**: the damage tray, open Player Damage Prompts, the critical hit effects of [Crusher & Slasher](#crusher--slasher), and Chromatic Orb's leap.
 * **Who**: the GM, whoever rolled, and the creature's owners. Other players who can see the damage see the button without being able to use it. A GM has to be connected. Only for damage of attacks, not for saves or healing, and not on midi-qol cards.
-* **Show Only on Hover** of Retroactive Advantage applies to this button as well.
+* **Show Only on Hover** of Retroactive Advantage: the button stays visible but faded until you hover over the card, so you can always see the card can be made critical.
 
 ### Dice Rerolls
 Rerolls dice of a finished roll after you have seen the result. **Right-click the chat card** (or click its ⋮ control) and choose one of the reroll entries. Nothing on the card itself points to this, so it's worth telling your players.
