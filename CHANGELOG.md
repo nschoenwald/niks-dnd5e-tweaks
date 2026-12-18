@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.175.0] - 2026-12-19
+### Added
+- **Unlink Compendium Source**: The *Configure Source* dialog of actors and items has a new button next to *Original Source* that removes the link to the compendium entry they were imported from, e.g. for an NPC you reworked. The link is only a record of origin: neither side updates the other. The book shown is kept. Links to compendium entries that no longer exist are shown too, so they can be removed. On by default, in the *Sheets & Items* section of the UI & Visuals tab.
+
 ## [14.174.0] - 2026-12-18
 ### Added
 - **Condition Immunity Notice**: Applying a condition to a creature that is immune to it now shows a notification. D&D 5e keeps such a condition on the creature without effect and didn't say anything. On by default, in the *Conditions* section of the Conditions & Effects tab.

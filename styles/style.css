@@ -5731,3 +5731,28 @@ body.nd5t-secret-death-saves-npcs .tidy5e-sheet.actor.npc [data-tidy-sheet-part=
 body.nd5t-secret-death-saves-npcs .tidy5e-sheet.actor.npc [data-tidy-sheet-part="death-save-failures"] {
     visibility: hidden;
 }
+
+/* ==========================================================================
+   Unlink Compendium Source (Configure Source dialog)
+   ========================================================================== */
+.source-config .source-uuid .nd5t-unlink-source {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.source-config .source-uuid:has(> .nd5t-missing-source) {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.source-config .source-uuid .nd5t-missing-source {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-monospace);
+    font-size: var(--font-size-12);
+    opacity: 0.75;
+    text-decoration: line-through;
+}

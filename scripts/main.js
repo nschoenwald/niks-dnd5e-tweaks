@@ -110,6 +110,7 @@ import { registerAreaSpellTypes, initAreaSpells } from "./features/combat-automa
 // Utilities
 import { initActorItemDragBehavior } from "./features/utilities/actor-item-drag-behavior.js";
 import { initLanguageFilter } from "./features/utilities/language-filter.js";
+import { initUnlinkCompendiumSource } from "./features/utilities/unlink-compendium-source.js";
 
 // Patches
 import { initFixSkillTooltipOverlap } from "./features/patches/fix-skill-tooltip-overlap.js";
@@ -284,6 +285,7 @@ Hooks.once("setup", () => {
     // Utilities
     initActorItemDragBehavior();
     initLanguageFilter();
+    initUnlinkCompendiumSource();
     initLastChargeRoll();
 
     // UI helpers

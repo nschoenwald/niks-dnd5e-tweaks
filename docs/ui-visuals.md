@@ -95,6 +95,16 @@ Limits the languages players can pick to the ones that exist in your world. Appl
 
 Nothing is removed from actors: languages a character already knows stay in their dialog, monsters keep the languages in their statblocks, and a language that an advancement grants directly (e.g. a species that grants Elvish) is still granted. Custom languages typed into the *Special* field are not affected. Disabled by default.
 
+### Unlink Compendium Source
+An actor or item imported from a compendium remembers where it came from. D&D 5e shows this as **Original Source** in the **Configure Source** dialog. It is only a record of origin: changes to your copy never reach the compendium, and the compendium never updates your copy. This tweak adds an unlink button (chain with a slash) next to the Original Source link, e.g. for an NPC you reworked so much that the link is misleading. It asks before removing the link and saves the dialog's other fields at the same time.
+
+* The book shown is kept: if the **Book** field was empty and filled in from the compendium, that book is written into it.
+* On an actor, the items keep their own links.
+* On an item, D&D 5e no longer treats it as the compendium item: a spell loses its spell lists, and advancements and enchantments that look for the original don't find it.
+* If the compendium entry no longer exists (e.g. a removed module), D&D 5e hides the row. The tweak shows it, struck through, with the button, so stale links can be removed too.
+
+Only users who can edit the actor or item see the button. There is no button to restore a link. Enabled by default.
+
 ### Spell Slots Expend Left to Right
 On the D&D 5e character and NPC sheets, expended spell slots fill up from the left, so the slot you click is the slot you spend. Clicking the 1st slot expends just that slot, clicking the 3rd expends slots 1 to 3, and clicking the right-most expended slot gives it back. Tooltips match: available slots read "1st spell slot", "2nd spell slot" … by position, expended ones "Expended Spell Slot". D&D 5e itself expends from the right, so clicking the 1st slot there expends all the others. Temporary slots (above the maximum) stay on the right and work as in D&D 5e. Tidy 5e Sheets draws its own slots and isn't affected. Players can turn it on or off for themselves.
 

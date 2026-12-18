@@ -604,6 +604,18 @@ export function getSettingsSchema() {
                             parentKey: "enableLanguageFilter"
                         },
                         {
+                            key: "enableUnlinkCompendiumSource",
+                            kind: "interface",
+                            introduced: "14.175.0",
+                            docs: "unlink-compendium-source",
+                            keywords: ["original source", "configure source", "compendium", "imported", "link", "source book"],
+                            name: "Unlink Compendium Source",
+                            hint: "Adds a button to the Configure Source dialog of actors and items that removes the link to the compendium entry they were imported from (Original Source). The link is only a record of origin: neither document updates the other.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableItemSheetAttunementTag",
                             kind: "interface",
                             introduced: "14.33.0",
