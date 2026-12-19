@@ -105,6 +105,11 @@ An actor or item imported from a compendium remembers where it came from. D&D 5e
 
 Only users who can edit the actor or item see the button. There is no button to restore a link. Enabled by default.
 
+### Official Spell Scroll Image
+When the official **Dungeon Master's Guide (2024)** module is installed, newly created spell scrolls use its spell scroll art instead of D&D 5e's scroll icons. This covers every way D&D 5e turns a spell into a scroll: dropping a spell on an inventory or into a container, and **Create Scroll** in the context menus.
+
+The module only has to be installed, it doesn't need to be enabled in the world. Without it, nothing changes. Scrolls that already exist keep their image, and so do scrolls that a macro or another module creates with an image of its own. Enabled by default.
+
 ### Spell Slots Expend Left to Right
 On the D&D 5e character and NPC sheets, expended spell slots fill up from the left, so the slot you click is the slot you spend. Clicking the 1st slot expends just that slot, clicking the 3rd expends slots 1 to 3, and clicking the right-most expended slot gives it back. Tooltips match: available slots read "1st spell slot", "2nd spell slot" … by position, expended ones "Expended Spell Slot". D&D 5e itself expends from the right, so clicking the 1st slot there expends all the others. Temporary slots (above the maximum) stay on the right and work as in D&D 5e. Tidy 5e Sheets draws its own slots and isn't affected. Players can turn it on or off for themselves.
 

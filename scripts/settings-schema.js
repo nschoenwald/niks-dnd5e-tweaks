@@ -616,6 +616,18 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "enableSpellScrollImage",
+                            kind: "interface",
+                            introduced: "14.176.0",
+                            docs: "official-spell-scroll-image",
+                            keywords: ["spell scroll", "create scroll", "dungeon master's guide", "dmg", "icon", "artwork"],
+                            name: "Official Spell Scroll Image",
+                            hint: "Newly created spell scrolls use the spell scroll art of the official Dungeon Master's Guide (2024) module. Has no effect when that module isn't installed. Existing scrolls keep their image.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableItemSheetAttunementTag",
                             kind: "interface",
                             introduced: "14.33.0",

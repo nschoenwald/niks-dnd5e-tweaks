@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.176.0] - 2026-12-19
+### Added
+- **Official Spell Scroll Image**: Newly created spell scrolls use the art of the official Dungeon Master's Guide (2024) module when it is installed. Existing scrolls keep their image. On by default, in the *Sheets & Items* section of the UI & Visuals tab.
+
 ## [14.175.0] - 2026-12-19
 ### Added
 - **Unlink Compendium Source**: The *Configure Source* dialog of actors and items has a new button next to *Original Source* that removes the link to the compendium entry they were imported from, e.g. for an NPC you reworked. The link is only a record of origin: neither side updates the other. The book shown is kept. Links to compendium entries that no longer exist are shown too, so they can be removed. On by default, in the *Sheets & Items* section of the UI & Visuals tab.

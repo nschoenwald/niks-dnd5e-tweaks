@@ -36,6 +36,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Dragging Items Between Actors](https://nschoenwald.github.io/tweaks/ui-visuals/#dragging-items-between-actors)** | UI & Visuals | ✅ Always Move | No |
 | **[World Language Filter](https://nschoenwald.github.io/tweaks/ui-visuals/#world-language-filter)** | UI & Visuals | ❌ Disabled | No |
 | **[Unlink Compendium Source](https://nschoenwald.github.io/tweaks/ui-visuals/#unlink-compendium-source)** | UI & Visuals | ✅ Enabled | No |
+| **[Official Spell Scroll Image](https://nschoenwald.github.io/tweaks/ui-visuals/#official-spell-scroll-image)** | UI & Visuals | ✅ Enabled | No |
 | **[Cursor Keyboard Hints](https://nschoenwald.github.io/tweaks/ui-visuals/#cursor-keyboard-hints)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
 | **[Blood Drop Bloodied Icon](https://nschoenwald.github.io/tweaks/ui-visuals/#blood-drop-bloodied-icon)** | UI & Visuals | ✅ Enabled | No |
 | **[Spell Slots Expend Left to Right](https://nschoenwald.github.io/tweaks/ui-visuals/#spell-slots-expend-left-to-right)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
