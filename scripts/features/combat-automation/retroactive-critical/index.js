@@ -5,6 +5,7 @@
  * @introduced v14.169.0
  * @updated v14.170.0 (players who can't change the damage see the button read-only)
  * @updated v14.173.1 (left of the total; with Show Only on Hover it is faded instead of hidden)
+ * @updated v14.176.1 (Dice So Nice: see Dice Rerolls' showNewDice)
  */
 
 /*

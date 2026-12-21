@@ -10,6 +10,8 @@
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  * @updated v14.167.0 (keeps dice rerolled with Dice Rerolls; minimums such as Reliable Talent and a 1 replaced by Halfling Luck survive a change; the combat tracker follows a changed initiative, see initiative-sync.js)
  * @updated v14.170.0 (players who can't change a roll see its controls read-only)
+ * @updated v14.176.1 (Dice So Nice: the total changes once the new die has landed, unless Dice So Nice shows chat
+ *   results at once; the die is shown in the colors of whoever changed the roll, with the card's visibility)
  *
  * Two styles (setting `retroactiveAdvantageStyle`):
  *  - "arrows" (default): an up arrow left of the roll's total button and a down arrow right of it, the look of
@@ -30,6 +32,10 @@ import { getSetting, log, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { compactCardsRetroAdvantage, isMidiMessage } from "../../utils/module-compat.js";
 import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
+import { animateDiceForMessage } from "../../utils/dice-so-nice.js";
+
+/** Messages whose roll is being changed on this client (waits for Dice So Nice): further clicks are ignored. */
+const _changing = new Set();
 
 /**
  * Check if the current user has permission to change the advantage mode on this message.
@@ -134,34 +140,48 @@ export async function constructD20(roll, mode) {
 
 /**
  * Update a D20Roll within a chat message to a new advantage mode.
- * Automatically synchronizes flavor text and triggers Dice So Nice animations if present.
+ * Automatically synchronizes flavor text. With Dice So Nice, newly rolled dice are animated first and the card changes
+ * once they have landed (at once when Dice So Nice shows chat results immediately).
  *
  * @param {ChatMessage} message
  * @param {-1|0|1} mode
  * @param {number} [rollIndex=0]
+ * @param {User} [user]  Who changed the roll: the new dice are shown in their colors.
  * @returns {Promise<ChatMessage>}
  */
-export async function updateMessageRoll(message, mode, rollIndex = 0) {
+export async function updateMessageRoll(message, mode, rollIndex = 0, user = game.user) {
     if (!message?.rolls || rollIndex >= message.rolls.length) return message;
     const roll = message.rolls[rollIndex];
     if (!(roll instanceof CONFIG.Dice.D20Roll)) {
         throw new Error("Target roll must be an instance of D20Roll.");
     }
 
+    // One change at a time: a second click while the die is still rolling would roll a new die from the same card
+    if (_changing.has(message.id)) return message;
+    _changing.add(message.id);
+    try {
+        await _changeRoll(message, roll, mode, rollIndex, user);
+    } finally {
+        _changing.delete(message.id);
+    }
+    return message;
+}
+
+async function _changeRoll(message, roll, mode, rollIndex, user) {
     const newRoll = await constructD20(roll, mode);
 
-    // Dice So Nice 3D animation support: only animate newly rolled dice, not cached dice
+    // Dice So Nice: only the newly rolled dice, not cached ones. Dice So Nice doesn't animate a replaced roll by itself,
+    // and the card changes only after the animation, so the new total isn't shown before the die lands.
     if (game.dice3d && newRoll._nd5tNewResults?.length > 0) {
         const DieClass = CONFIG.Dice.terms.d ?? foundry.dice.terms.Die;
         const newDieTerm = new DieClass({
             faces: 20,
             number: newRoll._nd5tNewResults.length,
-            results: newRoll._nd5tNewResults.map(res => ({ ...res, active: true, discarded: false }))
+            results: newRoll._nd5tNewResults.map(res => ({ result: res.result, active: true })),
+            options: { ...(roll.d20?.options ?? {}) }
         });
         newDieTerm._evaluated = true;
-        const dsnRoll = Roll.fromTerms([newDieTerm]);
-        const users = message.whisper?.length ? message.whisper : null;
-        game.dice3d.showForRoll(dsnRoll, game.user, true, users, message.blind ?? false, message.id, message.speaker);
+        await animateDiceForMessage(Roll.fromTerms([newDieTerm]), message, user);
     }
 
     const rolls = [...message.rolls];
@@ -178,7 +198,6 @@ export async function updateMessageRoll(message, mode, rollIndex = 0) {
 
     await message.update({ rolls, flavor });
     debug(`Updated roll on message ${message.id} to mode ${mode}`);
-    return message;
 }
 
 /**
@@ -234,7 +253,7 @@ async function onSocketMessage(data, senderId) {
     }
 
     try {
-        await updateMessageRoll(message, data.mode, data.rollIndex ?? 0);
+        await updateMessageRoll(message, data.mode, data.rollIndex ?? 0, sender);
     } catch (err) {
         console.error("Nik's DnD5e Tweaks | Failed to update roll via GM socket:", err);
     }

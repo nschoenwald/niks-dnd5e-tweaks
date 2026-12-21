@@ -4,6 +4,8 @@
  *
  * @introduced v14.167.0
  * @updated v14.169.0 (a rerolled damage die keeps its place; helpers shared with Retroactive Critical Hit)
+ * @updated v14.176.1 (Dice So Nice: dice shown with the card's visibility via utils/dice-so-nice.js; no waiting when
+ *   Dice So Nice shows chat results at once)
  *
  * Flow:
  *  1. `menu.js` adds the entries. Each is shown only while its rule (`rules.js`) allows it on that card.

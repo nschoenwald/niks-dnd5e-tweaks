@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.176.1] - 2026-12-21
+### Fixed
+- **Retroactive Advantage / Disadvantage**: With Dice So Nice, the new total now appears once the extra d20 has landed instead of while it is still rolling. When Dice So Nice is set to show chat messages immediately, the card changes at once as before. The die is shown in the dice colors of whoever changed the roll, and private, blind and hidden NPC rolls follow Dice So Nice's usual rules (e.g. ghost dice for other players). Clicking again while the die is still rolling no longer rolls a second die.
+- **Dice Rerolls** and **Retroactive Critical Hit**: The new dice follow the same Dice So Nice rules, and no longer hold back the card when Dice So Nice is set to show chat messages immediately.
+
 ## [14.176.0] - 2026-12-19
 ### Added
 - **Official Spell Scroll Image**: Newly created spell scrolls use the art of the official Dungeon Master's Guide (2024) module when it is installed. Existing scrolls keep their image. On by default, in the *Sheets & Items* section of the UI & Visuals tab.

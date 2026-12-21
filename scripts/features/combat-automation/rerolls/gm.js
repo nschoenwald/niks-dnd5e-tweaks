@@ -4,13 +4,11 @@
  */
 import { MODULE_ID, debug, getSetting } from "../../../context.js";
 import { emitSocket, emitToActiveGM, registerSocketHandlers } from "../../../utils/socket-router.js";
+import { animateDiceForMessage } from "../../../utils/dice-so-nice.js";
 import { replaceDeathSave } from "./death-saves.js";
 import { cardTotal, rerollDice } from "./engine.js";
 import { postLog } from "./log.js";
 import { RULES, getOffer, turnKeyOf } from "./rules.js";
-
-/** Longest wait for Dice So Nice before the card is updated anyway. */
-const ANIMATION_TIMEOUT_MS = 10000;
 
 /** Requests run one after the other, so two quick clicks can't both pass the limit check. */
 let _queue = Promise.resolve();
@@ -102,10 +100,11 @@ async function _perform(data, user) {
 
 /**
  * Show the new dice, and only them, with Dice So Nice, in the colors of whoever asked. It doesn't animate a changed
- * roll by itself.
+ * roll by itself. Waits for the animation unless Dice So Nice shows chat results at once.
  */
 export async function showNewDice(message, changes, user) {
     if (!game.dice3d) return;
+    let roll;
     try {
         const { Die, OperatorTerm } = foundry.dice.terms;
         const DieClass = CONFIG.Dice.terms.d ?? Die;
@@ -116,13 +115,12 @@ export async function showNewDice(message, changes, user) {
             terms.push(new DieClass({ number: 1, faces: die.faces, results: [{ result, active: true }], options }));
         }
         for (const term of terms) term._evaluated = true;
-        const roll = Roll.fromTerms(terms);
-        const users = message.whisper?.length ? [...new Set([...message.whisper, message.author?.id].filter(Boolean))] : null;
-        const shown = game.dice3d.showForRoll(roll, user, true, users, message.blind ?? false, null, message.speaker);
-        await Promise.race([shown, new Promise(resolve => { setTimeout(resolve, ANIMATION_TIMEOUT_MS); })]);
+        roll = Roll.fromTerms(terms);
     } catch (err) {
         debug("Dice Rerolls | Dice So Nice could not show the dice", err);
+        return;
     }
+    await animateDiceForMessage(roll, message, user);
 }
 
 // ── Damage that was already applied ───────────────────────────────────
