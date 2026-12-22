@@ -20,6 +20,7 @@
  *   covered), and `style.css` hides the success and failure marks on the dnd5e and Tidy5e sheets.
  *
  * @introduced v14.172.0
+ * @updated v14.176.2 (a death save changed afterwards into the third success keeps the three successes too)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 
@@ -38,6 +39,16 @@ function forcedMode(actor) {
     if (!actor || !isFeatureActive("enableSecretDeathSaves")) return null;
     if ((actor.type !== "character") && !((actor.type === "npc") && getSetting("secretDeathSaves_npcs"))) return null;
     return MODES[getSetting("secretDeathSaves_mode")] ?? MODES.blind;
+}
+
+/**
+ * What dnd5e writes to the character for a death save, with the three successes of a stabilized creature kept.
+ * @param {Actor5e} actor
+ * @param {string|null} outcome  dnd5e's outcome of the save.
+ * @param {object} updates       Changed in place.
+ */
+export function keepStableSuccesses(actor, outcome, updates) {
+    if ((outcome === "stable") && forcedMode(actor)) updates["system.attributes.death.success"] = 3;
 }
 
 /**
@@ -85,8 +96,7 @@ export function initSecretDeathSaves() {
 
     // Keep the three successes of a stabilized creature
     Hooks.on("dnd5e.rollDeathSaveV2", (rolls, details) => {
-        if ((details.outcome !== "stable") || !forcedMode(details.subject)) return;
-        details.updates["system.attributes.death.success"] = 3;
+        keepStableSuccesses(details.subject, details.outcome, details.updates);
     });
 
     // A stable creature that gains a failure (midi-qol: damage at 0 HP) is dying again and rolls anew

@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.176.2] - 2026-12-22
+### Changed
+- **Condition Immunity Notice**: Applying a condition to several immune creatures at once shows one notification instead of one for each.
+- **Player Damage Prompt**: Open prompts follow an attack roll that was changed afterwards. When the attack now misses, the prompt says so. A Graze prompt appears when a hit becomes a miss, and goes away when the miss becomes a hit.
+
+### Fixed
+- **Retroactive Advantage / Disadvantage**: Changing a death saving throw now also changes the creature's successes and failures. Before, only the chat card changed. Once the creature has been healed, the roll can't be changed anymore.
+- **Retroactive Advantage / Disadvantage**: Players no longer see or change the roll mode of their own blind rolls.
+- **Retroactive Advantage / Disadvantage**: Owners of a creature can now change its rolls when someone else made them, as described in the documentation.
+- **Retroactive Advantage / Disadvantage**, **Dice Rerolls** and **Retroactive Critical Hit**: Two changes to the same roll shortly after each other no longer overwrite each other.
+- **Secret Death Saves**: A death save rerolled into the third success keeps the three successes on the sheet.
+- **Repeat Saves at End of Turn** and **Topple**: When a successful save is changed into a failure, the effect comes back or the creature falls Prone. Before, only the change to a success was followed. Changing a successful Topple save no longer removes a Prone condition that has another cause.
+- **Armor Class on Hover**: The label also updates when an effect or an item changes the AC while you hover over the token.
+- **Short & Long Rest Features**: Special characters in feature and creature names are shown correctly on the rest card.
+
 ## [14.176.1] - 2026-12-21
 ### Fixed
 - **Retroactive Advantage / Disadvantage**: With Dice So Nice, the new total now appears once the extra d20 has landed instead of while it is still rolling. When Dice So Nice is set to show chat messages immediately, the card changes at once as before. The die is shown in the dice colors of whoever changed the roll, and private, blind and hidden NPC rolls follow Dice So Nice's usual rules (e.g. ghost dice for other players). Clicking again while the die is still rolling no longer rolls a second die.

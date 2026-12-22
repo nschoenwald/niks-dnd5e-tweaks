@@ -10,6 +10,7 @@
  * @updated v14.172.1 (Nik's DnD5e Cover's hover label, which keeps Simple Cover's markup and setting key)
  * @updated v14.172.2 (cover icons of a replaced label no longer pile up in the AC label)
  * @updated v14.173.0 (AC with cover shown as "base+bonus", e.g. "17+2")
+ * @updated v14.176.2 (also follows effects and items that change the AC while the token is hovered)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 
@@ -85,10 +86,25 @@ export function initHoverArmorClass() {
         _observer?.disconnect();
         _observer = null;
     });
-    // AC changed while the token is hovered (e.g. Shield)
+    // AC changed while the token is hovered (e.g. Shield, a shield put away). Several documents often change at once,
+    // and the actor is prepared again after the hook
+    const refresh = foundry.utils.debounce(() => {
+        const { token, ac } = _state;
+        if (token && !foundry.utils.equals(ac, _getArmorClass(token))) _show(token);
+    }, 50);
+    const isHovered = actor => Boolean(actor) && (_state.token?.actor === actor);
     Hooks.on("updateActor", actor => {
-        if (_state.token?.actor === actor) _show(_state.token);
+        if (isHovered(actor)) refresh();
     });
+    for (const action of ["create", "update", "delete"]) {
+        Hooks.on(`${action}ActiveEffect`, effect => {
+            const { parent } = effect;
+            if (isHovered((parent instanceof Item) ? parent.actor : parent)) refresh();
+        });
+        Hooks.on(`${action}Item`, item => {
+            if (isHovered(item.actor)) refresh();
+        });
+    }
     debug("Armor Class on Hover | Initialized");
 }
 

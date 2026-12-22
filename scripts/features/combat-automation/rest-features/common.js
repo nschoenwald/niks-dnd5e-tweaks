@@ -57,12 +57,12 @@ export function isConscious(actor) {
 /**
  * Adds a line to the actor's next rest chat card.
  * @param {Actor5e} actor
- * @param {string} html
+ * @param {string} text  Plain text; it contains names of items and creatures.
  */
-export function addRestNote(actor, html) {
-    if (!actor?.uuid || !html) return;
+export function addRestNote(actor, text) {
+    if (!actor?.uuid || !text) return;
     const list = _notes.get(actor.uuid) ?? [];
-    list.push(html);
+    list.push(foundry.utils.escapeHTML(text));
     _notes.set(actor.uuid, list);
 }
 

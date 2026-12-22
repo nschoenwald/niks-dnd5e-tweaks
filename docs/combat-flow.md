@@ -59,7 +59,7 @@ Death saving throws of player characters are always rolled as a **Blind GM Roll*
 * **Private GM Roll**: The rolling player and the GM see the roll and its result; other players don't. The sheet shows the successes and failures as usual.
 * **Stable**: A character stabilized by its third success keeps the three successes on its sheet instead of resetting them, so the GM sees at a glance that it is stable, and it isn't asked to roll again. Healing resets them as usual. When a stable character gains a failure (midi-qol adds one for damage at 0 Hit Points), the successes reset, as it is dying again.
 * *Sub-settings*: **Death Save Roll Mode** (Blind or Private) and **Include NPCs**, which also covers the death saves of important NPCs.
-* A player can't reroll a death save they can't see (e.g. with Heroic Inspiration); the GM still can, from the card.
+* A player can't reroll a death save they can't see (e.g. with Heroic Inspiration) or change it to advantage or disadvantage; the GM still can, from the card.
 
 ### Undead Fortitude Automation
 When damage would reduce a creature with **Undead Fortitude** (Zombies, Ogre Zombies and the like) to 0 HP, it rolls a Constitution saving throw with a DC of 5 + the damage taken. On a success it stays at 1 HP; on a failure it drops to 0 HP. Radiant damage and critical hits skip the save, and the GM gets a whispered note saying why.

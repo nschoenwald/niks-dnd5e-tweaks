@@ -9,6 +9,7 @@
  * @updated v14.147.0 (Shared responsible-user rule)
  * @updated v14.155.1 (socket requests sent only to the user who handles them)
  * @updated v14.167.0 (a failed save that a reroll or Retroactive Advantage turns into a success ends the effect)
+ * @updated v14.176.2 (and a success turned into a failure brings the effect back)
  *
  * Which effects (`_repeatSaveFor`): active effects on the creature whose source activity or item says the target
  * repeats the save at the end of each of its turns and a success ends it. Known spells by identifier (2014 and 2024),
@@ -74,6 +75,8 @@ const DAMAGE_ONLY = new Set(["dominate-person", "dominate-monster", "dominate-be
 
 /** Effects already prompted for, as "<combat>.<round>.<turn>.<effect uuid>" (active GM). */
 const _prompted = new Set();
+/** Active GM: changed saves are handled one after the other. */
+let _changes = Promise.resolve();
 /** The prompt whose save this client is rolling, until the save is rolled. */
 let _pending = null;
 
@@ -403,30 +406,57 @@ function _onRollSavingThrow(rolls, { ability, subject } = {}) {
  * @param {string} messageId
  * @param {"saved"|"failed"|"resisted"} result
  * @param {User} user  Who reported it.
- * @param {{changed?: boolean}} [options]  The save's roll was changed afterwards: a success replaces a failure.
+ * @param {{changed?: boolean}} [options]  The save's roll was changed afterwards: its result replaces the earlier one.
  */
 async function _resolve(messageId, result, user, { changed = false } = {}) {
     const message = game.messages.get(messageId);
     const state = message?.getFlag(MODULE_ID, CARD_FLAG);
-    if (!state || (state.result && (result !== "resisted") && !(changed && (state.result === "failed")))) return;
+    if (!state || (state.result === result)) return;
+    // A Legendary Resistance is final
+    if (state.result && (result !== "resisted") && (!changed || (state.result === "resisted"))) return;
     const doc = fromUuidSync(state.actorUuid, { strict: false });
     const actor = doc?.actor ?? doc;
     if (!(actor instanceof Actor) || !(user.isGM || actor.testUserPermission(user, "OWNER"))) return;
+    if (changed && (result === "failed") && (state.result === "saved") && !await _restore(actor, state)) return;
     await message.setFlag(MODULE_ID, `${CARD_FLAG}.result`, result);
     if (result === "failed") return;
 
     const effect = fromUuidSync(state.effectUuid, { strict: false });
     if (!(effect instanceof ActiveEffect) || (effect.parent !== actor)) return;
     const group = effect.system?.origin?.message ?? effect.system?.origin?.activity ?? null;
-    const ids = actor.effects.filter(e => (e === effect)
-        || (group && ((e.system?.origin?.message ?? e.system?.origin?.activity) === group))).map(e => e.id);
-    await deleteEffects(actor, ids);
+    const ended = actor.effects.filter(e => (e === effect)
+        || (group && ((e.system?.origin?.message ?? e.system?.origin?.activity) === group)));
+    // Kept on the card in case the save is changed into a failure
+    if (result === "saved") await message.setFlag(MODULE_ID, `${CARD_FLAG}.ended`, ended.map(e => e.toObject()));
+    await deleteEffects(actor, ended.map(e => e.id));
     debug(`Repeat Saves | ${actor.name} shook off ${state.name} (${result})`);
 }
 
 /**
+ * Active GM: bring back the effects a save ended, because its changed roll fails. They keep their id, start and
+ * duration.
+ * @param {Actor5e} actor
+ * @param {object} state  The card's flag.
+ * @returns {Promise<boolean>}  False when the spell itself is over (its caster no longer concentrates on it).
+ */
+async function _restore(actor, state) {
+    const missing = (state.ended ?? []).filter(e => !actor.effects.has(e._id));
+    const back = missing.filter(e => {
+        const source = e.flags?.dnd5e?.dependentOn;
+        return !source || Boolean(fromUuidSync(source, { relative: actor, strict: false }));
+    });
+    if (missing.length && !back.length) {
+        debug(`Repeat Saves | ${state.name} is over, not restored on ${actor.name}`);
+        return false;
+    }
+    if (back.length) await actor.createEmbeddedDocuments("ActiveEffect", back, { keepId: true });
+    debug(`Repeat Saves | ${actor.name} fails the changed save, ${state.name} continues`);
+    return true;
+}
+
+/**
  * Active GM: a Legendary Resistance spent on a prompt's failed save ends the effect too, and so does a changed roll
- * that now succeeds.
+ * that now succeeds. One that now fails brings it back.
  * @param {ChatMessage} message
  * @param {object} changes
  */
@@ -437,8 +467,10 @@ function _onUpdateChatMessage(message, changes) {
     const promptId = message.getFlag(MODULE_ID, SAVE_FLAG)?.promptId;
     if (!promptId) return;
     const dc = game.messages.get(promptId)?.getFlag(MODULE_ID, CARD_FLAG)?.dc;
-    if (!resisted && !(message.rolls[0]?.total >= dc)) return;
-    _resolve(promptId, resisted ? "resisted" : "saved", game.user, { changed: !resisted })
+    const total = message.rolls[0]?.total;
+    if (!resisted && !(Number.isFinite(total) && Number.isFinite(dc))) return;
+    const result = resisted ? "resisted" : (total >= dc) ? "saved" : "failed";
+    _changes = _changes.then(() => _resolve(promptId, result, game.user, { changed: !resisted }))
         .catch(err => console.error(`${MODULE_ID} | Repeat Saves: could not resolve the changed save`, err));
 }
 

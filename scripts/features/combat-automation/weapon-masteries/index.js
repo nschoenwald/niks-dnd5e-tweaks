@@ -58,7 +58,7 @@ import { registerSocketHandlers } from "../../../utils/socket-router.js";
 import { toppleTriggered } from "./effects.js";
 import { onPreRollAttackVex } from "./vex.js";
 import { onCreateChatMessage, onMidiDamageRollComplete, onRollAttack } from "./damage.js";
-import { onApplyDamage, onPreRollSavingThrow, onRenderTopplePrompt, onRollSavingThrow, onUpdateToppleSave } from "./topple.js";
+import { onApplyDamage, onPreRollSavingThrow, onPreUpdateToppleSave, onRenderTopplePrompt, onRollSavingThrow, onUpdateToppleSave } from "./topple.js";
 import { onDeleteCombat, weaponMasterySocketMessage } from "./socket.js";
 
 /**
@@ -80,6 +80,7 @@ export function initWeaponMasteries() {
     Hooks.on("dnd5e.applyDamage", onApplyDamage);
     Hooks.on("dnd5e.preRollSavingThrow", onPreRollSavingThrow);
     Hooks.on("dnd5e.rollSavingThrow", onRollSavingThrow);
+    Hooks.on("preUpdateChatMessage", onPreUpdateToppleSave);
     Hooks.on("updateChatMessage", onUpdateToppleSave);
     Hooks.on("renderChatMessageHTML", onRenderTopplePrompt);
 

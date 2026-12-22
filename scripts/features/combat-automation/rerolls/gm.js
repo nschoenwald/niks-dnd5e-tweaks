@@ -37,12 +37,14 @@ export function requestReroll(message, feature, dice) {
 }
 
 /**
- * GM's client: run a change of a chat card's rolls after the ones before it.
+ * GM's client (or the changing client while no GM is connected): run a change of a chat card's rolls after the ones
+ * before it.
  * @param {() => Promise<void>} change
  * @param {string} feature  For the error message.
+ * @returns {Promise<void>}  Resolves when the change is done; never rejects.
  */
 export function enqueueRollChange(change, feature) {
-    _queue = _queue.then(change).catch(err => console.error(`${MODULE_ID} | ${feature}: changing the roll failed`, err));
+    return _queue = _queue.then(change).catch(err => console.error(`${MODULE_ID} | ${feature}: changing the roll failed`, err));
 }
 
 function _enqueue(data, user) {

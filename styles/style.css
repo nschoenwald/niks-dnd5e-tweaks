@@ -55,6 +55,11 @@
     color: #b87a00;
 }
 
+/* The attack was changed and now misses */
+.nd5t-damage-prompt .nd5t-attack-misses {
+    font-weight: bold;
+}
+
 /* Trait info line */
 .nd5t-damage-prompt .nd5t-trait-info {
     margin-top: 4px;

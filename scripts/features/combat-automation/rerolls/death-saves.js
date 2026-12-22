@@ -1,8 +1,9 @@
 /**
  * Dice Rerolls: Death saving throws. Unlike other rolls they change the creature as soon as they are rolled, so a
  * reroll takes the first result back and applies the new one, as dnd5e does when a Legendary Resistance is spent.
- * Part of the feature in `./index.js` (history and overview there).
+ * Part of the feature in `./index.js` (history and overview there). Also used by Retroactive Advantage.
  */
+import { keepStableSuccesses } from "../secret-death-saves.js";
 
 const DEATH = "system.attributes.death";
 const HP = "system.attributes.hp.value";
@@ -49,6 +50,7 @@ export async function replaceDeathSave(message, actor, roll) {
         isCritical: roll.isCritical,
         isFumble: roll.isFumble
     });
+    keepStableSuccesses(actor, outcome, updates);
     const after = { [`${DEATH}.success`]: before.success, [`${DEATH}.failure`]: before.failure, [HP]: 0, ...updates };
     const start = { [`${DEATH}.success`]: before.success, [`${DEATH}.failure`]: before.failure, [HP]: 0 };
     const deltas = Object.entries(after)

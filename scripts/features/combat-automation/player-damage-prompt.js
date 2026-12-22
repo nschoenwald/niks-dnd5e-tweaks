@@ -17,6 +17,7 @@
  * @updated v14.157.0 (Projectile Targeting: a ray's or dart's damage card uses its own target and the attack it belongs to)
  * @updated v14.167.0 (open prompts follow a changed damage roll, such as a reroll)
  * @updated v14.169.0 (shows a critical hit changed with Retroactive Critical Hit)
+ * @updated v14.176.2 (open prompts follow a changed attack roll: a note when it now misses; Graze prompts come and go)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -64,6 +65,7 @@ export function initPlayerDamagePrompt() {
     // clicks Apply), until Foundry's queued re-render of the message replaces them.
     Hooks.on("updateChatMessage", _onUpdateDamageApplied);
     Hooks.on("updateChatMessage", _onUpdateDamageRolls);
+    Hooks.on("updateChatMessage", _onUpdateAttackRolls);
 
     debug("Player Damage Prompt | Initialized hooks");
 }
@@ -196,6 +198,51 @@ async function _onUpdateDamageRolls(message, changed) {
 }
 
 /**
+ * An attack card's rolls changed (a reroll, Retroactive Advantage): rebuild the open prompts of its damage, which say
+ * when it now misses. On a hit, an open Graze prompt goes; on a miss, Graze is offered.
+ * @param {ChatMessage} message  The attack roll message.
+ * @param {object} changed
+ */
+async function _onUpdateAttackRolls(message, changed) {
+    if (!("rolls" in changed) || (message.type !== "attack")) return;
+    if (!game.users.activeGM?.isSelf) return;
+    try {
+        const open = game.messages.filter(m => {
+            const flags = m.flags?.[MODULE_ID];
+            return flags?.damagePrompt && !flags.damageApplied;
+        });
+        const byDamage = Map.groupBy(open.filter(m => m.flags[MODULE_ID].damageMessageId), m => m.flags[MODULE_ID].damageMessageId);
+        for (const [id, prompts] of byDamage) {
+            const damage = game.messages.get(id);
+            if (!damage) continue;
+            const activityType = damage.system?.activity?.type ?? damage.getAssociatedActivity?.()?.type;
+            if (_findAttack(damage, activityType).attackMessage === message) await _rebuildPrompts(damage, prompts);
+        }
+
+        const roll = _getAttackD20Roll(message);
+        const hits = open.filter(m => {
+            const { grazeAttackId, target } = m.flags[MODULE_ID];
+            return (grazeAttackId === message.id) && !_isMiss(roll, target);
+        });
+        if (hits.length) await ChatMessage.implementation.deleteDocuments(hits.map(m => m.id));
+        await _onCreateChatMessage_Attack(message);
+    } catch (err) {
+        console.error(`${MODULE_ID} | Player Damage Prompt: could not update the prompts of a changed attack roll`, err);
+    }
+}
+
+/**
+ * Whether an attack roll misses a target, as recorded with the roll. Without a recorded AC it never counts as a miss.
+ * @param {Roll|null} roll
+ * @param {{ac: number|null}} target
+ * @returns {boolean}
+ */
+function _isMiss(roll, target) {
+    if (!roll || roll.isCritical || !Number.isFinite(target?.ac)) return false;
+    return Boolean(roll.isFumble) || (roll.total < target.ac);
+}
+
+/**
  * Rebuild prompts from the damage card's current rolls: their Apply buttons contain the damage.
  * @param {ChatMessage|null} message  The damage roll message.
  * @param {ChatMessage[]} prompts
@@ -281,7 +328,8 @@ async function _onCreateChatMessage(message) {
         debug("Player Damage Prompt | Originating message:",
             (originatingMessage !== message) ? `ID ${originatingMessage.id}` : "(none)");
 
-        const { projectile, attackMessage, attackRoll } = _findAttack(message, activityType);
+        const { projectile, attackMessage } = _findAttack(message, activityType);
+        let attackRoll;
 
         // Prefer targets from originating message, attack message, or damage message
         const originTargets = originatingMessage?.system?.targets;
@@ -320,6 +368,7 @@ async function _onCreateChatMessage(message) {
 
         // Wait for Dice So Nice animation to finish (if enabled), before the damage is read: it may be rerolled meanwhile
         await _waitForDiceSoNice(message.id);
+        ({ attackRoll } = _findAttack(message, activityType));
 
         // Aggregate damage by type from the damage rolls
         const damageByType = _aggregateDamage(message.rolls);
@@ -432,6 +481,9 @@ async function _onCreateChatMessage_Attack(message) {
             return;
         }
 
+        // Wait for Dice So Nice animation to finish (if enabled), before the roll is read: it may be changed meanwhile
+        await _waitForDiceSoNice(message.id);
+
         // Extract the D20Roll from the attack message
         const attackRoll = _getAttackD20Roll(message);
         if (!attackRoll) {
@@ -442,9 +494,6 @@ async function _onCreateChatMessage_Attack(message) {
         const d0 = attackRoll.dice?.[0];
         const isCritical = Boolean(attackRoll.isCritical || attackRoll.options?.isCritical || (d0?.faces === 20 && d0?.total === 20));
         const attackTotal = attackRoll.total ?? 0;
-
-        // Wait for Dice So Nice animation to finish (if enabled)
-        await _waitForDiceSoNice(message.id);
 
         // Process each target — only handle misses (graze candidates)
         for (const target of targets) {
@@ -491,8 +540,15 @@ async function _onCreateChatMessage_Attack(message) {
                 continue;
             }
 
+            // The attack roll was changed, but missed before too
+            const isPrompted = game.messages.some(m => {
+                const flags = m.flags?.[MODULE_ID];
+                return (flags?.grazeAttackId === message.id) && (_resolveTarget(flags.target).actor === actor);
+            });
+            if (isPrompted) continue;
+
             const tokenName = _getTokenName(tokenDoc, target, actor);
-            await _handleGrazeMastery(actor, tokenDoc, tokenName, attackRoll, message, originatingMessage, whisperTargets);
+            await _handleGrazeMastery(actor, tokenDoc, tokenName, attackRoll, message, originatingMessage, whisperTargets, target);
         }
     } catch (err) {
         console.error(`Nik's DnD5e Tweaks | Error in _onCreateChatMessage_Attack for Player Damage Prompt:`, err);
@@ -988,6 +1044,10 @@ async function _processTarget(target, attackRoll, attackMessage, damageMessage, 
         debug(`Player Damage Prompt |    Direct or non-attack activity (${activityType || "unspecified"}) — assuming target is affected`);
     }
 
+    // Damage is only rolled for a hit, so a miss is worth a note only when the attack was changed afterwards
+    const wasChanged = Boolean(attackRoll?.options?.nd5tOriginalResults || attackRoll?.options?.nd5tRerolls);
+    const nowMisses = (activityType === "attack") && wasChanged && _isMiss(attackRoll, target);
+
     // Log actor traits for damage calculation
     const dr = actor.system.traits?.dr?.value ?? new Set();
     const di = actor.system.traits?.di?.value ?? new Set();
@@ -1033,7 +1093,7 @@ async function _processTarget(target, attackRoll, attackMessage, damageMessage, 
         }
     }
     
-    await _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperTargets, false, activityType, sourceItem, hasHalfDamage, details, originatingMessage ?? damageMessage, damageMessage, evasion, { target, prompt });
+    await _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperTargets, false, activityType, sourceItem, hasHalfDamage, details, originatingMessage ?? damageMessage, damageMessage, evasion, { target, prompt, nowMisses });
     debug(`Player Damage Prompt |    ✓ Whisper sent for ${actor.name}`);
 }
 
@@ -1440,8 +1500,9 @@ function _getGrazeDamage(attackRoll, attackMessage, item) {
  * @param {ChatMessage}     attackMessage       The attack roll message.
  * @param {ChatMessage|null} originatingMessage The originating usage message.
  * @param {string[]}        whisperTargets      User IDs to whisper to.
+ * @param {object}          target              Target descriptor.
  */
-async function _handleGrazeMastery(targetActor, tokenDoc, targetName, attackRoll, attackMessage, originatingMessage, whisperTargets) {
+async function _handleGrazeMastery(targetActor, tokenDoc, targetName, attackRoll, attackMessage, originatingMessage, whisperTargets, target) {
     // Resolve the weapon item from message flags (needed for damage type)
     const weaponItem = _resolveWeaponItem(attackMessage, originatingMessage);
     if (!weaponItem) {
@@ -1474,7 +1535,7 @@ async function _handleGrazeMastery(targetActor, tokenDoc, targetName, attackRoll
         traitText ? `| ${traitText.replace(/<[^>]+>/g, "")}` : "| No trait modifiers");
 
     // Send the graze damage prompt
-    await _sendDamagePrompt(targetActor, tokenDoc, targetName, attackRoll.total, false, grazeDamageByType, effectiveDamage, traitText, grazeRawDamages, whisperTargets, true, "attack", weaponItem, false, details, originatingMessage ?? attackMessage);
+    await _sendDamagePrompt(targetActor, tokenDoc, targetName, attackRoll.total, false, grazeDamageByType, effectiveDamage, traitText, grazeRawDamages, whisperTargets, true, "attack", weaponItem, false, details, originatingMessage ?? attackMessage, null, false, { target, grazeAttackId: attackMessage.id });
     debug(`Player Damage Prompt |    ✓ Graze whisper sent for ${targetActor.name}`);
 }
 
@@ -1502,8 +1563,10 @@ async function _handleGrazeMastery(targetActor, tokenDoc, targetName, attackRoll
  * @param {object}   [options]
  * @param {object}   [options.target]  The target's descriptor, kept to rebuild the prompt when the damage changes.
  * @param {ChatMessage} [options.prompt]  An open prompt to update instead of sending a new one.
+ * @param {boolean} [options.nowMisses]   The attack roll was changed since and misses this target.
+ * @param {string} [options.grazeAttackId]  The missed attack of a Graze prompt.
  */
-async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperUsers, grazeMode = false, activityType = "attack", sourceItem = null, hasHalfDamage = false, details = [], originatingMessage = null, damageMessage = null, evasion = false, { target = null, prompt = null } = {}) {
+async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCritical, damageByType, effectiveDamage, traitText, rawDamages, whisperUsers, grazeMode = false, activityType = "attack", sourceItem = null, hasHalfDamage = false, details = [], originatingMessage = null, damageMessage = null, evasion = false, { target = null, prompt = null, nowMisses = false, grazeAttackId = null } = {}) {
     // Guard against empty whisper recipients (prevents accidental public broadcast)
     if (!whisperUsers?.length) {
         debug(`Player Damage Prompt | ✗ Aborting _sendDamagePrompt: no whisper recipients for ${actor?.name}`);
@@ -1535,9 +1598,11 @@ async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCrit
         bodyHtml = _buildClassicLayout(tokenName, attackTotal, isCritical, grazeMode, activityType, sourceItem, isPureHealing, damageByType, traitText);
     }
 
+    const missHtml = nowMisses ? `<p class="nd5t-attack-misses">${game.i18n.localize("ND5T.DamagePrompt.NowMisses")}</p>` : "";
     const content = `
         <div class="dnd5e chat-card nd5t-damage-prompt">
             <div class="card-content nd5t-prompt-content">
+                ${missHtml}
                 ${bodyHtml}
             </div>
             <div class="card-buttons nd5t-prompt-buttons">
@@ -1568,6 +1633,7 @@ async function _sendDamagePrompt(actor, tokenDoc, tokenName, attackTotal, isCrit
         flags
     };
     if (damageMessage?.id) flags[MODULE_ID].damageMessageId = damageMessage.id;
+    if (grazeAttackId) flags[MODULE_ID].grazeAttackId = grazeAttackId;
     if (originatingMessage?.id) flags[MODULE_ID].originatingMessageId = originatingMessage.id;
 
     await ChatMessage.create(messageData);

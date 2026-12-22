@@ -6,6 +6,8 @@
  * @updated v14.169.0 (a rerolled damage die keeps its place; helpers shared with Retroactive Critical Hit)
  * @updated v14.176.1 (Dice So Nice: dice shown with the card's visibility via utils/dice-so-nice.js; no waiting when
  *   Dice So Nice shows chat results at once)
+ * @updated v14.176.2 (a death save rerolled into the third success stays stable with Secret Death Saves; Retroactive
+ *   Advantage shares the queue)
  *
  * Flow:
  *  1. `menu.js` adds the entries. Each is shown only while its rule (`rules.js`) allows it on that card.
@@ -35,8 +37,9 @@ import { addPiercerCritical } from "./critical.js";
 import { reportAppliedDamage } from "./gm.js";
 import { addMenuEntries } from "./menu.js";
 
-// For Retroactive Critical Hit, which changes damage cards the same way
+// For Retroactive Critical Hit and Retroactive Advantage, which change cards the same way
 export { cardTotal } from "./engine.js";
+export { replaceDeathSave, undoDeathSave } from "./death-saves.js";
 export { enqueueRollChange, showNewDice, wasDamageApplied } from "./gm.js";
 
 export function initDiceRerolls() {

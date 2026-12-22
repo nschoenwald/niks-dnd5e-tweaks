@@ -3,11 +3,15 @@
  * doesn't animate by itself: it only animates rolls added to a message, not replaced ones.
  *
  * @introduced v14.176.1
+ * @updated v14.176.2 (shorter wait on a client whose tab is hidden)
  */
 import { debug } from "../context.js";
 
-/** Longest wait for an animation before the card is updated anyway (e.g. a hidden browser tab queues it). */
+/** Longest wait for an animation before the card is updated anyway. */
 const ANIMATION_TIMEOUT_MS = 10000;
+
+/** The same while this client's tab is hidden: it only queues the animation, but others are watching theirs. */
+const HIDDEN_TIMEOUT_MS = 3000;
 
 /**
  * Whether chat waits for the dice: Dice So Nice's world setting "Immediately display chat messages" turns it off.
@@ -57,7 +61,7 @@ export async function animateDiceForMessage(roll, message, user = message?.autho
     let timer;
     await Promise.race([
         Promise.resolve(shown).catch(() => false),
-        new Promise(resolve => { timer = setTimeout(resolve, ANIMATION_TIMEOUT_MS); })
+        new Promise(resolve => { timer = setTimeout(resolve, document.hidden ? HIDDEN_TIMEOUT_MS : ANIMATION_TIMEOUT_MS); })
     ]);
     clearTimeout(timer);
 }

@@ -12,6 +12,11 @@
  * @updated v14.170.0 (players who can't change a roll see its controls read-only)
  * @updated v14.176.1 (Dice So Nice: the total changes once the new die has landed, unless Dice So Nice shows chat
  *   results at once; the die is shown in the colors of whoever changed the roll, with the card's visibility)
+ * @updated v14.176.2 (a changed death save changes the creature; no changes to blind rolls by players; owners of the
+ *   creature can change rolls others made for it; changes run one after the other with rerolls)
+ *
+ * The active GM's client makes every change, in the same queue as Dice Rerolls and Retroactive Critical Hit, so two
+ * changes of one card can't overwrite each other. Without a GM the client of the card's author does it.
  *
  * Two styles (setting `retroactiveAdvantageStyle`):
  *  - "arrows" (default): an up arrow left of the roll's total button and a down arrow right of it, the look of
@@ -31,25 +36,24 @@
 import { getSetting, log, debug, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { compactCardsRetroAdvantage, isMidiMessage } from "../../utils/module-compat.js";
-import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitSocket, emitToActiveGM } from "../../utils/socket-router.js";
 import { animateDiceForMessage } from "../../utils/dice-so-nice.js";
-
-/** Messages whose roll is being changed on this client (waits for Dice So Nice): further clicks are ignored. */
-const _changing = new Set();
+import { enqueueRollChange, replaceDeathSave, undoDeathSave } from "../combat-automation/rerolls/index.js";
 
 /**
- * Check if the current user has permission to change the advantage mode on this message.
- * Only GMs, the message author, and owners of the actor that rolled can modify the roll.
+ * Whether a user may change the advantage mode on this message: GMs, the message's author and the owners of the
+ * creature that rolled. Nobody but the GM on a blind roll: they don't see its result, and the buttons would show its
+ * mode.
  *
  * @param {ChatMessage} message
+ * @param {User} [user]
  * @returns {boolean}
  */
-export function canUserModifyRoll(message) {
+export function canUserModifyRoll(message, user = game.user) {
     if (!message) return false;
-    if (game.user.isGM) return true;
-    if (message.isAuthor) return true;
-    if (message.actor?.isOwner) return true;
-    return false;
+    if (user.isGM) return true;
+    if (message.blind) return false;
+    return (message.author?.id === user.id) || Boolean(message.getAssociatedActor?.()?.testUserPermission(user, "OWNER"));
 }
 
 /**
@@ -139,35 +143,35 @@ export async function constructD20(roll, mode) {
 }
 
 /**
- * Update a D20Roll within a chat message to a new advantage mode.
- * Automatically synchronizes flavor text. With Dice So Nice, newly rolled dice are animated first and the card changes
- * once they have landed (at once when Dice So Nice shows chat results immediately).
- *
+ * Whether a card is a death saving throw whose result the creature has, but which can't be taken back any more (it was
+ * healed since, or a Legendary Resistance was spent).
  * @param {ChatMessage} message
- * @param {-1|0|1} mode
- * @param {number} [rollIndex=0]
- * @param {User} [user]  Who changed the roll: the new dice are shown in their colors.
- * @returns {Promise<ChatMessage>}
+ * @param {Actor5e|null} actor
+ * @returns {boolean}
  */
-export async function updateMessageRoll(message, mode, rollIndex = 0, user = game.user) {
-    if (!message?.rolls || rollIndex >= message.rolls.length) return message;
-    const roll = message.rolls[rollIndex];
-    if (!(roll instanceof CONFIG.Dice.D20Roll)) {
-        throw new Error("Target roll must be an instance of D20Roll.");
-    }
-
-    // One change at a time: a second click while the die is still rolling would roll a new die from the same card
-    if (_changing.has(message.id)) return message;
-    _changing.add(message.id);
-    try {
-        await _changeRoll(message, roll, mode, rollIndex, user);
-    } finally {
-        _changing.delete(message.id);
-    }
-    return message;
+function isSettledDeathSave(message, actor) {
+    return (message.system?.type === "death") && Boolean(message.system.deltas?.actor?.length)
+        && !undoDeathSave(message, actor);
 }
 
-async function _changeRoll(message, roll, mode, rollIndex, user) {
+/**
+ * Change a d20 roll of a chat message to another advantage mode, with the message's flavor text. With Dice So Nice,
+ * newly rolled dice are animated first and the card changes once they have landed (at once when Dice So Nice shows chat
+ * results immediately). Runs in the shared queue: the card is read here, after earlier changes are done.
+ *
+ * @param {string} messageId
+ * @param {-1|0|1} mode
+ * @param {number} rollIndex
+ * @param {User} user  Who changed the roll: the new dice are shown in their colors.
+ * @returns {Promise<boolean>}  Whether the change was refused.
+ */
+async function changeRoll(messageId, mode, rollIndex, user) {
+    const message = game.messages.get(messageId);
+    const roll = message?.rolls[rollIndex];
+    if (!(roll instanceof CONFIG.Dice.D20Roll) || ((roll.options.advantageMode ?? 0) === mode)) return false;
+    const actor = message.getAssociatedActor?.() ?? null;
+    if (isSettledDeathSave(message, actor)) return true;
+
     const newRoll = await constructD20(roll, mode);
 
     // Dice So Nice: only the newly rolled dice, not cached ones. Dice So Nice doesn't animate a replaced roll by itself,
@@ -182,6 +186,9 @@ async function _changeRoll(message, roll, mode, rollIndex, user) {
         });
         newDieTerm._evaluated = true;
         await animateDiceForMessage(Roll.fromTerms([newDieTerm]), message, user);
+        // Deleted, or the creature healed, while the die was rolling
+        if (!game.messages.has(messageId)) return false;
+        if (isSettledDeathSave(message, actor)) return true;
     }
 
     const rolls = [...message.rolls];
@@ -196,14 +203,36 @@ async function _changeRoll(message, roll, mode, rollIndex, user) {
     if (mode === 1) flavor += ` (${advLabel})`;
     else if (mode === -1) flavor += ` (${disLabel})`;
 
-    await message.update({ rolls, flavor });
-    debug(`Updated roll on message ${message.id} to mode ${mode}`);
+    // A death save changed the creature when it was rolled
+    const outcome = (message.system?.type === "death") ? await replaceDeathSave(message, actor, newRoll) : {};
+    await message.update({ rolls, flavor, ...outcome });
+    debug(`Updated roll on message ${messageId} to mode ${mode}`);
+    return false;
 }
 
 /**
- * Request an advantage mode change on a message.
- * If the current user has permission to update the message document directly, updates it.
- * Otherwise, emits a socket message to the active GM to perform the update on their behalf.
+ * Queue a change on this client and tell the user when it was refused.
+ * @param {string} messageId
+ * @param {-1|0|1} mode
+ * @param {number} rollIndex
+ * @param {User} user
+ * @returns {Promise<void>}
+ */
+function enqueueChange(messageId, mode, rollIndex, user) {
+    return enqueueRollChange(async () => {
+        if (!await changeRoll(messageId, mode, rollIndex, user)) return;
+        if (user.isSelf) showRefusal();
+        else emitSocket({ action: "retroactiveAdvantageRefused" }, { to: user });
+    }, "Retroactive Advantage");
+}
+
+function showRefusal() {
+    ui.notifications.warn("ND5T.RetroAdvantage.DeathSaveSettled", { localize: true });
+}
+
+/**
+ * Request an advantage mode change on a message. The active GM's client makes it; without a GM this client does, if
+ * the user may update the message.
  *
  * @param {ChatMessage} message
  * @param {-1|0|1} mode
@@ -211,16 +240,15 @@ async function _changeRoll(message, roll, mode, rollIndex, user) {
  */
 export async function requestAdvantageChange(message, mode, rollIndex) {
     if (!canUserModifyRoll(message)) return;
-
-    if (message.canUserModify(game.user, "update")) {
-        await updateMessageRoll(message, mode, rollIndex);
+    const { activeGM } = game.users;
+    if (activeGM?.isSelf || (!activeGM && message.canUserModify(game.user, "update"))) {
+        await enqueueChange(message.id, mode, rollIndex, game.user);
     } else {
         emitToActiveGM({
             action: "retroactiveAdvantageUpdate",
             messageId: message.id,
             mode,
-            rollIndex,
-            userId: game.user.id
+            rollIndex
         }, { notify: "ND5T.NoGMConnected" });
     }
 }
@@ -230,33 +258,24 @@ export async function requestAdvantageChange(message, mode, rollIndex) {
  * Dispatched from the central socket router in main.js.
  *
  * @param {object} data
+ * @param {string} senderId  From the server; the payload could name anyone.
  */
-async function onSocketMessage(data, senderId) {
-    if (data?.action !== "retroactiveAdvantageUpdate") return;
-    if (!game.users.activeGM?.isSelf) return;
+function onSocketMessage(data, senderId) {
+    const sender = game.users.get(senderId);
+    if (!sender) return;
+    if (data.action === "retroactiveAdvantageRefused") {
+        if (sender.isGM) showRefusal();
+        return;
+    }
+    if (!game.users.activeGM?.isSelf || !getSetting("enableRetroactiveAdvantage")) return;
 
     const message = game.messages.get(data.messageId);
     if (!message) return;
-
-    // The sender id comes from the server; the payload's userId could name anyone
-    const sender = game.users.get(senderId);
-    if (!sender) return;
-
-    // Validate that sender is authorized to change this roll
-    const isAuthorized = sender.isGM
-        || (message.author?.id === sender.id)
-        || (message.actor?.testUserPermission(sender, "OWNER"));
-
-    if (!isAuthorized || ![-1, 0, 1].includes(data.mode)) {
+    if (!canUserModifyRoll(message, sender) || isMidiMessage(message) || ![-1, 0, 1].includes(data.mode)) {
         log(`Rejected unauthorized retroactive advantage request for message ${data.messageId} from user ${sender.id}`);
         return;
     }
-
-    try {
-        await updateMessageRoll(message, data.mode, data.rollIndex ?? 0, sender);
-    } catch (err) {
-        console.error("Nik's DnD5e Tweaks | Failed to update roll via GM socket:", err);
-    }
+    enqueueChange(message.id, data.mode, data.rollIndex ?? 0, sender);
 }
 
 /**
@@ -607,4 +626,4 @@ export function initRetroactiveAdvantage() {
     });
 }
 
-registerSocketHandlers("Retroactive Advantage", ["retroactiveAdvantageUpdate"], onSocketMessage);
+registerSocketHandlers("Retroactive Advantage", ["retroactiveAdvantageUpdate", "retroactiveAdvantageRefused"], onSocketMessage);
