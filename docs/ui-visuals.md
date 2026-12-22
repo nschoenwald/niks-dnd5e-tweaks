@@ -135,6 +135,22 @@ Building a 2024-style *Spellcasting* feature for an NPC by hand means one Cast a
 
 Saving creates the feature exactly as the 2025 Monster Manual does: one Cast activity per spell, *X/Day* spells with their own uses that recover daily, the spells listed in the NPC's spellbook, and the description in the book's format. Editing an existing feature (also official monsters from the Monster Manual) keeps the spells' used uses and any other activities of the feature, but rebuilds its description, so make manual text changes after the last edit in the builder. The text is written in the game's language (English or German).
 
+### Spell List Manager
+Puts custom spells on the spell lists of classes, subclasses, species and backgrounds, so they show up in the Compendium Browser's spell list filter and in features that let players choose from a list. No journal editing, and changes apply for everyone without a reload. For GMs.
+
+* **On the spell's sheet**: the *Details* tab has a **Spell Lists** section that shows the lists the spell is on. Add it to a list or remove it again. Lists from rulebooks and other modules have a lock and can't be changed here.
+* **Many spells at once**: the **Spell List Manager** shows all spells of a compendium in a table with one column per class. Click the cells, then save. Open it with the **Spell Lists** button in the Items sidebar, from the context menu of a spell compendium, or with the **Open** button next to this feature in the settings dashboard. You can search, and show only spells that are on no list.
+* **Match other versions**: when your spell is a changed version of an official one (same identifier), the lists of the official spell are suggested. Add them for one spell, or for all shown spells at once.
+* **New lists**: **New list…** creates a list for a homebrew class or subclass. Its identifier must match the identifier of the class.
+* **Warnings**: the section says when something keeps the spell from working, e.g. a link to another spell or an identifier that another spell uses too, and offers the fix where there is one.
+* **Check Lists**: finds entries whose spell no longer exists, suggests a replacement and cleans up the rest.
+
+**Spells in the Items sidebar can't be on spell lists**, because the Compendium Browser only shows compendium spells. **Move to compendium…** copies them into a compendium of your choice. If you wish, it deletes the originals afterwards.
+
+The lists are normal spell list pages in a journal. By default, the module creates the journal *Custom Spell Lists* in your world. If you already have your own spell list pages, also in an unlocked compendium, add them in the **List Pages** tab, and choose there which journal new lists go into. Pages in the compendium of a module are overwritten when that module is updated, so only use them if it is your own module.
+
+Turning the feature off takes the lists managed here out of the game. The journal pages stay, and the lists return when you turn it on again.
+
 ## Roll Dialogs
 
 ### Roll Mode Highlight

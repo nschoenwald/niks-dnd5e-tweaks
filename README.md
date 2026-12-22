@@ -43,6 +43,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Hidden Column Indicator](https://nschoenwald.github.io/tweaks/ui-visuals/#hidden-column-indicator)** | UI & Visuals | ✅ Enabled | Yes, on or off¹ |
 | **[NPC Hit Point Scaling Buttons](https://nschoenwald.github.io/tweaks/ui-visuals/#npc-hit-point-scaling-buttons)** | UI & Visuals | ✅ Enabled | No |
 | **[NPC Spellcasting Builder](https://nschoenwald.github.io/tweaks/ui-visuals/#npc-spellcasting-builder)** | UI & Visuals | ✅ Enabled | No |
+| **[Spell List Manager](https://nschoenwald.github.io/tweaks/ui-visuals/#spell-list-manager)** | UI & Visuals | ✅ Enabled | No |
 | **[Auto-Collapse Hostile Damage Trays (GM)](https://nschoenwald.github.io/tweaks/ui-visuals/#auto-collapse-hostile--unowned-damage--healing-trays)** | UI & Visuals | ✅ Enabled | No |
 | **[Auto-Collapse Unowned Damage Trays (Players)](https://nschoenwald.github.io/tweaks/ui-visuals/#auto-collapse-hostile--unowned-damage--healing-trays)** | UI & Visuals | ✅ Enabled | No |
 | **[Aggregate Short Rest Hit Dice Rolls](https://nschoenwald.github.io/tweaks/ui-visuals/#aggregate-short-rest-hit-dice-rolls)** | UI & Visuals | ✅ Enabled | Yes |

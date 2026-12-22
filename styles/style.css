@@ -5761,3 +5761,356 @@ body.nd5t-secret-death-saves-npcs .tidy5e-sheet.actor.npc [data-tidy-sheet-part=
     opacity: 0.75;
     text-decoration: line-through;
 }
+
+/* -------------------------------------------- */
+/*  Spell List Manager                          */
+/* -------------------------------------------- */
+
+.nd5t-spell-lists,
+.nd5t-spell-list-manager {
+    --nd5t-sl-border: color-mix(in srgb, var(--color-text-primary) 35%, transparent);
+    --nd5t-sl-fill: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+    --nd5t-sl-muted: var(--color-text-subtle, var(--color-text-secondary));
+    --nd5t-sl-warning: #8a4200;
+    --nd5t-sl-on: #1f6f3a;
+    --nd5t-sl-changed: #8f6500;
+    --nd5t-slm-head: #e4e0d4;
+}
+
+/* The window's own theme, which can differ from the interface's (the body's) */
+.application.theme-dark .nd5t-spell-lists,
+.nd5t-spell-list-manager.theme-dark {
+    --nd5t-sl-warning: #ffb366;
+    --nd5t-sl-on: #7ed69a;
+    --nd5t-sl-changed: #e6b84d;
+    --nd5t-slm-head: #23212b;
+}
+
+.nd5t-spell-lists .nd5t-sl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.nd5t-spell-lists .nd5t-sl-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--nd5t-sl-border);
+    border-radius: 4px;
+    background: var(--nd5t-sl-fill);
+    line-height: 1.4;
+}
+
+.nd5t-spell-lists .nd5t-sl-chip button {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0 0.125rem;
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+}
+
+.nd5t-spell-lists .nd5t-sl-chip > .fa-lock,
+.nd5t-spell-lists .nd5t-sl-none {
+    color: var(--nd5t-sl-muted);
+    font-size: 0.875em;
+}
+
+.nd5t-spell-lists .nd5t-sl-controls {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+}
+
+.nd5t-spell-lists .nd5t-sl-controls select {
+    flex: 1;
+    min-width: 0;
+}
+
+.nd5t-spell-lists .nd5t-sl-controls button {
+    flex: none;
+    width: 2rem;
+}
+
+.nd5t-spell-lists .nd5t-sl-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+    font-size: 0.875em;
+}
+
+.nd5t-spell-lists .nd5t-sl-note.warning > span {
+    color: var(--nd5t-sl-warning);
+}
+
+.nd5t-spell-lists .nd5t-sl-note > span {
+    flex: 1;
+}
+
+.nd5t-spell-lists .nd5t-sl-note button {
+    flex: none;
+    width: auto;
+    max-width: 50%;
+    height: auto;
+    min-height: 1.625rem;
+    white-space: normal;
+}
+
+.nd5t-spell-lists-open {
+    margin-top: 0.25rem;
+}
+
+.nd5t-spell-list-manager .window-content {
+    overflow: hidden;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-tab.active {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-height: 0;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-tab > .hint {
+    margin: 0;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-toolbar,
+.nd5t-spell-list-manager .nd5t-slm-footer {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-toolbar > * {
+    flex: 1;
+    min-width: 0;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-footer button {
+    flex: none;
+    width: auto;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-footer .spacer {
+    flex: 1;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table {
+    width: 100%;
+    margin: 0;
+    border: none;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: none;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.25rem;
+    border-bottom: 1px solid var(--nd5t-sl-border);
+    background: var(--nd5t-slm-head);
+    color: inherit;
+    text-align: center;
+    text-shadow: none;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table tbody tr {
+    background: none;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table tbody tr:hover {
+    background: var(--nd5t-sl-fill);
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table tr[hidden] {
+    display: none;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table tbody :is(th, td) {
+    padding: 0.125rem 0.25rem;
+    border-bottom: 1px solid var(--nd5t-sl-border);
+    text-align: center;
+    font-weight: normal;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table :is(thead, tbody) th.name {
+    text-align: start;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table th.name > div {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table th.name img {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    border-radius: 3px;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table td.level {
+    color: var(--nd5t-sl-muted);
+    white-space: nowrap;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table td button {
+    width: 100%;
+    height: 1.625rem;
+    min-height: 0;
+    padding: 0 0.375rem;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table td.move {
+    text-align: end;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table td.move button {
+    width: auto;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table .nd5t-slm-suggest {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--nd5t-sl-changed);
+}
+
+.nd5t-spell-list-manager .nd5t-slm-suggest[hidden] {
+    display: none;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table .nd5t-slm-cell {
+    width: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--nd5t-sl-border);
+    background: none;
+    box-shadow: none;
+    color: var(--nd5t-sl-muted);
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table .nd5t-slm-cell.on {
+    background: var(--nd5t-sl-fill);
+    color: var(--nd5t-sl-on);
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table .nd5t-slm-cell.locked {
+    border-color: transparent;
+    background: none;
+    color: var(--nd5t-sl-muted);
+    cursor: default;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table .nd5t-slm-cell.suggested {
+    border-style: dashed;
+    color: var(--nd5t-sl-changed);
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table td button.changed {
+    outline: 2px solid var(--nd5t-sl-changed);
+    outline-offset: -1px;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table td.others button {
+    max-width: 14rem;
+    overflow: hidden;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table td.others span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-table button:focus-visible {
+    outline: 2px solid var(--color-text-accent, #ff6400);
+    outline-offset: 1px;
+}
+
+.nd5t-spell-list-manager :is(.nd5t-slm-empty, .nd5t-slm-ok) {
+    margin: 1rem 0;
+    text-align: center;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-scroll > fieldset {
+    margin: 0 0 0.75rem;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.25rem 0;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-list li + li {
+    border-top: 1px solid var(--nd5t-sl-border);
+}
+
+.nd5t-spell-list-manager .nd5t-slm-list li > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-list :is(code, .details) {
+    color: var(--nd5t-sl-muted);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+}
+
+.nd5t-spell-list-manager .nd5t-slm-list button {
+    flex: none;
+    width: auto;
+}
+
+.nd5t-spell-lists-dialog .nd5t-slm-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.125rem 0.75rem;
+}
+
+.nd5t-spell-lists-dialog .window-content {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.nft-settings-app .nft-feature-control:has(> .nd5t-spell-lists-dashboard) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.nft-settings-app .nd5t-spell-lists-dashboard {
+    flex: none;
+    width: auto;
+}

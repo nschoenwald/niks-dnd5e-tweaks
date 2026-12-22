@@ -1,0 +1,91 @@
+<section class="tab {{tab.cssClass}} nd5t-slm-tab" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+    <div class="nd5t-slm-toolbar">
+        <select name="pack" aria-label="{{localize "ND5T.SpellLists.Source"}}">
+            {{#each packs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        <input type="search" name="search" value="{{search}}" autocomplete="off"
+               placeholder="{{localize "ND5T.SpellLists.Search"}}" aria-label="{{localize "ND5T.SpellLists.Search"}}">
+        {{#unless isWorld}}
+        <select name="filter" aria-label="{{localize "ND5T.SpellLists.Filter.Label"}}">
+            {{#each filters}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        {{/unless}}
+    </div>
+    {{#if isWorld}}<p class="hint">{{localize "ND5T.SpellLists.WorldHint"}}</p>{{/if}}
+    <div class="nd5t-slm-scroll">
+        <table class="nd5t-slm-table">
+            <thead>
+                <tr>
+                    <th class="name">{{localize "TYPES.Item.spell"}}</th>
+                    <th class="level">{{localize "DND5E.Level"}}</th>
+                    {{#if isWorld}}
+                    <th></th>
+                    {{else}}
+                    {{#each classes}}<th class="list">{{label}}</th>{{/each}}
+                    <th class="others">{{localize "ND5T.SpellLists.Other.Column"}}</th>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody>
+                {{#each rows}}
+                <tr data-uuid="{{uuid}}">
+                    <th scope="row" class="name">
+                        <div>
+                            <img src="{{img}}" alt="" loading="lazy">
+                            <a data-action="open">{{name}}</a>
+                            {{#unless isWorld}}
+                            <button type="button" class="nd5t-slm-suggest" data-action="suggest" data-tooltip="{{suggestion}}"
+                                    aria-label="{{localize "ND5T.SpellLists.SuggestionAdd"}}" {{#unless suggestion}}hidden{{/unless}}>
+                                <i class="fa-solid fa-wand-magic-sparkles" inert></i>
+                            </button>
+                            {{/unless}}
+                        </div>
+                    </th>
+                    <td class="level">{{levelLabel}}</td>
+                    {{#if isWorld}}
+                    <td class="move">
+                        <button type="button" data-action="move">
+                            <i class="fa-solid fa-book-atlas" inert></i> {{localize "ND5T.SpellLists.Move.Button"}}
+                        </button>
+                    </td>
+                    {{else}}
+                    {{#each cells}}
+                    <td class="list">
+                        <button type="button" class="nd5t-slm-cell {{css}}" data-action="toggle" data-key="{{key}}"
+                                data-tooltip="{{tooltip}}" aria-label="{{tooltip}}" aria-pressed="{{on}}"
+                                {{#if locked}}aria-disabled="true"{{/if}}><i class="{{icon}}" inert></i></button>
+                    </td>
+                    {{/each}}
+                    <td class="others">
+                        <button type="button" class="{{#if othersChanged}}changed{{/if}}" data-action="others"
+                                data-tooltip="ND5T.SpellLists.Other.Hint"><span>{{otherLabel}}</span></button>
+                    </td>
+                    {{/if}}
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <p class="nd5t-slm-empty" hidden>{{localize "ND5T.SpellLists.Empty"}}</p>
+    </div>
+    <footer class="nd5t-slm-footer">
+        {{#if isWorld}}
+        <button type="button" data-action="moveAll">
+            <i class="fa-solid fa-book-atlas" inert></i> {{localize "ND5T.SpellLists.Move.All"}}
+        </button>
+        {{else}}
+        <button type="button" data-action="newList">
+            <i class="fa-solid fa-plus" inert></i> {{localize "ND5T.SpellLists.NewList"}}
+        </button>
+        <button type="button" data-action="suggestAll" data-tooltip="ND5T.SpellLists.SuggestAllHint">
+            <i class="fa-solid fa-wand-magic-sparkles" inert></i> {{localize "ND5T.SpellLists.SuggestAll"}}
+        </button>
+        {{/if}}
+        <span class="spacer"></span>
+        <button type="button" data-action="discard" {{#unless changes}}disabled{{/unless}}>
+            {{localize "ND5T.SpellLists.Discard"}}
+        </button>
+        <button type="button" data-action="save" {{#unless changes}}disabled{{/unless}}>
+            <i class="fa-solid fa-floppy-disk" inert></i> <span>{{changesLabel}}</span>
+        </button>
+    </footer>
+</section>

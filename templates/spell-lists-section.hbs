@@ -1,0 +1,53 @@
+<fieldset class="nd5t-spell-lists">
+    <legend>{{localize "ND5T.SpellLists.Section"}}</legend>
+    <div class="nd5t-sl-chips">
+        {{#each lists}}
+        <span class="nd5t-sl-chip {{#unless removable}}locked{{/unless}}">
+            {{label}}
+            {{#if removable}}
+            <button type="button" class="always-interactive" data-nd5t-action="remove" data-key="{{key}}"
+                    data-tooltip="ND5T.SpellLists.Remove" aria-label="{{localize "ND5T.SpellLists.Remove"}}">
+                <i class="fa-solid fa-xmark" inert></i>
+            </button>
+            {{else if @root.editable}}
+            <i class="fa-solid fa-lock" data-tooltip="ND5T.SpellLists.Locked"></i>
+            {{/if}}
+        </span>
+        {{else}}
+        <span class="nd5t-sl-none">{{localize "ND5T.SpellLists.None"}}</span>
+        {{/each}}
+    </div>
+    {{#if editable}}
+    <div class="nd5t-sl-controls">
+        <select class="always-interactive" aria-label="{{localize "ND5T.SpellLists.Add"}}">
+            <option value="">{{localize "ND5T.SpellLists.Add"}}</option>
+            <option value="{{newValue}}">{{localize "ND5T.SpellLists.NewList"}}</option>
+            {{#each groups}}
+            <optgroup label="{{label}}">
+                {{#each options}}<option value="{{key}}">{{label}}</option>{{/each}}
+            </optgroup>
+            {{/each}}
+        </select>
+        <button type="button" class="always-interactive" data-nd5t-action="manager"
+                data-tooltip="ND5T.SpellLists.Open" aria-label="{{localize "ND5T.SpellLists.Open"}}">
+            <i class="fa-solid fa-list-check" inert></i>
+        </button>
+    </div>
+    {{/if}}
+    {{#if suggestions}}
+    <div class="nd5t-sl-note">
+        <span>{{suggestionText}}</span>
+        <button type="button" class="always-interactive" data-nd5t-action="suggestions" data-keys="{{suggestions}}">
+            {{localize "ND5T.SpellLists.SuggestionAdd"}}
+        </button>
+    </div>
+    {{/if}}
+    {{#each warnings}}
+    <div class="nd5t-sl-note warning">
+        <span><i class="fa-solid fa-triangle-exclamation" inert></i> {{text}}</span>
+        {{#if action}}
+        <button type="button" class="always-interactive" data-nd5t-action="{{action}}">{{button}}</button>
+        {{/if}}
+    </div>
+    {{/each}}
+</fieldset>

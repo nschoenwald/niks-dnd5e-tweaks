@@ -7,11 +7,13 @@
  *
  * @introduced v14.120.1 (replaces the registrations written out in main.js)
  * @updated v14.154.0 (schema type "Array" for list settings)
+ * @updated v14.177.0 (internal settings of the Spell List Manager)
  */
 import { MODULE_ID } from "./context.js";
 import { getSettingsSchema } from "./settings-schema.js";
 import { SETTING_HANDLERS } from "./settings-handlers.js";
 import { ListSettingType } from "./utils/list-value.js";
+import { refreshSpellLists } from "./features/utilities/spell-lists/index.js";
 
 /** Schema type → setting data type. "Array": list settings (`list: true`) stored as arrays of strings. */
 const SETTING_TYPES = Object.freeze({
@@ -91,6 +93,21 @@ export function registerSettings() {
         config: false,
         type: Array,
         default: []
+    });
+
+    // Spell List Manager: UUIDs of the managed list pages, and the journal new pages go into ("": a world journal)
+    game.settings.register(MODULE_ID, "spellListPages", {
+        scope: "world",
+        config: false,
+        type: Array,
+        default: [],
+        onChange: () => refreshSpellLists()
+    });
+    game.settings.register(MODULE_ID, "spellListJournal", {
+        scope: "world",
+        config: false,
+        type: String,
+        default: ""
     });
 
     // Legacy initiative settings, replaced in migration 2; registered so the migration can read stored values

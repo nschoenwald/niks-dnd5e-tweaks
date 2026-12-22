@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.177.0] - 2026-12-22
+### Added
+- **Spell List Manager**: Put your custom spells on class, subclass and other spell lists without editing journals. The *Details* tab of a spell's sheet has a new **Spell Lists** section, and a new window (**Spell Lists** button in the Items sidebar, a spell compendium's context menu, or **Open** in the settings dashboard) shows all spells of a compendium in a table with one column per class. Changes apply for everyone without a reload.
+  - Suggests the lists of the official version for spells you changed, for one spell or all at once.
+  - Creates lists for homebrew classes and subclasses.
+  - Moves spells from the Items sidebar to a compendium, which spell lists need.
+  - Finds list entries whose spell no longer exists, and replaces or removes them.
+  - Lists are stored in a journal in your world. You can also use spell list pages you already have.
+  - On by default, in the *Sheets & Items* section of the UI & Visuals tab.
+
 ## [14.176.2] - 2026-12-22
 ### Changed
 - **Condition Immunity Notice**: Applying a condition to several immune creatures at once shows one notification instead of one for each.

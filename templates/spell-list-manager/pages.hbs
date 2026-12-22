@@ -1,0 +1,54 @@
+<section class="tab {{tab.cssClass}} nd5t-slm-tab" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+    <p class="hint">{{localize "ND5T.SpellLists.Pages.Hint"}}</p>
+    <div class="nd5t-slm-scroll">
+        <fieldset>
+            <legend>{{localize "ND5T.SpellLists.Pages.Managed"}}</legend>
+            <ul class="nd5t-slm-list">
+                {{#each pages}}
+                <li data-uuid="{{uuid}}">
+                    <div>
+                        {{#if missing}}
+                        <strong>{{localize "ND5T.SpellLists.Pages.Missing"}}</strong>
+                        <code>{{uuid}}</code>
+                        {{else}}
+                        <a data-action="open"><strong>{{name}}</strong></a>
+                        <span class="details">{{list}} · {{localize "ND5T.SpellLists.Pages.Count" count=count}} · {{journal}}, {{where}}{{#unless editable}} · {{localize "ND5T.SpellLists.Pages.ReadOnly"}}{{/unless}}</span>
+                        {{/if}}
+                    </div>
+                    <button type="button" data-action="unmanage" data-tooltip="ND5T.SpellLists.Pages.UnmanageHint">
+                        {{localize "ND5T.SpellLists.Pages.Unmanage"}}
+                    </button>
+                </li>
+                {{else}}
+                <li class="empty">{{localize "ND5T.SpellLists.Pages.None"}}</li>
+                {{/each}}
+            </ul>
+        </fieldset>
+        {{#if candidates}}
+        <fieldset>
+            <legend>{{localize "ND5T.SpellLists.Pages.Candidates"}}</legend>
+            <ul class="nd5t-slm-list">
+                {{#each candidates}}
+                <li data-uuid="{{uuid}}">
+                    <div>
+                        <a data-action="open"><strong>{{name}}</strong></a>
+                        <span class="details">{{localize "ND5T.SpellLists.Pages.Count" count=count}} · {{journal}}, {{where}}</span>
+                    </div>
+                    <button type="button" data-action="manage">{{localize "ND5T.SpellLists.Pages.Manage"}}</button>
+                </li>
+                {{/each}}
+            </ul>
+            <button type="button" class="nd5t-slm-manage-all" data-action="manageAll">{{localize "ND5T.SpellLists.Pages.ManageAll"}}</button>
+        </fieldset>
+        {{/if}}
+        <div class="form-group">
+            <label>{{localize "ND5T.SpellLists.Pages.Journal"}}</label>
+            <div class="form-fields">
+                <select name="journal">
+                    {{#each journals}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+                </select>
+            </div>
+            <p class="hint">{{localize "ND5T.SpellLists.Pages.JournalHint"}}</p>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,40 @@
+<section class="tab {{tab.cssClass}} nd5t-slm-tab" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+    <p class="hint">{{localize "ND5T.SpellLists.Check.Hint"}}</p>
+    <div class="nd5t-slm-scroll">
+        {{#each problems}}
+        <fieldset data-uuid="{{uuid}}">
+            <legend><a data-action="open">{{name}}</a></legend>
+            <ul class="nd5t-slm-list">
+                {{#each entries}}
+                <li>
+                    <div>
+                        <strong>{{where}}</strong>
+                        <code>{{uuid}}</code>
+                    </div>
+                    {{#if ../editable}}
+                    {{#if replacement}}
+                    <button type="button" data-action="fixEntry" data-entry="{{uuid}}" data-replacement="{{replacement.uuid}}">
+                        {{localize "ND5T.SpellLists.Check.Replace" name=replacement.label}}
+                    </button>
+                    {{/if}}
+                    <button type="button" data-action="removeEntry" data-entry="{{uuid}}">
+                        {{localize "ND5T.SpellLists.Check.Remove"}}
+                    </button>
+                    {{/if}}
+                </li>
+                {{/each}}
+            </ul>
+        </fieldset>
+        {{else}}
+        <p class="nd5t-slm-ok"><i class="fa-solid fa-circle-check" inert></i> {{localize "ND5T.SpellLists.Check.None"}}</p>
+        {{/each}}
+    </div>
+    {{#if problemCount}}
+    <footer class="nd5t-slm-footer">
+        <span class="spacer"></span>
+        <button type="button" data-action="removeAllEntries">
+            <i class="fa-solid fa-trash" inert></i> {{localize "ND5T.SpellLists.Check.RemoveAll"}}
+        </button>
+    </footer>
+    {{/if}}
+</section>

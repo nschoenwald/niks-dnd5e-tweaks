@@ -110,6 +110,7 @@ import { registerAreaSpellTypes, initAreaSpells } from "./features/combat-automa
 // Utilities
 import { initActorItemDragBehavior } from "./features/utilities/actor-item-drag-behavior.js";
 import { initLanguageFilter } from "./features/utilities/language-filter.js";
+import { initSpellListManager, startSpellLists } from "./features/utilities/spell-lists/index.js";
 import { initUnlinkCompendiumSource } from "./features/utilities/unlink-compendium-source.js";
 import { initSpellScrollImage } from "./features/utilities/spell-scroll-image.js";
 
@@ -287,6 +288,7 @@ Hooks.once("setup", () => {
     initActorItemDragBehavior();
     initLanguageFilter();
     initUnlinkCompendiumSource();
+    initSpellListManager();
     initSpellScrollImage();
     initLastChargeRoll();
 
@@ -338,6 +340,7 @@ Hooks.once("ready", async () => {
     if (isFeatureOnForUser("enableCursorHints", "clientCursorHints", { refresh: true })) enableCursorHints();
     if (game.settings.get(MODULE_ID, "enableProneRotation")) enableProneRotation();
     if (isFeatureOnForUser("enableChatCardStyling", "clientChatCardStyling", { refresh: true })) enableChatCardStyling();
+    startSpellLists();
 
     // One-time migrations (active GM only, so two connected GMs never run them at once). Last, and they never
     // throw, so a failing step can't keep the features above from starting.

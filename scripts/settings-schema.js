@@ -724,6 +724,18 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableSpellListManager",
+                            kind: "workflow",
+                            introduced: "14.177.0",
+                            docs: "spell-list-manager",
+                            keywords: ["spell list", "class spells", "homebrew", "custom spells", "journal", "compendium browser", "wizard", "cleric"],
+                            name: "Spell List Manager",
+                            hint: "Put custom spells on class and other spell lists: in a Spell Lists section on the Details tab of spell sheets, or many at once in the Spell List Manager (Open button here, Spell Lists button in the Items sidebar, or a spell compendium's context menu). Changes apply without a reload. Turning this off takes the managed lists out of the game until you turn it on again.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         }
                     ]
                 },
