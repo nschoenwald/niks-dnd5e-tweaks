@@ -75,5 +75,6 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 * **Tidy 5e Sheets**: The **Item / Spell / Feature Add Choice Dialog** and **Dragging Items Between Actors** work on its sheets too.
 * **Carolingian UI**: With Nik's Foundry Tweaks' Carolingian UI Theme Harmony on, chat cards, the template and summoning HUDs and legendary action placeholders in the Combat Carousel follow the Carolingian theme too. **Retroactive Advantage** steps aside while Carolingian UI's own retroactive advantage buttons are on, and its default arrow style follows Carolingian's design (Carolingian UI by Caroline Rozendo, CC BY-NC 4.0; no code is used).
 * **Nik's DnD5e Cover** and **Simple Cover 5e**: **Armor Class on Hover** shows the cover icon of their hover label next to the AC and sits next to their distance label when both are shown on the same side of the token.
+* **Nik's DnD Content Manager**: The **Spell List Manager** includes the spell lists chosen there, and warns when a compendium spell is hidden from players by its spell filter.
 * **Dice So Nice (DSN)**: Synchronized 3D dice rolling for retroactive advantage and damage prompts.
 * **Rest Recovery for 5E**: It replaces D&D 5e's rest dialogs and automates the same rules itself, so the four **Short & Long Rests** features are switched off while it is active.

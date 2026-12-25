@@ -163,7 +163,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 
 ## 🤝 Module Compatibility
 
-Works alongside midi-qol: features that would do the same job as midi-qol step back, the others keep working inside its workflows. Automated Conditions 5e, Automated Masteries 5e, Carolingian UI, Tidy 5e Sheets, Nik's DnD5e Cover, Simple Cover 5e, Dice So Nice, Monk's modules and libWrapper are supported too. Details, including the midi-qol matrix: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
+Works alongside midi-qol: features that would do the same job as midi-qol step back, the others keep working inside its workflows. Automated Conditions 5e, Automated Masteries 5e, Carolingian UI, Tidy 5e Sheets, Nik's DnD5e Cover, Nik's DnD Content Manager, Simple Cover 5e, Dice So Nice, Monk's modules and libWrapper are supported too. Details, including the midi-qol matrix: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
 
 ---
 
@@ -194,6 +194,11 @@ https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest/download/module
 * **Foundry VTT**: Version 14.371 or later (maximum 14)
 * **[Nik's Foundry Tweaks](https://github.com/nschoenwald/niks-foundry-tweaks)**: 14.32.0 or later (Foundry offers to install it along with this module)
 * **DnD5e System**: Version 6.1.2 to 6.1.x (verified with 6.1.2)
+
+### Recommended
+Foundry also offers these when you install or update this module. Both are optional, so untick them if you don't want them:
+* **[Nik's DnD5e Cover](https://github.com/nschoenwald/niks-dnd5e-cover)**: Works out cover for attacks and Dexterity saves. **Armor Class on Hover** shows its cover icon next to the AC.
+* **[Nik's DnD Content Manager](https://github.com/nschoenwald/niks-dnd5e-content-manager)**: Choose which options your players can pick. The **Spell List Manager** includes its spell lists and warns about spells it hides from players.
 
 ---
 

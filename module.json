@@ -5,7 +5,7 @@
   "url": "https://github.com/nschoenwald/niks-dnd5e-tweaks",
   "manifest": "https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest/download/module.json",
   "download": "https://github.com/nschoenwald/niks-dnd5e-tweaks/releases/latest/download/module.zip",
-  "version": "14.178.0",
+  "version": "14.178.1",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14.371",
@@ -32,6 +32,20 @@
         "compatibility": {
           "minimum": "14.33.0"
         }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "niks-dnd5e-cover",
+        "type": "module",
+        "manifest": "https://github.com/nschoenwald/niks-dnd5e-cover/releases/latest/download/module.json",
+        "reason": "Works out cover for attacks and Dexterity saves. Armor Class on Hover shows its cover icon next to the AC."
+      },
+      {
+        "id": "niks-dnd5e-content-manager",
+        "type": "module",
+        "manifest": "https://github.com/nschoenwald/niks-dnd5e-content-manager/releases/latest/download/module.json",
+        "reason": "Lets you choose which options your players can pick. The Spell List Manager includes its spell lists and warns about spells it hides from players."
       }
     ]
   },

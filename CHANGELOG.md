@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.178.1] - 2026-12-25
+### Changed
+- **Recommended Modules**: Foundry now offers to install Nik's DnD5e Cover and Nik's DnD Content Manager along with this module. Both are optional.
+
 ## [14.178.0] - 2026-12-25
 ### Added
 - **Damage at 0 Hit Points**: Damage taken at 0 Hit Points now adds a failed death save, two from a critical hit, and a chat note says so. Damage that equals or exceeds the Hit Point maximum kills outright (Massive Damage, can be turned off on its own). For player characters and important NPCs. On by default.
