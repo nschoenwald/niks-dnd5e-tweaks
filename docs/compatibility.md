@@ -24,6 +24,8 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Self-Targeted Activities Target Self** | **Disabled** (midi-qol already uses the actor's own token for self-targeted activities). |
 | **Player Damage Prompt** | **Bypassed** if midi-qol auto-applies damage, and for damage rolled inside a midi-qol workflow. |
 | **Secret Death Saves** | **Works**. Its roll mode wins over Death Save in midi-qol's *Which ability saves are rolled blind*. A failed death save that midi-qol adds for damage at 0 HP makes a stable character dying again. |
+| **Damage at 0 Hit Points** | **Works** with midi-qol damage application. When midi-qol's own death save rule adds the failures for damage at 0 HP, this feature leaves them alone and doesn't post a note; Massive Damage then only covers dropping to 0. `flags.midi-qol.noDeathSaveFailureFromDamage` is honoured. |
+| **Death Bursts** | **Works**: the burst runs as a midi-qol workflow against the ticked creatures. |
 | **Auto-Apply Status at 0 HP** | When midi-qol's *Add Dead/Unconscious* is on, midi-qol picks the 0 HP status (and marks defeated if its settings say so). This feature still escalates to Dead after three failed death saves, cleans up on healing and removes tokens from combat. |
 | **Snap Templates to Grid Intersections** | **Disabled** (use midi-qol's *Template Grid Snapping*). |
 | **Auto-Target Tokens in Spell Templates** | **Disabled** (midi-qol targets templates itself). |
@@ -46,6 +48,7 @@ When [midi-qol](https://gitlab.com/tposney/midi-qol) is detected, features that 
 | **Combat Marks** | **Works** with midi-qol attacks and save requests, which go through the same roll hooks. midi-qol has no rules of its own for these markers. |
 | **Thrown Weapon Removal Choice** | **Works**. midi-qol's own ammunition count for the throw is overridden unless the box is ticked; with midi-qol's fast-forwarded attacks the weapon is always kept. |
 | **Pack Tactics** | **Works** with midi-qol attacks. midi-qol has no Pack Tactics rule. |
+| **Bloodied Fury & Blood Frenzy** | **Works** with midi-qol attacks and saves. midi-qol has no rule for these traits. |
 | **Condition Save Advantage** | **Works** with midi-qol save requests, using the workflow's activity. midi-qol has no rule for these traits. |
 | **Target-Aware Activity Choice** | **Works**: the activity is picked before midi-qol's workflow starts. |
 | **Circle of Power Automation** | **Works** with midi-qol: Advantage on save requests, and midi-qol's *Semi Super Saver* flag on the aura effect, so a successful save means no damage and a failed save still deals full damage. |

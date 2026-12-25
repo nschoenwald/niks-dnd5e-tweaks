@@ -57,9 +57,25 @@ Automatically prompts the owning player with the death save dialog at the start 
 Death saving throws of player characters are always rolled as a **Blind GM Roll** or a **Private GM Roll**, however they are rolled: from the sheet, without the dialog, or from **Prompt for Death Saves**. The roll dialog has no Roll Mode choice for them.
 * **Blind GM Roll** (default): Only the GM sees the roll and its result. The player sees neither, and their character sheet hides the successes and failures (also on Tidy5e sheets). The chat card doesn't say whether the character is stable or has died; the Dead status on the token still shows a death.
 * **Private GM Roll**: The rolling player and the GM see the roll and its result; other players don't. The sheet shows the successes and failures as usual.
-* **Stable**: A character stabilized by its third success keeps the three successes on its sheet instead of resetting them, so the GM sees at a glance that it is stable, and it isn't asked to roll again. Healing resets them as usual. When a stable character gains a failure (midi-qol adds one for damage at 0 Hit Points), the successes reset, as it is dying again.
+* **Stable**: A character stabilized by its third success keeps the three successes on its sheet instead of resetting them, so the GM sees at a glance that it is stable, and it isn't asked to roll again. Healing resets them as usual. When a stable character gains a failure (see [Damage at 0 Hit Points](#damage-at-0-hit-points)), the successes reset, as it is dying again.
 * *Sub-settings*: **Death Save Roll Mode** (Blind or Private) and **Include NPCs**, which also covers the death saves of important NPCs.
 * A player can't reroll a death save they can't see (e.g. with Heroic Inspiration) or change it to advantage or disadvantage; the GM still can, from the card.
+
+### Damage at 0 Hit Points
+Damage taken at 0 Hit Points counts as a failed death saving throw, and as two when it comes from a critical hit. The third failure kills. A chat note says what happened.
+* **Massive Damage** (*sub-setting*, on by default): Damage that equals or exceeds the Hit Point maximum kills outright: at 0 Hit Points, or when that much damage is left over after dropping to 0.
+* **Who**: player characters, and NPCs marked as important, which make death saves too. Other NPCs aren't affected.
+* **Which damage**: only what gets through. Damage absorbed completely by Temporary Hit Points or an *Arcane Ward* adds no failure, and *Death Ward* and *Undead Fortitude* come first.
+* **Works with** damage applied from the damage tray, the chat context menu, the Player Damage Prompt, the token HP bar and midi-qol. Critical hits are recognised from the damage roll (or midi-qol's workflow); typed numbers on the token HP bar never count as critical. Hit Points typed into the character sheet don't count as damage.
+* **The note** is public for player characters and goes to the GM and the owners for NPCs. With [Secret Death Saves](#secret-death-saves) it goes only to those who may see that creature's death saves.
+* Taking damage back by raising Hit Points above 0 resets the failures. If the creature stays at 0, correct them on its sheet.
+
+### Death Bursts
+When a creature that explodes on death dies (mephits, magmins, the Balor, Flaming Skeletons, Gas Spore Fungi and others), the GM gets a whispered card listing the creatures in the area. **Trigger** posts the feature's save card with the ticked creatures as its targets, so they can roll their saves and take the damage as usual. **Skip** closes the card.
+* **When**: a normal NPC as soon as it drops to 0 Hit Points; player characters and important NPCs once they are Dead. Marking a creature Dead by hand counts too. A creature held at 1 Hit Point by *Undead Fortitude* or *Death Ward* hasn't died.
+* **The list**: creatures within the feature's radius on the scene the GM is viewing, without dead ones. Walls aren't checked, so untick who has Total Cover. Hidden creatures start unticked, because the save card is public and shows its targets.
+* **Recognized Features**: Death Burst and Death Throes from the official books, features whose English text says that the creature explodes when it dies, and homebrew features with the flag `flags.niks-dnd5e-tweaks.deathBurst` = `true`. See [Homebrew Flags](#homebrew-flags). The feature needs an activity with a saving throw or damage.
+* Spirits that explode when their spell ends aren't covered.
 
 ### Undead Fortitude Automation
 When damage would reduce a creature with **Undead Fortitude** (Zombies, Ogre Zombies and the like) to 0 HP, it rolls a Constitution saving throw with a DC of 5 + the damage taken. On a success it stays at 1 HP; on a failure it drops to 0 HP. Radiant damage and critical hits skip the save, and the GM gets a whispered note saying why.

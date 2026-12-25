@@ -1510,6 +1510,28 @@ export function getSettingsSchema() {
                             parentKey: "enableSecretDeathSaves"
                         },
                         {
+                            key: "enableDamageAtZeroHP",
+                            kind: "rules",
+                            introduced: "14.178.0",
+                            docs: "damage-at-0-hit-points",
+                            keywords: ["death save", "failure", "dying", "unconscious", "0 HP", "critical hit", "massive damage", "instant death"],
+                            name: "Damage at 0 Hit Points",
+                            hint: "Damage taken at 0 Hit Points adds a failed death save, two from a critical hit. For characters and important NPCs. Leaves it to midi-qol where that adds the failures itself.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "damageAtZeroHPMassive",
+                            introduced: "14.178.0",
+                            name: "Massive Damage",
+                            hint: "Damage that equals or exceeds the Hit Point maximum kills outright: at 0 Hit Points, or when that much is left over after dropping to 0.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableDamageAtZeroHP"
+                        },
+                        {
                             key: "enableUndeadFortitude",
                             kind: "rules",
                             introduced: "14.65.0",
@@ -1530,6 +1552,18 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             parentKey: "enableUndeadFortitude"
+                        },
+                        {
+                            key: "enableDeathBursts",
+                            kind: "rules",
+                            introduced: "14.178.0",
+                            docs: "death-bursts",
+                            keywords: ["Death Burst", "Death Throes", "explode", "explosion", "mephit", "Balor", "magmin", "dies", "0 HP"],
+                            name: "Death Bursts",
+                            hint: "When a creature that explodes on death dies (mephits, magmins, the Balor and others), the GM gets a whispered card with the creatures in the area and a button that asks them for their saving throws.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         },
                         {
                             key: "enableMaxHpReduction",
@@ -2417,7 +2451,7 @@ export function getSettingsSchema() {
                             key: "proneStandUpCost",
                             introduced: "14.63.0",
                             name: "Standing Up Costs Half Speed",
-                            hint: "Ending Prone on the creature's own turn in combat costs half its Speed. The cost is added to its first step after standing up, so it shows in the ruler and counts toward its movement this turn. Players can't stand up without enough movement left; the GM gets a warning instead.",
+                            hint: "Ending Prone on the creature's own turn in combat costs half its Speed, or 5 feet with the Athlete feat. The cost is added to its first step after standing up, so it shows in the ruler and counts toward its movement this turn. Players can't stand up without enough movement left; the GM gets a warning instead.",
                             type: "Boolean",
                             default: true,
                             scope: "world",
@@ -2442,6 +2476,18 @@ export function getSettingsSchema() {
                             keywords: ["Pack Tactics", "wolf", "kobold", "advantage", "ally", "monster"],
                             name: "Pack Tactics",
                             hint: "Creatures with Pack Tactics have Advantage on an attack roll when one of their allies who isn't Incapacitated is within 5 feet of the target. Needs a single target. Also works with midi-qol.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableBloodiedAdvantage",
+                            kind: "rules",
+                            introduced: "14.178.0",
+                            docs: "bloodied-fury--blood-frenzy",
+                            keywords: ["Bloodied Fury", "Bloodied Frenzy", "Blood Frenzy", "boar", "berserker", "sahuagin", "shark", "advantage", "monster"],
+                            name: "Bloodied Fury & Blood Frenzy",
+                            hint: "Creatures with Bloodied Fury or Bloodied Frenzy have Advantage on attack rolls while Bloodied (Bloodied Frenzy also on saving throws). Creatures with Blood Frenzy have Advantage against a target that is missing Hit Points. Also works with midi-qol.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

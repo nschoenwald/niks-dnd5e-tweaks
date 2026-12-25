@@ -40,6 +40,18 @@ const INCAPACITATING = ["incapacitated", "unconscious", "paralyzed", "petrified"
 
 /** Ward Hit Points taken but not yet saved, by ward item uuid. */
 const _pending = new Map();
+/** Damage a ward absorbed, by the update object of the damage application. */
+const _absorbed = new WeakMap();
+
+/**
+ * Damage the creature's Arcane Ward took off a damage application, for later `dnd5e.preApplyDamage` handlers.
+ * @param {object} updates  The hook's update object.
+ * @returns {number}
+ */
+export function wardAbsorbed(updates) {
+    return _absorbed.get(updates) ?? 0;
+}
+
 /** Hit Points before damage, by actor uuid, from preApplyDamage to applyDamage. */
 const _before = new Map();
 /** Cards being resolved on this (GM) client. */
@@ -228,6 +240,7 @@ function _onPreApplyDamage(actor, amount, updates, options) {
         if (!wardHP) return;
         const absorbed = Math.min(wardHP, amount);
         const remaining = amount - absorbed;
+        _absorbed.set(updates, absorbed);
 
         const valueKey = "system.attributes.hp.value";
         const tempKey = "system.attributes.hp.temp";

@@ -8,6 +8,7 @@
  *
  * @introduced v14.120.2
  * @updated v14.146.0 (getAttackOutcome, moved here from Apply Attack Effects with Damage)
+ * @updated v14.178.0 (isCriticalDamage, shared by Undead Fortitude and Damage at 0 Hit Points)
  */
 
 /**
@@ -115,4 +116,19 @@ export function getAttackOutcome(message, actor) {
     const isMiss = Boolean(descriptor) && Number.isFinite(descriptor.ac) && !roll.isCritical
         && (roll.isFumble || (roll.total < descriptor.ac));
     return { isCritical: Boolean(roll.isCritical), isMiss, attack };
+}
+
+/**
+ * Whether applied damage came from a critical hit: midi-qol's workflow, the damage rolls of the card it was applied
+ * from, or (applied from a usage or attack card, as Player Damage Prompt does) the attack behind that card.
+ * @param {object} options  Damage application options.
+ * @param {Actor} actor     The damaged creature.
+ * @returns {boolean}
+ */
+export function isCriticalDamage(options, actor) {
+    if (options?.midi?.isCritical) return true;
+    const messages = [options?.origin, options?.originatingMessage].map(_toMessage).filter(Boolean);
+    const rolls = messages.flatMap(m => m.rolls ?? []).filter(r => r instanceof CONFIG.Dice.DamageRoll);
+    if (rolls.length) return rolls.some(r => r.isCritical === true);
+    return messages.some(m => getAttackOutcome(m, actor).isCritical === true);
 }

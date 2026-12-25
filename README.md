@@ -74,6 +74,8 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Secret Death Saves](https://nschoenwald.github.io/tweaks/combat-flow/#secret-death-saves)** | Combat Flow | ❌ Disabled | No |
 | **[Legendary Action Placeholders](https://nschoenwald.github.io/tweaks/combat-flow/#legendary-action-placeholders)** | Combat Flow | ✅ Enabled | No |
 | **[Encounter Difficulty](https://nschoenwald.github.io/tweaks/combat-flow/#encounter-difficulty)** | Combat Flow | ✅ Enabled | No |
+| **[Damage at 0 Hit Points](https://nschoenwald.github.io/tweaks/combat-flow/#damage-at-0-hit-points)** | Combat Flow | ✅ Enabled | No |
+| **[Death Bursts](https://nschoenwald.github.io/tweaks/combat-flow/#death-bursts)** | Combat Flow | ✅ Enabled | No |
 | **[Undead Fortitude Automation](https://nschoenwald.github.io/tweaks/combat-flow/#undead-fortitude-automation)** | Combat Flow | ✅ Enabled | No |
 | **[Hit Point Die Bonuses](https://nschoenwald.github.io/tweaks/combat-flow/#hit-point-die-bonuses)** | Combat Flow | ✅ Enabled | No |
 | **[Song of Rest & Chef](https://nschoenwald.github.io/tweaks/combat-flow/#song-of-rest--chef)** | Combat Flow | ✅ Enabled | No |
@@ -117,6 +119,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Prone Rules (Crawling, Standing Up & Attacks)](https://nschoenwald.github.io/tweaks/conditions-effects/#prone-rules)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Condition Advantage & Disadvantage](https://nschoenwald.github.io/tweaks/conditions-effects/#condition-advantage--disadvantage)** | Conditions & Effects | ✅ Enabled | Yes |
 | **[Pack Tactics](https://nschoenwald.github.io/tweaks/conditions-effects/#pack-tactics)** | Conditions & Effects | ✅ Enabled | No |
+| **[Bloodied Fury & Blood Frenzy](https://nschoenwald.github.io/tweaks/conditions-effects/#bloodied-fury--blood-frenzy)** | Conditions & Effects | ✅ Enabled | No |
 | **[Dodging Ends on Your Turn](https://nschoenwald.github.io/tweaks/conditions-effects/#dodging-ends-on-your-turn)** | Conditions & Effects | ✅ Enabled | No |
 | **[Condition Save Advantage](https://nschoenwald.github.io/tweaks/conditions-effects/#condition-save-advantage)** | Conditions & Effects | ✅ Enabled | No |
 | **[Ranged Attacks in Close Combat](https://nschoenwald.github.io/tweaks/conditions-effects/#ranged-attacks-in-close-combat)** | Conditions & Effects | ✅ Enabled | Yes |

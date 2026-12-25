@@ -5,8 +5,10 @@
  *
  * @introduced v14.65.0
  * @updated v14.155.1 (feature found through the shared item matcher)
+ * @updated v14.178.0 (critical hits also recognized when damage is applied from the Player Damage Prompt)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
+import { isCriticalDamage } from "../../utils/attack-lookup.js";
 import { matchesItem } from "../../utils/item-match.js";
 
 /**
@@ -88,16 +90,6 @@ function _sourceMessages(options) {
 }
 
 /**
- * Whether the damage came from a critical hit.
- * @param {object} options  Damage application options.
- * @returns {boolean}
- */
-function _isCriticalHit(options) {
-    if (options?.midi?.isCritical) return true;
-    return _sourceMessages(options).some(m => m.rolls?.some(r => r.isCritical === true));
-}
-
-/**
  * Whether Radiant damage was part of the damage taken.
  * @param {object} options  Damage application options.
  * @returns {boolean}
@@ -154,7 +146,7 @@ function _onPreApplyDamage(actor, amount, updates, options) {
             _whisperSkipped(actor, feature, "ND5T.UndeadFortitude.SkippedRadiant");
             return;
         }
-        if (_isCriticalHit(options)) {
+        if (isCriticalDamage(options, actor)) {
             debug(`Undead Fortitude | ${actor.name} was hit by a critical hit — no save.`);
             _whisperSkipped(actor, feature, "ND5T.UndeadFortitude.SkippedCritical");
             return;

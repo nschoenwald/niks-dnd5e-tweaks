@@ -6,9 +6,11 @@
  * @introduced v14.73.0
  * @updated v14.121.1 (notice localized)
  * @updated v14.147.0 (Uses dnd5e's TargetsField directly)
+ * @updated v14.178.0 (Fireball Fungus: a burst listed as Self keeps the creatures in its area)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
 import { isMidiActive } from "../../utils/module-compat.js";
+import { isDeathBurst } from "./death-bursts.js";
 
 /**
  * Self-Target Correction
@@ -97,6 +99,7 @@ function _onPreRoll(config, dialog, message) {
  */
 function _correctTargets(activity, messageConfig) {
     if (activity?.target?.affects?.type !== "self") return null;
+    if (isDeathBurst(activity.item)) return null;
     const system = messageConfig?.data?.system;
     if (!Array.isArray(system?.targets)) return null;
     if (!isFeatureActive("enableSelfTargetCorrection")) return null;

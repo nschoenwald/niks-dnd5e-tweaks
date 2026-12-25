@@ -3,7 +3,7 @@
 ### Prone Rules
 The system only stops Prone creatures from flying, climbing or swimming. This feature adds the rest of the Prone rules. Each rule can be turned off on its own:
 * **Crawl While Prone**: A Prone token switches to the **Crawl** movement action, and back to what it used before once it stands up. Walking while Prone costs 1 extra foot per foot, just like crawling, so a creature with 30 ft of Speed can crawl 15 ft. Follows the system's *Movement Automation* setting: with automation off, movement costs are left alone.
-* **Standing Up Costs Half Speed**: Removing Prone on the creature's own turn in combat costs half its Speed (rounded down). The cost is added to the first step the creature takes after standing up, so the ruler shows it and the system's speed limit counts it. Undoing that move gives the movement back, and the next move pays it again. A player can't remove Prone without enough movement left this turn (or with a Speed of 0) and gets a message instead; the GM gets a warning but can still remove it. Outside combat, or on another creature's turn, standing up is free.
+* **Standing Up Costs Half Speed**: Removing Prone on the creature's own turn in combat costs half its Speed (rounded down), or only 5 feet with the *Athlete* feat. The cost is added to the first step the creature takes after standing up, so the ruler shows it and the system's speed limit counts it. Undoing that move gives the movement back, and the next move pays it again. A player can't remove Prone without enough movement left this turn (or with a Speed of 0) and gets a message instead; the GM gets a warning but can still remove it. Outside combat, or on another creature's turn, standing up is free.
 * **Prone Attack Rolls**: A Prone attacker has Disadvantage on attack rolls. An attack roll against a Prone creature has Advantage if the attacker is within 5 feet of it (measured between the closest spaces, including height), and Disadvantage otherwise. Both apply together, so a Prone creature attacking a Prone creature next to it rolls normally. The roll dialog opens with the right mode already selected. Only applied when the attack has a single target. Switched off while Automated Conditions 5e or midi-qol's optional *Condition Rules* are active, which handle this themselves.
 
 ### Condition Advantage & Disadvantage
@@ -25,6 +25,13 @@ Creatures with *Pack Tactics* (wolves, kobolds, jackals, Summon Beast's spirit a
 * **Allies**: Creatures on the attacker's side (player characters always count as friendly, others by token disposition), the same check as Sneak Attack. Hidden tokens, dead creatures and creatures at 0 Hit Points don't help.
 * **Needs** a single target. Summon Beast's *Pack Tactics (Land and Water Only)* doesn't apply while the spirit can fly.
 * **Recognized** by the identifier `pack-tactics` or the name *Pack Tactics*. Homebrew: actor flag `flags.niks-dnd5e-tweaks.packTactics` = `true`. See [Homebrew Flags](#homebrew-flags).
+
+### Bloodied Fury & Blood Frenzy
+Advantage that depends on missing Hit Points:
+* **Bloodied Fury** (boars, quaggoths and others): Advantage on attack rolls while the creature is Bloodied.
+* **Bloodied Frenzy** (berserkers and others): the same, and also on saving throws, unless the feature's text only names attack rolls.
+* **Blood Frenzy** (sahuagin, sharks and others): Advantage on attack rolls against a creature that doesn't have all its Hit Points. Needs a single target. The 2014 version only counts for melee attacks.
+* **Recognized** by identifier or English name. Homebrew: actor flags `flags.niks-dnd5e-tweaks.bloodiedFury` and `flags.niks-dnd5e-tweaks.bloodFrenzy` = `true`. See [Homebrew Flags](#homebrew-flags).
 
 ### Dodging Ends on Your Turn
 Dodging lasts until the start of the dodging creature's next turn, as the rules say. D&D 5e's Dodging status has no duration of its own, so Dodging turned on in the token HUD stays until someone removes it, and the SRD Dodge effect ends at the start of the turn of whoever applied it rather than of the creature that is dodging.
@@ -298,6 +305,8 @@ Many features recognize official content by its identifier. Flags give the same 
 | `conditionSaveAdvantage` | condition ids, e.g. `charmed, frightened` | Advantage on saves to avoid or end these conditions. [Condition Save Advantage](#condition-save-advantage) |
 | `conditionSaveDisadvantage` | condition ids | Disadvantage on those saves. [Condition Save Advantage](#condition-save-advantage) |
 | `packTactics` | `true` | Pack Tactics. [Pack Tactics](#pack-tactics) |
+| `bloodiedFury` | `true` | Bloodied Fury. [Bloodied Fury & Blood Frenzy](#bloodied-fury--blood-frenzy) |
+| `bloodFrenzy` | `true` | Blood Frenzy. [Bloodied Fury & Blood Frenzy](#bloodied-fury--blood-frenzy) |
 | `evasion` | `true` | Evasion. [Evasion Automation](#evasion-automation) |
 | `mageSlayer` | `true` | Concentration saves of creatures it damages have Disadvantage. [Mage Slayer: Concentration Disadvantage](#mage-slayer-concentration-disadvantage) |
 | `undeadFortitude` | `true` | Undead Fortitude. [Undead Fortitude Automation](#undead-fortitude-automation) |
@@ -323,4 +332,5 @@ Replace the key and value with those from the table; write text in quotes and ob
 | `endOnDamage` | effect or item | `"end"` or `"wake"` | The effect ends when the creature takes damage (`"wake"`: only Unconscious ends). [Damage Hooks](#damage-hooks) |
 | `maxHpDrain` | item | `true`, or a damage type such as `"necrotic"` | Damage of that type (or all damage) lowers the target's Hit Point maximum. [Damage Hooks](#damage-hooks) |
 | `lifesteal` | item | `{ type: "necrotic", half: true, temp: false }` | The attacker regains Hit Points (or Temporary Hit Points) from the damage. [Damage Hooks](#damage-hooks) |
+| `deathBurst` | item (feature) | `true` | Goes off when its owner dies. [Death Bursts](#death-bursts) |
 | `lastCharge` | item | `"destroyed"`, `"nonmagical"` or `true` | When the last charge is used, roll a d20: on a 1 the item is destroyed (`"nonmagical"`: it loses its magic). [Last Charge Roll](#last-charge-roll) |

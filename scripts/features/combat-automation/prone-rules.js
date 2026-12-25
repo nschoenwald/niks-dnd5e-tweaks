@@ -3,9 +3,10 @@
  * Description: Automates the movement and attack rules of the Prone condition that dnd5e leaves to the table:
  *              - Crawling: a Prone creature's token switches to the Crawl movement action, and walking while
  *                Prone costs 1 extra foot per foot like crawling does.
- *              - Standing up: ending Prone on the creature's own turn in combat costs half its Speed. The cost is
- *                added to the first step it moves after standing, so it shows in the ruler and the movement
- *                history. Players can't stand up without enough movement left (the GM gets a warning instead).
+ *              - Standing up: ending Prone on the creature's own turn in combat costs half its Speed (5 feet
+ *                with the Athlete feat). The cost is added to the first step it moves after standing, so it shows
+ *                in the ruler and the movement history. Players can't stand up without enough movement left (the GM
+ *                gets a warning instead).
  *              - Attacks: a Prone attacker has Disadvantage. An attack against a Prone creature has Advantage
  *                from within 5 feet and Disadvantage from farther away.
  *
@@ -16,6 +17,7 @@
  * @updated v14.111.0 (a companion sharing its summoner's turn counts as acting on its own turn)
  * @updated v14.121.1 (stand-up notices localized)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.178.0 (Athlete: standing up costs 5 feet)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -23,6 +25,7 @@ import { getMidiWorkflow, isAc5eActive, midiHandlesConditionRules } from "../../
 import { convertLength } from "../../utils/dnd5e-compat.js";
 import { tokenDistance, feetToSceneUnits } from "../../utils/token-distance.js";
 import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
+import { findItem } from "../../utils/item-match.js";
 import { getSharedTurnCombatant } from "./summon-initiative.js";
 
 /**
@@ -43,7 +46,7 @@ import { getSharedTurnCombatant } from "./summon-initiative.js";
  *  covers no distance (`common/grid/square.mjs` `_measurePath`, `c === 0`), and movement history can only be
  *  written by moving or undoing. So the cost is added to the first step taken from the spot where the
  *  creature stood up:
- *  - preDeleteActiveEffect (on the client removing Prone) blocks players who don't have half their Speed left.
+ *  - preDeleteActiveEffect (on the client removing Prone) blocks players who don't have the movement for it left.
  *  - deleteActiveEffect stores a marker on the token: combat, round, turn, cost and the position.
  *  - `Token#measureMovementPath` is wrapped. The first new segment (not yet in the movement history) that
  *    starts at the marked position gets the cost added, as do the cumulative totals after it. Foundry stores
@@ -70,6 +73,10 @@ const CRAWL_FLAG = "proneCrawlPrevious";
 
 /** Distance within which an attack against a Prone creature has Advantage, in feet. */
 const PRONE_ADVANTAGE_RANGE_FT = 5;
+
+/** The Athlete feat (2014 and 2024): standing up only costs this much movement, in feet. */
+const ATHLETE = { identifiers: ["athlete"], names: /^athlete$/i };
+const ATHLETE_COST_FT = 5;
 
 // ── Settings helpers ──────────────────────────────────────────────────
 
@@ -188,6 +195,20 @@ function _walkSpeed(actor, scene) {
     const to = scene?.grid?.units;
     if (!speed || !from || !to || from === to || !(to in (CONFIG.DND5E.movementUnits ?? {}))) return speed;
     return convertLength(speed, from, to) ?? speed;
+}
+
+/**
+ * What standing up costs an actor, in the scene's grid units: half its Speed, or 5 feet with the Athlete feat.
+ * @param {Actor5e} actor
+ * @param {Scene} scene
+ * @returns {number}
+ */
+function _standUpCost(actor, scene) {
+    const half = Math.floor(_walkSpeed(actor, scene) / 2);
+    if (!findItem(actor, ATHLETE, { types: ["feat"] })) return half;
+    const units = scene?.grid?.units;
+    const convert = units && (units !== "ft") && (units in (CONFIG.DND5E.movementUnits ?? {}));
+    return Math.min(half, convert ? (convertLength(ATHLETE_COST_FT, "ft", units) ?? ATHLETE_COST_FT) : ATHLETE_COST_FT);
 }
 
 /**
@@ -337,7 +358,7 @@ function _onPreDeleteActiveEffect(effect) {
         if (!token) return;
 
         const speed = _walkSpeed(actor, token.parent);
-        const cost = Math.floor(speed / 2);
+        const cost = _standUpCost(actor, token.parent);
         const left = speed - _spentMovement(token);
         if ((speed > 0) && (left >= cost)) return;
 
@@ -366,7 +387,7 @@ function _standUpUpdate(doc, actor) {
     if (!_standUpActive() || !actor?.system?.isCreature) return null;
     const turnToken = _ownTurnToken(actor);
     if (!turnToken || (turnToken !== doc && turnToken.uuid !== doc.uuid)) return null;
-    const cost = Math.floor(_walkSpeed(actor, doc.parent) / 2);
+    const cost = _standUpCost(actor, doc.parent);
     if (!(cost > 0)) return null;
     const combat = game.combat;
     const { x, y, elevation, level } = doc._source;

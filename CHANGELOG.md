@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.178.0] - 2026-12-25
+### Added
+- **Damage at 0 Hit Points**: Damage taken at 0 Hit Points now adds a failed death save, two from a critical hit, and a chat note says so. Damage that equals or exceeds the Hit Point maximum kills outright (Massive Damage, can be turned off on its own). For player characters and important NPCs. On by default.
+- **Death Bursts**: When a creature that explodes on death dies (mephits, magmins, the Balor and others), the GM gets a whispered card with the creatures in the area and a button that asks them for their saving throws. On by default.
+- **Bloodied Fury & Blood Frenzy**: Creatures with *Bloodied Fury* or *Bloodied Frenzy* have Advantage on attack rolls while Bloodied (*Bloodied Frenzy* also on saving throws). Creatures with *Blood Frenzy* have Advantage against a target that is missing Hit Points. On by default.
+
+### Changed
+- **Prone Rules**: Standing up costs a creature with the *Athlete* feat only 5 feet of movement.
+
+### Fixed
+- **Undead Fortitude Automation**: Critical hits are now also recognized when the damage is applied from the Player Damage Prompt.
+- **Self-Targeted Activities Target Self**: An explosion that lists its own creature as the target (Fireball Fungus) keeps the creatures in its area as targets.
+
 ## [14.177.0] - 2026-12-22
 ### Added
 - **Spell List Manager**: Put your custom spells on class, subclass and other spell lists without editing journals. The *Details* tab of a spell's sheet has a new **Spell Lists** section, and a new window (**Spell Lists** button in the Items sidebar, a spell compendium's context menu, or **Open** in the settings dashboard) shows all spells of a compendium in a table with one column per class. Changes apply for everyone without a reload.

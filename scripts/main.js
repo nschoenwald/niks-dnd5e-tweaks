@@ -58,6 +58,7 @@ import { initMageSlayerConcentration } from "./features/combat-automation/mage-s
 import { initMagicResistance } from "./features/combat-automation/magic-resistance.js";
 import { initGuidingBolt } from "./features/combat-automation/guiding-bolt.js";
 import { initCombatMarks } from "./features/combat-automation/combat-marks.js";
+import { initBloodiedAdvantage } from "./features/combat-automation/bloodied-advantage.js";
 import { initPackTactics } from "./features/combat-automation/pack-tactics.js";
 import { initDodgingExpiry } from "./features/combat-automation/dodging-expiry.js";
 import { initConditionSaveAdvantage } from "./features/combat-automation/condition-save-advantage.js";
@@ -75,6 +76,8 @@ import { initSummonInitiative } from "./features/combat-automation/summon-initia
 import { initAlertInitiativeSwap } from "./features/combat-automation/alert-initiative-swap.js";
 import { initInitiativeSync } from "./features/combat-automation/initiative-sync.js";
 import { initLevelChangeResources } from "./features/utilities/level-change-resources.js";
+import { initDamageAtZeroHP } from "./features/combat-automation/damage-at-zero-hp.js";
+import { initDeathBursts } from "./features/combat-automation/death-bursts.js";
 import { initUndeadFortitude } from "./features/combat-automation/undead-fortitude.js";
 import { initDamageHooks } from "./features/combat-automation/damage-hooks/index.js";
 import { initProneRules } from "./features/combat-automation/prone-rules.js";
@@ -229,6 +232,7 @@ Hooks.once("setup", () => {
     initGuidingBolt();
     initCombatMarks();
     initPackTactics();
+    initBloodiedAdvantage();
     initDodgingExpiry();
     initTargetActivityChoice();
     initInitiativeRecovery();
@@ -242,6 +246,9 @@ Hooks.once("setup", () => {
     initUndeadFortitude();
     // After Death Ward and Undead Fortitude: the maximum reduction works on their changed update
     initDamageHooks();
+    // After everything that changes the applied damage
+    initDamageAtZeroHP();
+    initDeathBursts();
     initSelfEffectApplication();
     initSaveGatedEffects();
     initAttackEffectsOnDamage();
