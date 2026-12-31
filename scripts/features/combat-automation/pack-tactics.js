@@ -6,6 +6,7 @@
  * @introduced v14.145.0
  * @updated v14.155.1 (feature found through the shared item matcher)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * How it works
  *  - dnd5e.preRollAttack: the attacker has a feature with the identifier `pack-tactics` (English name "Pack Tactics"
@@ -21,8 +22,9 @@ import { getMidiWorkflow } from "../../utils/module-compat.js";
 import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
 import { hasAllyNear } from "../../utils/allies.js";
 import { findItem } from "../../utils/item-match.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
-const IDENTIFIER = "pack-tactics";
+const PACK_TACTICS = { identifiers: ["pack-tactics"], names: /^pack tactics\b/i };
 
 /**
  * The Pack Tactics feature of an actor, or true for the actor flag.
@@ -31,7 +33,7 @@ const IDENTIFIER = "pack-tactics";
  */
 function _packTactics(actor) {
     if (actor.getFlag?.(MODULE_ID, "packTactics")) return true;
-    const item = findItem(actor, { identifiers: [IDENTIFIER], names: /^pack tactics\b/i }, { types: ["feat"] });
+    const item = findItem(actor, PACK_TACTICS, { types: ["feat"] });
     if (!item) return null;
     // Summon Beast: only the Land and Water forms have it
     if (/land and water/i.test(item.name ?? "") && (Number(actor.system?.attributes?.movement?.fly) > 0)) return null;
@@ -67,3 +69,7 @@ function _onPreRollAttack(config) {
 export function initPackTactics() {
     Hooks.on("dnd5e.preRollAttack", _onPreRollAttack);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enablePackTactics", itemRecognizer(PACK_TACTICS, { types: ["feat"] }), { key: "packTactics" });

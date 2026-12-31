@@ -5,6 +5,7 @@
  *              the Magi regain charges on a 20.
  *
  * @introduced v14.145.0
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * How it works
  *  - `preUpdateItem` remembers an item's remaining uses; `updateItem` (on the client that made the change) sees
@@ -17,6 +18,7 @@
  *    1: that is left to the table. Charges regained on a 20 are rolled and added.
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
+import { registerRecognition } from "../../utils/automation-registry.js";
 
 /** Outcome on a 1 (and charges regained on a 20) by identifier. */
 const ITEMS = {
@@ -142,3 +144,14 @@ export function initLastChargeRoll() {
     Hooks.on("preUpdateItem", _onPreUpdateItem);
     Hooks.on("updateItem", _onUpdateItem);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableLastChargeRoll", item => {
+    const rule = (item instanceof Item) ? _rule(item) : null;
+    if (!rule) return null;
+    const id = item.system.identifier;
+    const known = Boolean(ITEMS[id]);
+    const one = ["destroyed", "nonmagical"].includes(rule.one) ? rule.one : null;
+    return { ...(known ? { by: "identifier", id } : { by: "text" }), values: one ? { one } : undefined, customizable: Boolean(one) };
+}, { key: "lastCharge" });

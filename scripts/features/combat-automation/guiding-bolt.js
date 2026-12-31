@@ -7,6 +7,7 @@
  * @updated v14.147.0 (the GM only removes a mark for a user who targets the marked creature)
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * The PHB spell (identifier `guiding-bolt`, 2014 and 2024 alike here) has an effect "Guiding Bolt" on its attack
  * activity: no changes, the Marked status, expiry `sourceEnd` (dnd5e ends it at the end of the caster's next turn, or
@@ -30,6 +31,7 @@ import { addRollModes, singleAttackTarget } from "../../utils/attack-context.js"
 import { getAttackForMessage, getUsageCard } from "../../utils/attack-lookup.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
 import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 const FLAG = "guidingBolt";
 const ROLL_OPTION = "nd5tGuidingBolt";
@@ -254,3 +256,7 @@ export function initGuidingBolt() {
 }
 
 registerSocketHandlers("Guiding Bolt", [SOCKET_ACTION], _onSocketMessage);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableGuidingBolt", itemRecognizer({ identifiers: [IDENTIFIER], names: NAME }, { types: ["spell"] }));

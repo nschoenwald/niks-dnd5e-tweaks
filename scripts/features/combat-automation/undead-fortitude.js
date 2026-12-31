@@ -6,10 +6,12 @@
  * @introduced v14.65.0
  * @updated v14.155.1 (feature found through the shared item matcher)
  * @updated v14.178.0 (critical hits also recognized when damage is applied from the Player Damage Prompt)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { isCriticalDamage } from "../../utils/attack-lookup.js";
 import { matchesItem } from "../../utils/item-match.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * Undead Fortitude
@@ -236,3 +238,8 @@ export function initUndeadFortitude() {
     Hooks.on("dnd5e.preApplyDamage", _onPreApplyDamage);
     debug("Undead Fortitude | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableUndeadFortitude", itemRecognizer({ identifiers: KNOWN_IDENTIFIERS, names: NAME_FALLBACKS },
+    { types: ["feat"] }), { key: "undeadFortitude" });

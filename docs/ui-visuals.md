@@ -135,6 +135,18 @@ Building a 2024-style *Spellcasting* feature for an NPC by hand means one Cast a
 
 Saving creates the feature exactly as the 2025 Monster Manual does: one Cast activity per spell, *X/Day* spells with their own uses that recover daily, the spells listed in the NPC's spellbook, and the description in the book's format. Editing an existing feature (also official monsters from the Monster Manual) keeps the spells' used uses and any other activities of the feature, but rebuilds its description, so make manual text changes after the last edit in the builder. The text is written in the game's language (English or German).
 
+### Automation Section
+Shows which of this module's automations an item, feature, spell or effect gets, and gives them to your homebrew. It is a section on the *Details* tab of item and effect sheets. For GMs.
+
+* **What was recognized**: a dashed box for each automation that applies on its own, with the reason: the identifier, the English name, the English wording of the description, a list in the settings, or the item an effect comes from. If nothing shows up for a changed copy of an official item, its identifier is usually missing.
+* **Add automation…**: pick one from the list and set its options. A line below them shows what it does with your values. No keys, macros or console needed. The list only offers what fits the kind of item.
+* **Customize**: makes the values of a recognized automation your own, e.g. more darts for *Magic Missile*. The trash button brings the recognized ones back.
+* **Projectiles for homebrew spells**: choose whether each projectile makes an attack roll or hits without one, what it is called, how many there are, whether there are more with a higher spell slot (or at character levels 5, 11 and 17 for cantrips), and whether each needs a different target. The spell then works like *Scorching Ray* or *Magic Missile* in [Projectile Targeting](#projectile-targeting). It needs an activity with an attack roll or damage.
+* **Traits of the creature**, such as Evasion or Pack Tactics, apply to whoever has the item. The section creates an effect for them on the item's *Effects* tab. On equipment, they count while it is equipped, and attuned if it needs that.
+* **Warnings**: the section says when something keeps an automation from working: its feature is switched off (with a button to its setting), another module takes over, or the item lacks a fitting activity or charges.
+
+On locked sheets and in locked compendiums, the section only shows what applies. Turning this feature off hides the section; automations you set keep working. They are stored as [Homebrew Flags](#homebrew-flags).
+
 ### Spell List Manager
 Puts custom spells on the spell lists of classes, subclasses, species and backgrounds, so they show up in the Compendium Browser's spell list filter and in features that let players choose from a list. No journal editing, and changes apply for everyone without a reload. For GMs.
 

@@ -18,6 +18,7 @@
  * @updated v14.121.1 (stand-up notices localized)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
  * @updated v14.178.0 (Athlete: standing up costs 5 feet)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -27,6 +28,7 @@ import { tokenDistance, feetToSceneUnits } from "../../utils/token-distance.js";
 import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
 import { findItem } from "../../utils/item-match.js";
 import { getSharedTurnCombatant } from "./summon-initiative.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * How it works
@@ -522,3 +524,7 @@ export function initProneRules() {
     Hooks.on("dnd5e.preRollAttack", _onPreRollAttack);
     debug("Prone Rules | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableProneRules", itemRecognizer(ATHLETE, { types: ["feat"] }));

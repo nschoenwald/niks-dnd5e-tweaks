@@ -18,6 +18,7 @@ import { projectileFlag } from "../projectile-targeting/index.js";
 import { listDice } from "./engine.js";
 import { undoDeathSave } from "./death-saves.js";
 import { findLogs } from "./log.js";
+import { registerRecognition, itemRecognizer } from "../../../utils/automation-registry.js";
 
 /** Cards whose dice can be rerolled. */
 const DAMAGE_CARDS = new Set(["damage", "healing"]);
@@ -379,3 +380,10 @@ export function getOffer(message, feature, user) {
     if (!dice.length) return "ND5T.Reroll.Refused.Card";
     return { ...offer, max: Math.min(offer.max, dice.length), rule, actor, dice };
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableDiceRerolls", itemRecognizer([
+    PIERCER, EMPOWERED_SPELL, INDOMITABLE, DISCIPLINED_SURVIVOR, FANATICAL_FOCUS, LIVING_LEGEND, FORTUNES_FAVOR, SURVIVOR
+], { types: ["feat"] }));
+registerRecognition("enablePiercerCritical", itemRecognizer(PIERCER, { types: ["feat"] }));

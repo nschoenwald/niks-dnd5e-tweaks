@@ -21,6 +21,7 @@
 import { debug } from "../../../context.js";
 import { findItem, matchesItem } from "../../../utils/item-match.js";
 import { addRestNote, isConscious, restingCompanions } from "./common.js";
+import { registerRecognition, itemRecognizer } from "../../../utils/automation-registry.js";
 
 const SONG_OF_REST = { identifiers: ["song-of-rest"], names: /^Song of Rest$/i };
 const CHEF = { identifiers: ["chef"], names: /^Chef$/i };
@@ -149,3 +150,7 @@ export async function addShortRestDice(actor, result) {
     }
     debug(`Song of Rest & Chef | ${actor.name}: +${total} rolled, +${gained} HP`);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableShortRestDice", itemRecognizer([SONG_OF_REST, CHEF], { types: ["feat"] }));

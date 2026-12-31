@@ -7,11 +7,13 @@
  * @updated v14.105.0 (Source helpers shared with Circle of Power; German name fallbacks removed)
  * @updated v14.139.0 (Spell Resistance: resistance to the damage of spells)
  * @updated v14.155.1 (features found through the shared item matcher)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getMidiSourceItem, isMidiActive } from "../../utils/module-compat.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { findItem, identifierOf, matchesName } from "../../utils/item-match.js";
+import { registerRecognition, recognizeItem } from "../../utils/automation-registry.js";
 
 /**
  * Magic Resistance
@@ -329,3 +331,8 @@ export function initMagicResistance() {
         _wrapGetMergedOptions, "WRAPPER");
     debug("Magic Resistance | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableMagicResistance", item => recognizeItem(item, { identifiers: Object.keys(KNOWN_IDENTIFIERS) })
+    ?? recognizeItem(item, { names: NAME_FALLBACKS.map(([pattern]) => pattern) }, { types: ["feat"] }), { key: "magicResistance" });

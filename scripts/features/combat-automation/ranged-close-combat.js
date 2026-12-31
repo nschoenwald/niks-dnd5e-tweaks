@@ -6,12 +6,14 @@
  *
  * @introduced v14.106.0
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getMidiWorkflow, isAc5eActive, midiHandlesNearbyFoe } from "../../utils/module-compat.js";
 import { tokenDistance, feetToSceneUnits } from "../../utils/token-distance.js";
 import { attackerToken, addRollModes } from "../../utils/attack-context.js";
 import { hasStatus, canSee } from "../../utils/creature-sight.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * How it works
@@ -235,3 +237,9 @@ export function initRangedCloseCombat() {
     Hooks.on("dnd5e.preRollAttack", _onPreRollAttack);
     debug("Ranged Attacks in Close Combat | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableRangedCloseCombat", itemRecognizer({
+    identifiers: ["crossbow-expert", "sharpshooter", "spell-sniper", "gunner"], names: /^(?:crossbow expert|sharpshooter|spell sniper|gunner)$/i
+}, { types: ["feat"] }));

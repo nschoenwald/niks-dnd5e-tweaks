@@ -10,6 +10,7 @@
  * @updated v14.150.0 (maximum reduction as an Active Effect that ends on a Long Rest)
  * @updated v14.151.0 (shorter effect name; applied roll cards render with the apply tray collapsed)
  * @updated v14.155.1 (apply requests sent only to the active GM)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * Overview
  *  - `dnd5e.calculateDamage` (source.js): the damage per type after resistances is remembered, for rules that only

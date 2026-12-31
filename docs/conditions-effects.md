@@ -290,12 +290,14 @@ Players often still have an enemy targeted from their last attack when they use 
 Stops D&D 5e from ending and deleting Active Effects on its own (out of combat, at the end of combat, on a rest, and at turn-based expiry). Effects stay until you turn them off or remove them. Off by default.
 
 ### Homebrew Flags
-Many features recognize official content by its identifier. Flags give the same rules to homebrew creatures, items and effects. Where a flag goes decides how you set it.
+Many features recognize official content by its identifier. Flags give the same rules to homebrew creatures, items and effects.
+
+**The easy way**: the [Automation Section](#automation-section) on the *Details* tab of item and effect sheets sets all of these for you. The rest of this section is for setting them by hand, e.g. in macros or on a creature without an item.
 
 **On a creature (actor flags)**: set them with an Active Effect on the creature or on one of its items (a feature, or equipment that transfers its effects).
 
 1. Open the effect and go to its **Changes** tab, then click **+**.
-2. **Attribute Key**: the flag's key, e.g. `flags.niks-dnd5e-tweaks.magicResistance`. Flags aren't in the key suggestions, so type it exactly: a typo fails without a warning.
+2. **Attribute Key**: the flag's key, e.g. `flags.niks-dnd5e-tweaks.magicResistance`. Type it exactly, a typo fails without a warning. With Nik's DnD5e Effects Helper (14.6.0 or newer), you can pick it by name instead.
 3. **Change Mode**: Override.
 4. **Effect Value**: the value from the table. Any value turns the flag on, even `false`: to turn it off, remove the change or disable the effect.
 
@@ -315,7 +317,7 @@ Many features recognize official content by its identifier. Flags give the same 
 
 **Giving a flag to creatures nearby**: put the change on an aura effect of Nik's Aura Effects instead. Every creature the aura reaches gets the flag, and loses it when it leaves. Example: a *Holy Avenger* with an aura of the Friendly creatures within 10 feet (radius formula `10 + 20 * min(1, floor(@classes.paladin.levels / 17))` for 30 feet from Paladin level 17) and the change `flags.niks-dnd5e-tweaks.magicResistance` = `magic`. An aura on an item that requires attunement only works while the item is equipped and attuned.
 
-**On an effect or an item**: these flags belong to the effect or item itself, and Foundry has no field for them. Set them with a script macro or in the browser console (F12): open the effect or item, copy its UUID with the passport icon in the window's title bar, and run
+**On an effect or an item**: these flags belong to the effect or item itself. Without the Automation section, set them with a script macro or in the browser console (F12): open the effect or item, copy its UUID with the passport icon in the window's title bar, and run
 
 ```js
 await (await fromUuid("PASTE-UUID-HERE")).setFlag("niks-dnd5e-tweaks", "lastCharge", "destroyed");
@@ -334,3 +336,4 @@ Replace the key and value with those from the table; write text in quotes and ob
 | `lifesteal` | item | `{ type: "necrotic", half: true, temp: false }` | The attacker regains Hit Points (or Temporary Hit Points) from the damage. [Damage Hooks](#damage-hooks) |
 | `deathBurst` | item (feature) | `true` | Goes off when its owner dies. [Death Bursts](#death-bursts) |
 | `lastCharge` | item | `"destroyed"`, `"nonmagical"` or `true` | When the last charge is used, roll a d20: on a 1 the item is destroyed (`"nonmagical"`: it loses its magic). [Last Charge Roll](#last-charge-roll) |
+| `projectileSpell` | item (spell) | `{ kind: "attack", noun: "Bolt", count: 3, more: "slot", distinct: false }` | Several projectiles, each with its own target. `kind`: `"attack"` or `"darts"` (hits without a roll). `noun`: `Bolt`, `Ray`, `Beam`, `Dart`, `Blast`, `Orb` or `Strike`. `more`: `"slot"`, `"cantrip"` or `"none"`. [Projectile Targeting](#projectile-targeting) |

@@ -8,10 +8,12 @@
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.155.1 (sends through the socket router's emitSocket)
  * @updated v14.155.1 (Mage Slayer found through the shared item matcher)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { registerSocketHandlers, emitSocket } from "../../utils/socket-router.js";
 import { findItem } from "../../utils/item-match.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * Mage Slayer — Concentration Breaker
@@ -57,6 +59,8 @@ const _pendingMageSlayerDisadvantage = new Map();
  * so time spent in the dialog doesn't count. Entries for damage that never led to a save
  * expire instead of affecting an unrelated later save.
  */
+const MAGE_SLAYER = { identifiers: ["mage-slayer"], names: /^mage slayer\b/i };
+
 const MAGE_SLAYER_TTL_MS = 120000;
 
 // ── Attacker & Mage Slayer detection ──────────────────────────────────
@@ -79,7 +83,7 @@ function _hasMageSlayer(actor) {
 
     if (!actor.items) return false;
 
-    return Boolean(findItem(actor, { identifiers: ["mage-slayer"], names: /^mage slayer\b/i }));
+    return Boolean(findItem(actor, MAGE_SLAYER));
 }
 
 /**
@@ -364,3 +368,7 @@ function onSocketMessage(data, senderId) {
 }
 
 registerSocketHandlers("Mage Slayer", ["mageSlayerConcentrationCleared", "mageSlayerConcentrationDisadvantage"], onSocketMessage);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableMageSlayerConcentration", itemRecognizer(MAGE_SLAYER), { key: "mageSlayer" });

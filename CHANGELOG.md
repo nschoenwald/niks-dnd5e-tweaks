@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.179.0] - 2026-12-31
+### Added
+- **Automation Section**: The *Details* tab of item, feature, spell and effect sheets has a new **Automation** section for GMs. On by default.
+  - Shows which automations of this module apply to an item or effect, and why (identifier, English name, wording of the description).
+  - Gives your homebrew the same automations: pick one from a list and set its options. No flags, macros or console needed.
+  - Changes the values of recognized automations with **Customize**.
+  - Says when an automation can't work, e.g. because its feature is switched off.
+- **Projectile Targeting**: Homebrew spells can fire several projectiles too. Set their number, name, whether they need an attack roll, and how the number grows, in the new Automation section.
+- **Nik's DnD5e Effects Helper**: Its attribute picker lists the creature traits of this module (Effects Helper 14.6.0 or newer).
+
 ## [14.178.1] - 2026-12-25
 ### Changed
 - **Recommended Modules**: Foundry now offers to install Nik's DnD5e Cover and Nik's DnD Content Manager along with this module. Both are optional.

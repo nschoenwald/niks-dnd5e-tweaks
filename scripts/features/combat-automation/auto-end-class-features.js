@@ -9,11 +9,13 @@
  * @updated v14.111.1 (Bladesong and 12 more self-buffs from the official books; the 2014 Rage only ends on Unconscious)
  * @updated v14.114.1 (deleting a self-enchantment tolerates it being removed meanwhile)
  * @updated v14.164.1 (ending a self-enchantment, here or by hand, removes the area its activity placed: Bright Sun)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { getSetting, debug } from "../../context.js";
 import { deleteEffects } from "../../utils/effect-deletion.js";
 import { getBreakingConditionName } from "./auto-end-concentration.js";
 import { isModernRules } from "./conditional-damage/index.js";
+import { registerRecognition } from "../../utils/automation-registry.js";
 
 const BREAK_CONCENTRATION_STATUSES = new Set([
     "incapacitated",
@@ -480,3 +482,12 @@ function _findFeatureEnchantments(actor, feature) {
     }
     return result;
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableAutoEndRage", item => {
+    if (!(item instanceof Item)) return null;
+    const feature = CLASS_FEATURES.find(f => f.matchesItem?.(item) ?? (item.system?.identifier === f.identifier));
+    if (!feature) return null;
+    return (item.system?.identifier === feature.identifier) ? { by: "identifier", id: feature.identifier } : { by: "name" };
+});

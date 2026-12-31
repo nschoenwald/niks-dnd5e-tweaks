@@ -6,9 +6,11 @@
  * @introduced v14.66.0
  * @updated v14.67.0 (Fix load error: flag key no longer read from MODULE_ID at import time)
  * @updated v14.155.1 (Death Ward effects recognized through the shared item matcher)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { matchesEffect } from "../../utils/item-match.js";
+import { registerRecognition, recognizeItem } from "../../utils/automation-registry.js";
 
 /**
  * Death Ward
@@ -127,3 +129,12 @@ export function initDeathWard() {
     Hooks.on("dnd5e.preApplyDamage", _onPreApplyDamage);
     debug("Death Ward | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableDeathWard", doc => {
+    if (doc instanceof Item) return recognizeItem(doc, { identifiers: DEATH_WARD.identifiers, names: /^death ward$/i });
+    if (!_isDeathWard(doc)) return null;
+    if (!matchesEffect(doc, DEATH_WARD)) return { by: "change" };
+    return matchesEffect(doc, { identifiers: DEATH_WARD.identifiers }) ? { by: "source" } : { by: "name" };
+}, { key: "deathWard" });

@@ -12,11 +12,13 @@
  * @updated v14.111.1 (No concentration prompt or roll when the damage leaves the creature at 0 HP)
  * @updated v14.125.1 (End Concentration button exported for Area Spell Automation's Sleet Storm saves)
  * @updated v14.147.0 (Shared responsible-user rule; 6.1 break button selector only; dropped pre-6.0 flag reads)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { midiHandlesConcentration, midiEndsConcentrationOnFailure } from "../../utils/module-compat.js";
 import { getConnectedPlayerOwners, isResponsibleClient } from "../../utils/responsible-user.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * Auto-Roll Concentration Saves on Damage
@@ -781,3 +783,7 @@ export function createEndConcentrationButton(actor) {
 
     return button;
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableAutoRollConcentration", itemRecognizer({ identifiers: ["boon-of-the-iron-mind"], names: BOON_OF_THE_IRON_MIND_REGEX }));

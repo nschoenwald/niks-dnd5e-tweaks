@@ -23,6 +23,7 @@ import { postRoll } from "./rolls.js";
 import { areTokensWithin } from "../../../utils/token-distance.js";
 import { attackInfo, attackerToken, effectSource, tokenOf } from "./source.js";
 import { matchesItem } from "../../../utils/item-match.js";
+import { registerRecognition, recognizeItem } from "../../../utils/automation-registry.js";
 
 export const AGATHYS_FLAG = "armorOfAgathys";
 
@@ -142,3 +143,13 @@ export async function checkRetaliation(actor, options, source, before) {
         await postRoll({ kind: "retaliation", formula: r.formula, type: r.type, roller: actor, target: attacker, label: r.label });
     }
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableRetaliationDamage", doc => {
+    if (doc instanceof ActiveEffect) {
+        const type = _fireShieldType(doc);
+        return type ? { by: "source", as: "Fire Shield", values: { formula: "2d8", type, range: 5 }, customizable: true } : null;
+    }
+    return recognizeItem(doc, { identifiers: ["armor-of-agathys", "fire-shield"], names: /^(?:armor of agathys|fire shield)$/i });
+}, { key: "retaliation" });

@@ -6,6 +6,7 @@ import { getAttackOutcome, getUsageCard } from "../../../utils/attack-lookup.js"
 import {
     KNOWN_DRAIN, KNOWN_END, KNOWN_LIFESTEAL, KNOWN_WAKE, parseDrain, parseEndOnDamage, parseLifesteal, plainText
 } from "./rules.js";
+import { registerRecognition } from "../../../utils/automation-registry.js";
 
 /** Damage calculations by options object (dnd5e passes the same object from calculateDamage to applyDamage). */
 const _calculated = new WeakMap();
@@ -270,3 +271,56 @@ export function effectSource(effect) {
 export function whisperTargets(...actors) {
     return game.users.filter(u => u.isGM || actors.some(a => a?.testUserPermission?.(u, "OWNER"))).map(u => u.id);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+/**
+ * The first rule an item's activities (or its description alone) carry, and whether the text or the identifier told.
+ * @param {Item5e} item
+ * @param {(text: string) => object|string|null} parse
+ * @param {(identifier: string) => object|string|null} known
+ * @param {boolean} [knownFirst]
+ * @returns {{rule: object|string, by: string, id?: string}|null}
+ */
+function _recognizeRule(item, parse, known, knownFirst = false) {
+    if (!(item instanceof Item) || isLeftToMidi(item)) return null;
+    const id = item.system?.identifier ?? "";
+    const byId = known(id) ? { rule: known(id), by: "identifier", id } : null;
+    if (byId && knownFirst) return byId;
+    for (const activity of [...(item.system?.activities ?? []), null]) {
+        const rule = parse(_ruleText(item, activity));
+        if (rule) return { rule, by: "text" };
+    }
+    return byId;
+}
+
+registerRecognition("enableMaxHpReduction", item => {
+    const found = _recognizeRule(item, text => parseDrain(text, damageTypeKeys()), id => KNOWN_DRAIN[id]);
+    if (!found) return null;
+    const { rule, ...how } = found;
+    return { ...how, values: { type: rule.type ?? "" }, customizable: !rule.failOnly && !rule.minimum };
+}, { key: "maxHpDrain" });
+
+registerRecognition("enableLifesteal", item => {
+    const found = _recognizeRule(item, text => parseLifesteal(text, damageTypeKeys()), id => KNOWN_LIFESTEAL[id]);
+    if (!found) return null;
+    const { rule, ...how } = found;
+    // Healing by the reduced maximum, only on a 20 or not from some creatures: more than the section can say
+    const plain = !rule.fromDrain && !rule.critOnly && !rule.exclude?.length;
+    return {
+        ...how, customizable: plain,
+        values: plain ? { type: rule.type ?? "", amount: rule.half ? "half" : "full", as: rule.temp ? "temp" : "hp" } : undefined
+    };
+}, { key: "lifesteal" });
+
+registerRecognition("enableEndOnDamage", doc => {
+    if (doc instanceof ActiveEffect) {
+        const { item, activity } = (doc.parent instanceof Item) ? { item: doc.parent, activity: null } : effectSource(doc);
+        const ends = item ? endOnDamageRule(doc, item, activity) : null;
+        return ends ? { by: "source", values: { ends }, customizable: true } : null;
+    }
+    const found = _recognizeRule(doc, parseEndOnDamage, id => (KNOWN_WAKE.has(id) ? "wake" : (KNOWN_END.has(id) ? "end" : null)), true);
+    if (!found) return null;
+    const { rule, ...how } = found;
+    return { ...how, values: { ends: rule }, customizable: true };
+}, { key: "endOnDamage" });

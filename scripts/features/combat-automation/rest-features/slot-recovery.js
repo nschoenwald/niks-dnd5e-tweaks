@@ -25,6 +25,7 @@
 import { debug } from "../../../context.js";
 import { findItem, identifierOf, matchesItem } from "../../../utils/item-match.js";
 import { addRestNote } from "./common.js";
+import { registerRecognition, itemRecognizer } from "../../../utils/automation-registry.js";
 
 const MAX_LEVEL = 5;
 const NATURAL_RECOVERY_SLOT_ACTIVITY = "u0UF6WePUutyp6e6";
@@ -301,3 +302,7 @@ export function applySlotRecovery(actor, result, config, isActive) {
     }
     if (Object.keys(recovered).length) debug(`Arcane / Natural Recovery | ${actor.name}:`, recovered);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableSlotRecovery", itemRecognizer(SOURCES.map(s => s.matcher), { types: ["feat"] }));

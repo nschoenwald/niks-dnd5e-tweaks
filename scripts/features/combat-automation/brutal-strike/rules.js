@@ -3,6 +3,7 @@
  * Part of the feature in `./index.js` (history and overview there).
  */
 import { isFeatureActive } from "../../../context.js";
+import { registerRecognition, itemRecognizer } from "../../../utils/automation-registry.js";
 
 export const FIELD = "nd5tBrutalStrike";
 export const FLAG = "brutalStrike";
@@ -149,3 +150,9 @@ export function onItemChange(item) {
 }
 
 // ── Combat helpers ────────────────────────────────────────────────────
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableBrutalStrike", itemRecognizer({
+    identifiers: Object.values(IDENTIFIERS), names: Object.values(NAME_FALLBACKS)
+}, { types: ["feat"], nameOnlyWithout: true }));

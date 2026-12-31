@@ -4,6 +4,7 @@
  * the cleric after a slot-cast healing spell on others.
  *
  * @introduced v14.138.0
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * The PHB items leave both to the players (Supreme Healing has no automation, Blessed Healer a self-heal activity whose
  * scaling must be set by hand). Disciple of Life is a Conditional Damage Bonus (`conditional-damage/spell-bonuses.js`).
@@ -21,6 +22,7 @@
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { castWithSlot } from "../../utils/spell-casting.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 // ── Recognition ───────────────────────────────────────────────────────
 
@@ -140,3 +142,9 @@ export function initLifeDomain() {
     Hooks.on("dnd5e.postDamageRollConfiguration", _onPostDamageRollConfiguration);
     Hooks.on("dnd5e.postUseActivity", _onPostUseActivity);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableLifeDomain", itemRecognizer([
+    { identifiers: ["supreme-healing"], names: /^supreme healing$/i }, { identifiers: ["blessed-healer"], names: /^blessed healer$/i }
+], { types: ["feat"] }));

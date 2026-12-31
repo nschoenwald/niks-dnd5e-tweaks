@@ -20,6 +20,7 @@
  *   other scenes count)
  * @updated v14.121.1 (per-turn attack counts forgotten when the combat ends)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { getMidiWorkflow } from "../../utils/module-compat.js";
@@ -28,6 +29,7 @@ import { deleteEffects } from "../../utils/effect-deletion.js";
 import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
 import { isSharedTurn } from "./summon-initiative.js";
 import { getActiveCombat } from "../../utils/combat-lookup.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * How it works
@@ -652,3 +654,7 @@ export function initRecklessAttack() {
     patchMethod("dnd5e.documents.activity.AttackActivity.prototype.rollAttack", _wrapRollAttack, "WRAPPER");
     debug("Reckless Attack | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableRecklessAttack", itemRecognizer({ identifiers: [IDENTIFIER] }));

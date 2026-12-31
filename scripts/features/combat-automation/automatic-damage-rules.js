@@ -13,10 +13,12 @@
  *   sub-setting and only for the 2024 feat; Tavern Brawler's reroll only for the 2024 feat, the 2014 feat keeps the d4)
  * @updated v14.144.0 (Vorpal weapons ignore Resistance to Slashing damage)
  * @updated v14.155.1 (Unholy Rune recognized by its feature's identifier first)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, isFeatureActive, log, debug } from "../../context.js";
 import { getActiveCombat, getCombatTurnKey, hasUsedBonusThisTurn, markBonusUsedThisTurn } from "./conditional-damage/index.js";
 import { matchesEffect } from "../../utils/item-match.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * Automatic Damage Rules
@@ -352,3 +354,12 @@ export function initAutomaticDamageRules() {
     Hooks.on("dnd5e.postBuildDamageRollConfig", _onPostBuildDamageRollConfig);
     log("Automatic Damage Rules | Hooked damage rolls (Tavern Brawler, Clean Hits, Devourer, Unholy Rune, Vorpal).");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableConditionalDamage", itemRecognizer([
+    { identifiers: ["tavern-brawler"], names: /^tavern brawler$/i }, { identifiers: ["fists-of-fury"], names: /^fists of fury$/i }
+], { types: ["feat"] }));
+registerRecognition("enableConditionalDamage", item => (!(item instanceof Item) || (item.type !== "weapon") ? null
+    : _hasVorpalIdentifier(item) ? { by: "identifier", id: item.system.identifier }
+        : VORPAL_NAME_PATTERN.test(item.name ?? "") ? { by: "name" } : null));

@@ -4,6 +4,7 @@
  *              with the creatures in the area. One click asks them for their saving throws.
  *
  * @introduced v14.178.0
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * How it works (active GM's client)
  *  - Death: `dnd5e.damageActor` when Hit Points reach 0. Characters and important NPCs are only dying then, so they wait
@@ -23,6 +24,7 @@ import { matchesItem } from "../../utils/item-match.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { areTokensWithin } from "../../utils/token-distance.js";
 import { isImportantNPC } from "./auto-status-zero-hp.js";
+import { registerRecognition, recognizeItem } from "../../utils/automation-registry.js";
 
 const FLAG = "deathBurst";
 const KNOWN = {
@@ -306,3 +308,8 @@ export function initDeathBursts() {
     });
     Hooks.on("renderChatMessageHTML", _onRenderChatMessage);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableDeathBursts", item => (((item instanceof Item) && isDeathBurst(item))
+    ? (recognizeItem(item, KNOWN) ?? { by: "text" }) : null), { key: "deathBurst" });

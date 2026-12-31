@@ -113,6 +113,7 @@ import { registerAreaSpellTypes, initAreaSpells } from "./features/combat-automa
 // Utilities
 import { initActorItemDragBehavior } from "./features/utilities/actor-item-drag-behavior.js";
 import { initLanguageFilter } from "./features/utilities/language-filter.js";
+import { getCreatureFlags, initAutomationSection } from "./features/utilities/automation-section/index.js";
 import { initSpellListManager, startSpellLists } from "./features/utilities/spell-lists/index.js";
 import { initUnlinkCompendiumSource } from "./features/utilities/unlink-compendium-source.js";
 import { initSpellScrollImage } from "./features/utilities/spell-scroll-image.js";
@@ -167,11 +168,13 @@ const PERSONAL_OVERRIDE_MIGRATIONS = Object.freeze({
 
 Hooks.once("init", () => {
 
-    // Public API, kept for macros: opens the shared dashboard of Nik's Foundry Tweaks at a setting.
+    // Public API: opens the shared dashboard of Nik's Foundry Tweaks at a setting (kept for macros), and the
+    // creature flags for the attribute picker of Nik's DnD5e Effects Helper.
     const moduleData = game.modules.get(MODULE_ID);
     if (moduleData) {
         moduleData.api = {
-            openSettings: (key) => coreApi()?.openSettings(key)
+            openSettings: (key) => coreApi()?.openSettings(key),
+            getCreatureFlags
         };
     }
 
@@ -296,6 +299,8 @@ Hooks.once("setup", () => {
     initLanguageFilter();
     initUnlinkCompendiumSource();
     initSpellListManager();
+    // After the Spell List Manager: its section comes first on the Details tab
+    initAutomationSection();
     initSpellScrollImage();
     initLastChargeRoll();
 

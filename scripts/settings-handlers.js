@@ -19,6 +19,7 @@ import { initItemSheetAttunementTag, disableItemSheetAttunementTag } from "./fea
 import { refreshConditionHud } from "./features/canvas-tokens/condition-hud.js";
 import { initNpcHpScaler, disableNpcHpScaler } from "./features/ui-visuals/npc-hp-scaler.js";
 import { initNpcSpellcastingBuilder, disableNpcSpellcastingBuilder } from "./features/utilities/npc-spellcasting-builder.js";
+import { refreshAutomationSections } from "./features/utilities/automation-section/index.js";
 import { refreshSpellLists } from "./features/utilities/spell-lists/index.js";
 import { enableProneRotation, disableProneRotation, refreshProneRotation } from "./features/canvas-tokens/prone-rotation.js";
 import { refreshFastestMovementActions } from "./features/canvas-tokens/fastest-movement-action.js";
@@ -115,6 +116,7 @@ export const SETTING_HANDLERS = Object.freeze({
         if (value) initNpcHpScaler();
         else disableNpcHpScaler();
     },
+    enableAutomationSection: () => refreshAutomationSections(),
     enableSpellListManager: () => refreshSpellLists(),
     enableNpcSpellcastingBuilder: (value) => {
         if (value) initNpcSpellcastingBuilder();

@@ -5,6 +5,7 @@
  * Arcane Recovery & Natural Recovery slot choice in the Short Rest dialog, and Resourceful.
  *
  * @introduced v14.171.0
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * Four world settings, one per part (`enableHitDieBonuses`, `enableShortRestDice`, `enableSlotRecovery`,
  * `enableResourceful`). Every part steps aside while Rest Recovery for 5E is active, which does the same with its own
@@ -25,6 +26,7 @@ import { addRestNote, initRestNotes, restFeatureOn } from "./common.js";
 import { onPreRollHitDie, registerHitDieTraits } from "./hit-dice.js";
 import { addShortRestDice } from "./short-rest-dice.js";
 import { applySlotRecovery, renderSlotRecovery } from "./slot-recovery.js";
+import { registerRecognition, itemRecognizer } from "../../../utils/automation-registry.js";
 
 const RESOURCEFUL = { identifiers: ["resourceful"], names: /^Resourceful$/i };
 
@@ -82,3 +84,7 @@ export function initRestFeatures() {
 
     log("Short & Long Rest Features initialized.");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableResourceful", itemRecognizer(RESOURCEFUL, { types: ["feat"] }));

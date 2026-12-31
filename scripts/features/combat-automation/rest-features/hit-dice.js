@@ -20,6 +20,7 @@
 import { debug } from "../../../context.js";
 import { findItem } from "../../../utils/item-match.js";
 import { itemRules } from "./common.js";
+import { registerRecognition, itemRecognizer, recognizeItem } from "../../../utils/automation-registry.js";
 
 const PERIAPT = { identifiers: ["periapt-of-wound-closure"], names: /^Periapt of Wound Closure$/i };
 const BLESSING = { identifiers: ["blessing-of-wound-closure"], names: /^Blessing of Wound Closure$/i };
@@ -134,3 +135,10 @@ export function onPreRollHitDie(config, isActive) {
     debug(`Hit Point Die Bonuses | ${actor.name}: ${roll.parts[0]} → ${formula}`);
     roll.parts[0] = formula;
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableHitDieBonuses", itemRecognizer(PERIAPT, { types: ["equipment"] }));
+registerRecognition("enableHitDieBonuses", itemRecognizer([BLESSING, BLACK_BLOOD], { types: ["feat"] }));
+registerRecognition("enableHitDieBonuses", item => (((item instanceof Item) && (itemRules(item) === "2014"))
+    ? recognizeItem(item, DURABLE, { types: ["feat"] }) : null));

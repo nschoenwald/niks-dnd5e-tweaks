@@ -5,6 +5,7 @@
 import { MODULE_ID, getSetting, debug } from "../../../context.js";
 import { parseListValue } from "../../../utils/list-value.js";
 import { ACTIVITY_BEHAVIOR_TYPE, DAMAGE_EMANATION_BEHAVIOR_TYPE, DEFAULT_TRIGGERS, getProfile } from "./config.js";
+import { registerRecognition } from "../../../utils/automation-registry.js";
 
 /**
  * Whether an activity can be used when the emanation triggers: a save (with or without damage,
@@ -200,3 +201,11 @@ export function isSpellStillActive(activity) {
     if (!(actor?.system.attributes?.concentration?.limit > 0)) return true;
     return !!getConcentrationEffect(actor, item);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableDamageEmanation", item => {
+    if (!(item instanceof Item)) return null;
+    if (Array.from(item.system?.activities ?? []).some(a => Array.from(a.behaviors ?? []).some(b => b.type === ACTIVITY_BEHAVIOR_TYPE))) return { by: "behavior" };
+    return isListedSpell(item) ? { by: "list" } : null;
+});

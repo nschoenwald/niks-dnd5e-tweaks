@@ -4,9 +4,11 @@
  *              the total of a Strength check or Strength saving throw when the total is lower.
  *
  * @introduced v14.102.0
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * How it works
@@ -139,3 +141,8 @@ export function initIndomitableMight() {
     patchMethod("CONFIG.Dice.D20Roll._prepareMessageData", _wrapPrepareMessageData, "WRAPPER");
     debug("Indomitable Might | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableIndomitableMight", itemRecognizer({ identifiers: [IDENTIFIER], names: /^indomitable might$/i },
+    { types: ["feat"] }), { key: "indomitableMight" });

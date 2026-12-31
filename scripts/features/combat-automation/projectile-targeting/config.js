@@ -1,9 +1,11 @@
 /**
  * Projectile Targeting: which spells, how many projectiles, their range, and the activity that rolls them.
  */
+import { MODULE_ID } from "../../../context.js";
 import { matchesItem } from "../../../utils/item-match.js";
 import { convertLength } from "../../../utils/dnd5e-compat.js";
 import { isModernRules } from "../conditional-damage/index.js";
+import { registerRecognition, recognizeItem, identifierTitle } from "../../../utils/automation-registry.js";
 
 /**
  * Spells by identifier (English name only as the fallback for copies without one).
@@ -27,6 +29,37 @@ export const PROJECTILE_SPELLS = [
     { id: "chromatic-orb", names: /^chromatic orb$/i, kind: "attack", noun: "Orb", count: ({ level }) => 1 + level, distinct: true, leap: 30, applies: hasModernRules }
 ];
 
+/** Names a projectile can have (lang keys `ND5T.ProjectileTargeting.Noun`). */
+export const NOUNS = ["Dart", "Ray", "Beam", "Bolt", "Blast", "Strike", "Orb"];
+
+const MAX_PROJECTILES = 30;
+
+/**
+ * The projectiles a homebrew spell was given: its flag `projectileSpell`
+ * (`{ kind: "attack"|"darts", noun, count, more: "slot"|"cantrip"|"none", distinct }`). `count` is the number at the
+ * spell's own level or, for a cantrip, at character level 1.
+ * @param {Item5e} item
+ * @returns {object|null}
+ */
+function customSpec(item) {
+    const flag = item.getFlag?.(MODULE_ID, "projectileSpell");
+    if (!flag) return null;
+    const base = Math.floor(Number(flag.count)) || 1;
+    const spellLevel = Number(item.system._source?.level ?? item.system.level) || 0;
+    return {
+        id: "custom",
+        kind: (flag.kind === "darts") ? "darts" : "attack",
+        noun: NOUNS.includes(flag.noun) ? flag.noun : "Bolt",
+        distinct: Boolean(flag.distinct),
+        count: ({ level, cantripIncrease }) => {
+            let more = 0;
+            if ((flag.more === "slot") && spellLevel) more = Math.max(0, level - spellLevel);
+            else if ((flag.more === "cantrip") && !spellLevel) more = cantripIncrease;
+            return Math.clamp(base + more, 1, MAX_PROJECTILES);
+        }
+    };
+}
+
 /**
  * Whether an item follows the 2024 rules: its own source rules, else the world's. (The 2014 Chromatic Orb doesn't leap.)
  * @param {Item5e} item
@@ -38,12 +71,21 @@ function hasModernRules(item) {
 }
 
 /**
- * The projectile spell an item is, or null.
+ * The projectile spell an item is, or null. The homebrew flag comes first, so an official spell can be changed.
  * @param {Item5e|null} item
  * @returns {object|null}
  */
 export function projectileSpec(item) {
     if (item?.type !== "spell") return null;
+    return customSpec(item) ?? officialSpec(item);
+}
+
+/**
+ * The official spell an item is, or null.
+ * @param {Item5e} item
+ * @returns {object|null}
+ */
+function officialSpec(item) {
     return PROJECTILE_SPELLS.find(spec => matchesItem(item, { identifiers: [spec.id], names: spec.names })
         && (spec.applies?.(item) ?? true)) ?? null;
 }
@@ -116,3 +158,22 @@ export function nounLabels(spec) {
         other: game.i18n.localize(`ND5T.ProjectileTargeting.Noun.${spec.noun}.other`)
     };
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableProjectileTargeting", item => {
+    if (!(item instanceof Item) || (item.type !== "spell")) return null;
+    const spec = officialSpec(item);
+    if (!spec) return null;
+    const level = Number(item.system.level) || 0;
+    const count = spec.count({ level, cantripIncrease: 0 });
+    const more = level ? ((spec.count({ level: level + 1, cantripIncrease: 0 }) > count) ? "slot" : "none")
+        : ((spec.count({ level, cantripIncrease: 1 }) > count) ? "cantrip" : "none");
+    return {
+        ...recognizeItem(item, { identifiers: [spec.id], names: spec.names }),
+        as: identifierTitle(spec.id),
+        // Leaps are no number of projectiles; a landing spot or leaps can't be set in the section
+        values: spec.leap ? undefined : { kind: spec.kind, noun: spec.noun, count, more, distinct: Boolean(spec.distinct) },
+        customizable: !spec.land && !spec.leap
+    };
+}, { key: "projectileSpell" });

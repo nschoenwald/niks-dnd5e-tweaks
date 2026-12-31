@@ -726,6 +726,18 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "enableAutomationSection",
+                            kind: "workflow",
+                            introduced: "14.179.0",
+                            docs: "automation-section",
+                            keywords: ["homebrew", "flags", "custom", "projectiles", "lifesteal", "evasion", "magic resistance", "recognized", "identifier"],
+                            name: "Automation Section",
+                            hint: "An Automation section on the Details tab of item, feature, spell and effect sheets, for GMs. It shows which of this module's automations apply and why, and gives your homebrew the same automations by picking them from a list. Turning this off only hides the section: automations you set keep working.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableSpellListManager",
                             kind: "workflow",
                             introduced: "14.177.0",

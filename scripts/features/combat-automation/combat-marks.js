@@ -7,6 +7,7 @@
  * @introduced v14.145.0
  * @updated v14.155.1 (socket requests sent only to the active GM; a notice when no GM is connected)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * The official modules give these features an Active Effect without changes ("can be used for tracking but does
  * not automate the Advantage", in their Foundry Notes), because dnd5e's effect changes only see the roller's own
@@ -51,6 +52,7 @@ import { areTokensWithin, tokenDistance } from "../../utils/token-distance.js";
 import { deleteEffect } from "../../utils/effect-deletion.js";
 import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { resolveSaveSource } from "./magic-resistance.js";
+import { registerRecognition } from "../../utils/automation-registry.js";
 
 const FLAG = "combatMark";
 const ROLL_OPTION = "nd5tCombatMarks";
@@ -633,3 +635,22 @@ export function initCombatMarks() {
 }
 
 registerSocketHandlers("Combat Marks", [SOCKET_ACTION], _onSocketMessage);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+/** The mark rules, for choosing one for a homebrew effect. @returns {MarkRule[]} */
+export function getMarkRules() {
+    return MARKS;
+}
+
+registerRecognition("enableCombatMarks", doc => {
+    if (doc instanceof Item) {
+        // Items only name the rule: their effects carry the mark
+        const rules = doc.effects?.size ? RULES_BY_IDENTIFIER.get(doc.system?.identifier) : null;
+        return rules ? { by: "identifier", id: doc.system.identifier, as: rules[0].label } : null;
+    }
+    const rule = (doc instanceof ActiveEffect) ? _markRule(doc) : null;
+    if (!rule) return null;
+    const item = _sourceItem(doc);
+    return { by: item ? "source" : "name", as: rule.label, values: { mark: rule.id }, customizable: true };
+}, { key: "combatMark" });

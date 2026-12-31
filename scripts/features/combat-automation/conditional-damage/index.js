@@ -42,12 +42,14 @@
  * @updated v14.145.0 (Sneak Attack's ally check moved to utils/allies.js, shared with Pack Tactics)
  * @updated v14.147.0 (Attack check by message type instead of the pre-6.0 flag)
  * @updated v14.155.1 (feature lookups through the shared item matcher; Faerie Fire outline recognized by the spell's identifier first)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { log, debug } from "../../../context.js";
 import { lastAttackRollsByActor, meleeHits, pruneStaleAttackRolls, recordAttackRoll, recordMeleeHit } from "./attack-cache.js";
 import { clearCombatTurnUsage, recordSpellCastTurn } from "./combat-turn.js";
 import { patchDamageRollConfigurationDialog } from "./dialog.js";
 import { applyPerfectPoisoner, onEntropicEmbraceCast, onPreRollDamage } from "./roll-hooks.js";
+import "./recognition.js";
 import { onRollDamageCunningStrike } from "./cunning-strike.js";
 
 // Used by other features

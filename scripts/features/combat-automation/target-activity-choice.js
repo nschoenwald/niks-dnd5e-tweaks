@@ -5,6 +5,7 @@
  *              against one at full Hit Points.
  *
  * @introduced v14.145.0
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * How it works
  *  - `ActivityChoiceDialog.create` (dnd5e opens it from `Item5e#use` when an item has several usable activities)
@@ -18,6 +19,7 @@
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * The largest damage die of an activity's first damage part.
@@ -83,3 +85,7 @@ async function _wrapCreate(wrapped, item, options = {}) {
 export function initTargetActivityChoice() {
     patchMethod("dnd5e.applications.activity.ActivityChoiceDialog.create", _wrapCreate, "MIXED");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableTargetActivityChoice", itemRecognizer({ identifiers: Object.keys(CHOOSERS) }));

@@ -12,10 +12,12 @@
  *   to Intelligence fall back to Strength or Dexterity when they're higher)
  * @updated v14.106.1 (The actor's Bladesong and Battle Ready items are looked up once per data preparation, not per weapon)
  * @updated v14.164.2 (patched in init, before world actors are prepared, instead of preparing them a second time)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { isFeatureActive, log, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { isModernRules } from "./conditional-damage/index.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * Bladesong Bladework
@@ -219,3 +221,9 @@ export function initBladesongBladework() {
     patchMethod("dnd5e.documents.activity.AttackActivity.prototype.prepareFinalData", _wrapPrepareFinalData, "WRAPPER");
     log("Intelligence for Weapon Attacks | Patched AttackActivity#prepareFinalData");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableBladesongBladework", itemRecognizer([
+    { identifiers: [IDENTIFIER], names: NAME_PATTERN }, { identifiers: [BATTLE_READY_IDENTIFIER], names: BATTLE_READY_PATTERN }
+], { types: ["feat"] }));

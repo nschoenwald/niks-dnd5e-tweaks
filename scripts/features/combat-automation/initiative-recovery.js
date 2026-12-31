@@ -9,6 +9,7 @@
  * @updated v14.151.0 (Persistent Rage and Uncanny Metabolism are offered as buttons on the chat card by default;
  *   setting `initiativeRecoveryPrompt` keeps the pop-up)
  * @updated v14.167.0 (an Alert swap or a changed roll doesn't count as rolling Initiative again)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * When: a combatant's initiative is set to a number (`updateCombatant` / `createCombatant`, so rolls from the
  * sheet, the combat tracker, Roll All / Roll NPCs and Auto-Roll Initiative all count, and so does a reroll). It runs
@@ -42,6 +43,7 @@ import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { MOVED_OPTION } from "../../utils/initiative-order.js";
 import { newestMessages } from "../../utils/recent-messages.js";
 import { getResponsibleUser } from "../../utils/responsible-user.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 const CARD_FLAG = "initiativeRecovery";
 const USED_FLAG = "initiativeRecoveryUsed";
@@ -455,3 +457,9 @@ export function initInitiativeRecovery() {
         Hooks.on(hook, () => _refreshCards());
     }
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableInitiativeRecovery", itemRecognizer({
+    identifiers: [...OPTIONAL.map(def => def.identifier), "superior-inspiration", "perfect-focus", "ever-ready-shot", "soul-shatter"]
+}));

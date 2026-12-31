@@ -4,11 +4,13 @@
  * save halves, and only half damage when it fails. It doesn't benefit while Incapacitated.
  *
  * @introduced v14.108.0
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { hasStatus } from "../../utils/creature-sight.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * Evasion
@@ -198,3 +200,8 @@ export function initEvasion() {
     }
     debug("Evasion | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableEvasion", itemRecognizer({ identifiers: [...IDENTIFIERS], names: NAME_FALLBACK },
+    { types: ["feat"], nameOnlyWithout: true }), { key: "evasion" });

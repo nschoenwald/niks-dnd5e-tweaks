@@ -10,11 +10,13 @@
  * @updated v14.120.0 (socket messages registered with the socket router)
  * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getMidiWorkflow, isMidiActive } from "../../utils/module-compat.js";
 import { singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
 import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
+import { registerRecognition, recognizeItem } from "../../utils/automation-registry.js";
 
 /**
  * Holy Aura
@@ -343,3 +345,10 @@ export function initHolyAura() {
 }
 
 registerSocketHandlers("Holy Aura", [SOCKET_ACTION], onSocketMessage);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableHolyAura", doc => {
+    if (doc instanceof ActiveEffect) return _isHolyAuraEffect(doc) ? { by: _isHolyAuraItem(_originItem(doc)) ? "source" : "name" } : null;
+    return recognizeItem(doc, { identifiers: [SPELL_IDENTIFIER], names: SPELL_NAME_FALLBACK }, { nameOnlyWithout: true, types: ["spell"] });
+}, { key: "holyAura" });

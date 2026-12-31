@@ -7,12 +7,14 @@
  *
  * @introduced v14.134.0
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, isFeatureActive, debug } from "../../context.js";
 import { getMidiWorkflow, isAc5eActive, midiHandlesRangeCheck } from "../../utils/module-compat.js";
 import { tokenDistance } from "../../utils/token-distance.js";
 import { convertLength } from "../../utils/dnd5e-compat.js";
 import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/attack-context.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * How it works
@@ -243,3 +245,7 @@ export function initLongRangeDisadvantage() {
     Hooks.on("dnd5e.preRollAttack", _onPreRollAttack);
     debug("Long Range Disadvantage | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableLongRangeDisadvantage", itemRecognizer({ identifiers: ["sharpshooter"], names: /^sharpshooter$/i }, { types: ["feat"] }));

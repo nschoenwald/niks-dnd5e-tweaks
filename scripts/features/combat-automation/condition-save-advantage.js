@@ -7,6 +7,7 @@
  *
  * @introduced v14.145.0
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * How it works
  *  - dnd5e.preRollSavingThrow (concentration and death saves excluded). The conditions a save is about come from
@@ -27,6 +28,7 @@ import { getMidiWorkflow } from "../../utils/module-compat.js";
 import { addRollModes } from "../../utils/attack-context.js";
 import { parseListValue } from "../../utils/list-value.js";
 import { resolveSaveSource } from "./magic-resistance.js";
+import { registerRecognition } from "../../utils/automation-registry.js";
 
 const ALL_MENTAL = ["charmed", "frightened"];
 
@@ -275,3 +277,11 @@ function _onPreRollSavingThrow(config, _dialog, message) {
 export function initConditionSaveAdvantage() {
     Hooks.on("dnd5e.preRollSavingThrow", _onPreRollSavingThrow);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableConditionSaveAdvantage", item => {
+    const id = (item instanceof Item) ? _sourceId(item) : null;
+    if (!id) return null;
+    return (item.system?.identifier === id) ? { by: "identifier", id } : { by: "name" };
+});

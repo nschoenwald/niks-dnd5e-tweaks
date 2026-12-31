@@ -10,6 +10,7 @@
  * @updated v14.155.1 (socket requests sent only to the user who handles them)
  * @updated v14.167.0 (a failed save that a reroll or Retroactive Advantage turns into a success ends the effect)
  * @updated v14.176.2 (and a success turned into a failure brings the effect back)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * Which effects (`_repeatSaveFor`): active effects on the creature whose source activity or item says the target
  * repeats the save at the end of each of its turns and a success ends it. Known spells by identifier (2014 and 2024),
@@ -49,6 +50,7 @@ import { deleteEffects } from "../../utils/effect-deletion.js";
 import { addRollModes } from "../../utils/attack-context.js";
 import { registerSocketHandlers, emitSocket, emitToActiveGM } from "../../utils/socket-router.js";
 import { getResponsiblePlayer } from "../../utils/responsible-user.js";
+import { registerRecognition } from "../../utils/automation-registry.js";
 
 const CARD_FLAG = "repeatSave";
 const SAVE_FLAG = "repeatSaveRoll";
@@ -516,3 +518,15 @@ export function initRepeatSaves() {
 }
 
 registerSocketHandlers("Repeat Saves", ["repeatSaveDialog", "repeatSaveResult"], _onSocketMessage);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableRepeatSaves", item => {
+    if (!(item instanceof Item) || !item.effects?.size) return null;
+    const id = item.system?.identifier ?? "";
+    if (EXCLUDED.has(id)) return null;
+    if (KNOWN.has(id) || DAMAGE_ONLY.has(id)) return { by: "identifier", id };
+    const description = _text(item.system?.description?.value);
+    const texts = [description, ...Array.from(item.system?.activities ?? []).map(a => `${_text(a.description?.chatFlavor)} ${description}`)];
+    return texts.some(text => (_textRepeats(text) || _textRepeatsOnDamage(text)) && _saveOf(null, item, text)) ? { by: "text" } : null;
+});

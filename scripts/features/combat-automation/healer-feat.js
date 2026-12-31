@@ -11,6 +11,7 @@
  * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  * @updated v14.155.1 (Healer's Kit found through the shared item matcher)
  * @updated v14.164.4 (no healing when the use is refused; the dialog doesn't open when nobody has Hit Point Dice left)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * Healer (PHB 2024), Battle Medic: "If you have a Healer's Kit, you can expend one use of it and tend to a creature
  * within 5 feet of yourself as a Utilize action. That creature can expend one of its Hit Point Dice, and you then roll
@@ -55,6 +56,7 @@ import { newestMessages } from "../../utils/recent-messages.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { DAMAGE_TRAY, collapseTrayOnce } from "../../utils/tray-state.js";
 import { findItem } from "../../utils/item-match.js";
+import { registerRecognition, recognizeItem } from "../../utils/automation-registry.js";
 
 const FLAG = "battleMedic";
 const SOCKET_ACTION = "battleMedicSpend";
@@ -705,3 +707,8 @@ export function initHealerFeat() {
 
 registerSocketHandlers("Healer Feat", [SOCKET_ACTION], _onSocketMessage);
 registerSocketHandlers("Healer Feat Apply", [APPLY_ACTION], _onApplySocket);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableHealerFeat", item => (((item instanceof Item) && _isHealerFeat(item))
+    ? recognizeItem(item, { identifiers: ["healer"], names: /^healer$/i }) : null));

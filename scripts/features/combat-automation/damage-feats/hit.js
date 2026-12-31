@@ -7,6 +7,7 @@ import { isMidiMessage } from "../../../utils/module-compat.js";
 import { findItem } from "../../../utils/item-match.js";
 import { getAttackD20, getAttackForMessage, getUsageCard } from "../../../utils/attack-lookup.js";
 import { projectileFlag } from "../projectile-targeting/index.js";
+import { registerRecognition, itemRecognizer } from "../../../utils/automation-registry.js";
 
 /** The feats and the damage type an attack must deal for them. */
 export const FEATS = {
@@ -109,3 +110,7 @@ export function readHit(message) {
         : Boolean(getAttackD20(attack)?.isCritical || message.rolls.some(r => r.isCritical));
     return { attacker, ...feats, isCritical, targets };
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableDamageFeats", itemRecognizer(Object.values(FEATS), { types: ["feat"] }));

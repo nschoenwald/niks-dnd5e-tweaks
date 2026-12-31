@@ -9,11 +9,13 @@
  * @updated v14.117.0 (Hook `niks-dnd5e-tweaks.templateTargetFilter` lets other modules adjust whom an area targets)
  * @updated v14.135.0 (Sculpt Spells: an Evoker's evocation saves leave up to 1 + the spell's level allies untargeted)
  * @updated v14.151.0 ("Targeted" default for chat trays only with the feature on, once per render, and not on healing
+ * @updated v14.179.0 (shown in the Automation section)
  *                    cards that Auto-Collapse Damage Trays starts on selected tokens)
  */
 import { MODULE_ID, debug, log, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { isMidiActive } from "../../utils/module-compat.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * State tracking for the active template placement session
@@ -899,3 +901,7 @@ function _ensureTargetedApplicationMode(message, html) {
         }
     }
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableTemplateTargeting", itemRecognizer({ identifiers: ["sculpt-spells"], names: /^sculpt spells$/i }, { types: ["feat"] }));

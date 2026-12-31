@@ -5,6 +5,7 @@
  *
  * @introduced v14.139.0
  * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * The PHB item (identifier `arcane-ward`, 2014 and 2024 alike here) keeps the ward's Hit Points as its uses (maximum
  * `2 × wizard level + Int`, emptied on a Long Rest) and has buttons for creating, damaging and restoring it. This
@@ -31,6 +32,7 @@ import { castWithSlot } from "../../utils/spell-casting.js";
 import { areTokensWithin, tokenDistance } from "../../utils/token-distance.js";
 import { canSee } from "../../utils/creature-sight.js";
 import { isMidiActive } from "../../utils/module-compat.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 const CREATED_FLAG = "arcaneWardCreated";
 const REACTION_FLAG = "projectedWardUsed";
@@ -511,3 +513,9 @@ export function initArcaneWard() {
 }
 
 registerSocketHandlers("Arcane Ward", [SOCKET_ACTION], _onSocketMessage);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableArcaneWard", itemRecognizer([
+    { identifiers: ["arcane-ward"], names: /^arcane ward$/i }, { identifiers: ["projected-ward"], names: /^projected ward$/i }
+], { types: ["feat"] }));

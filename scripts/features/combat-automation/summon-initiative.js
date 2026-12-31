@@ -27,6 +27,7 @@
  *
  * @updated v14.111.0 (Shared Companion Turns)
  * @updated v14.154.0 (item lists stored as arrays)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * Shared Companion Turns (`getSharedTurnLeader`): companions whose rules say they act *during* the summoner's turn
  * (`sharedTurnItems`) don't get a turn of their own. Both combatants stay in `Combat#turns`, so turn numbers never
@@ -46,6 +47,7 @@
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { parseListValue } from "../../utils/list-value.js";
+import { registerRecognition } from "../../utils/automation-registry.js";
 
 /** Official items whose rules place the creature with its summoner's initiative or turn. */
 export const DEFAULT_SUMMON_INITIATIVE_ITEMS = [
@@ -753,3 +755,11 @@ export function initSummonInitiative() {
 
     debug("Summon Initiative | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableSummonInitiative", item => {
+    if (!(item instanceof Item)) return null;
+    const id = item.identifier?.toLowerCase();
+    return ((_itemList("summonInitiativeItems").has(id) || _isSharedItem(item)) ? { by: "list", id } : null);
+});

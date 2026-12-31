@@ -5,11 +5,13 @@
  *
  * @introduced v14.105.0
  * @updated v14.108.1 (midi-qol: failed saves keep full damage, using Semi Super Saver instead of Super Saver)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { MODULE_ID, getSetting, debug, log } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { isMidiActive } from "../../utils/module-compat.js";
 import { resolveSaveSource, classifyMagicSource } from "./magic-resistance.js";
+import { registerRecognition, recognizeItem } from "../../utils/automation-registry.js";
 
 /**
  * Circle of Power
@@ -292,3 +294,10 @@ export function initCircleOfPower() {
         _wrapGetMergedOptions, "WRAPPER");
     debug("Circle of Power | Initialized");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableCircleOfPower", doc => {
+    if (doc instanceof ActiveEffect) return _isCircleEffect(doc) ? { by: NAME_FALLBACK.test(doc.name ?? "") ? "name" : "source" } : null;
+    return recognizeItem(doc, { identifiers: [SPELL_IDENTIFIER], names: SPELL_NAME_FALLBACK }, { nameOnlyWithout: true, types: ["spell"] });
+}, { key: "circleOfPower" });

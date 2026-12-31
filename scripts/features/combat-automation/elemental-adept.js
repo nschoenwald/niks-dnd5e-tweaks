@@ -5,8 +5,10 @@
  *
  * @introduced v14.85.0
  * @updated v14.92.0 (Tells the owner once when the feat's name doesn't say the chosen type)
+ * @updated v14.179.0 (shown in the Automation section)
  */
 import { isFeatureActive, log, debug } from "../../context.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 /**
  * Elemental Adept
@@ -118,3 +120,7 @@ export function initElementalAdept() {
     Hooks.on("dnd5e.postDamageRollConfiguration", onPostDamageRollConfiguration);
     log("Elemental Adept | Hooked dnd5e.postDamageRollConfiguration.");
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableConditionalDamage", itemRecognizer({ identifiers: [IDENTIFIER], names: NAME_PATTERN }, { types: ["feat"] }));

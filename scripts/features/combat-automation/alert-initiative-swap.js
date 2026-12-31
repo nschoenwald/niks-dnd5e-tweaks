@@ -6,6 +6,7 @@
  * @introduced v14.136.0
  * @updated v14.155.1 (sends through the socket router's emitToActiveGM)
  * @updated v14.167.0 (the swap stays possible until the first round has passed; follows a changed initiative roll)
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * Alert (PHB 2024): "Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one
  * willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition."
@@ -36,6 +37,7 @@ import { setInitiatives } from "../../utils/initiative-order.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { registerSocketHandlers, emitToActiveGM } from "../../utils/socket-router.js";
 import { getSummonLeader } from "./summon-initiative.js";
+import { registerRecognition, recognizeItem } from "../../utils/automation-registry.js";
 
 const FLAG = "alertSwap";
 const SOCKET_ACTION = "alertInitiativeSwap";
@@ -439,3 +441,11 @@ export function initAlertInitiativeSwap() {
 }
 
 registerSocketHandlers("Alert Initiative Swap", [SOCKET_ACTION], _onSocketMessage);
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableAlertInitiativeSwap", item => {
+    const found = recognizeItem(item, { identifiers: ["alert"], names: /^alert$/i }, { types: ["feat"] });
+    const rules = found && item.system.source?.rules;
+    return (found && (rules ? (String(rules) === "2024") : _isModernRules())) ? found : null;
+});

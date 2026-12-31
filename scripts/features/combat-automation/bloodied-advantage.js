@@ -5,6 +5,7 @@
  *              (sahuagin, sharks) against a creature that doesn't have all its Hit Points.
  *
  * @introduced v14.178.0
+ * @updated v14.179.0 (shown in the Automation section)
  *
  * How it works
  *  - `dnd5e.preRollAttack`: Bloodied Fury / Frenzy need no target. Blood Frenzy needs a single one; the 2014 version
@@ -18,6 +19,7 @@ import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { getMidiWorkflow } from "../../utils/module-compat.js";
 import { addRollModes, singleAttackTarget } from "../../utils/attack-context.js";
 import { findItem } from "../../utils/item-match.js";
+import { registerRecognition, itemRecognizer } from "../../utils/automation-registry.js";
 
 const FURY = { identifiers: ["bloodied-fury"], names: /^bloodied fury\b/i };
 const BLOODIED_FRENZY = { identifiers: ["bloodied-frenzy"], names: /^bloodied frenzy\b/i };
@@ -114,3 +116,8 @@ export function initBloodiedAdvantage() {
     Hooks.on("dnd5e.preRollAttack", _onPreRollAttack);
     Hooks.on("dnd5e.preRollSavingThrow", _onPreRollSavingThrow);
 }
+
+// ── Automation section: what this feature recognizes ──────────────────
+
+registerRecognition("enableBloodiedAdvantage", itemRecognizer([FURY, BLOODIED_FRENZY], FEATS), { key: "bloodiedFury" });
+registerRecognition("enableBloodiedAdvantage", itemRecognizer(BLOOD_FRENZY, FEATS), { key: "bloodFrenzy" });

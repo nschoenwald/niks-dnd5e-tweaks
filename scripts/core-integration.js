@@ -13,6 +13,7 @@
  *
  * @introduced v14.70.0
  * @updated v14.149.1 (docs links open the docs site)
+ * @updated v14.179.0 (`takenOverBy` for the Automation section)
  */
 import { MODULE_ID } from "./context.js";
 import { getSettingsSchema } from "./settings-schema.js";
@@ -26,6 +27,52 @@ const ROLL_MESSAGE_TYPES = new Set(["attack", "bastionAttack", "check", "damage"
 
 /** Combatant class Carolingian UI Theme Harmony gets for legendary action placeholders (styled in style.css). */
 const LEGENDARY_PLACEHOLDER_CLASS = "nd5t-legendary-placeholder";
+
+/** Other modules that do the same as a feature, by the `unavailableWith` key of the settings schema. */
+const UNAVAILABLE_WITH = {
+    midi: { label: "midi-qol", isActive: isMidiActive },
+    wm5e: { label: "Automated Masteries 5e", isActive: isWm5eActive },
+    ac5e: { label: "Automated Conditions 5e", isActive: isAc5eActive },
+    restRecovery: { label: "Rest Recovery for 5E", isActive: isRestRecoveryActive },
+    // Retroactive Advantage: Carolingian UI's own buttons (its "dnd5e Compact Cards" package)
+    retroAdvantage: {
+        get label() { return compactCardsRetroAdvantage()?.label ?? "Carolingian UI"; },
+        isActive: () => Boolean(compactCardsRetroAdvantage())
+    },
+    // Condition Advantage & Disadvantage: AC5e, or midi-qol's optional Condition Rules
+    conditionRolls: {
+        get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Condition Rules)"; },
+        isActive: () => isAc5eActive() || midiHandlesConditionRules()
+    },
+    // Blinded & Invisible: also midi-qol's optional "Invisible / can't see" rule
+    conditionVision: {
+        get label() {
+            if (isAc5eActive()) return "Automated Conditions 5e";
+            return midiHandlesConditionRules() ? "midi-qol (Condition Rules)" : "midi-qol (Invisible Advantage)";
+        },
+        isActive: () => isAc5eActive() || midiHandlesConditionRules() || midiHandlesCantSee()
+    },
+    // Ranged Attacks in Close Combat: AC5e, or midi-qol's optional "Nearby Foe" rule
+    nearbyFoe: {
+        get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Nearby Foe)"; },
+        isActive: () => isAc5eActive() || midiHandlesNearbyFoe()
+    },
+    // Long Range Disadvantage: AC5e, or midi-qol's "Check range" mechanic
+    longRange: {
+        get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Check Range)"; },
+        isActive: () => isAc5eActive() || midiHandlesRangeCheck()
+    }
+};
+
+/**
+ * The module that takes over what a setting's feature does right now, or null.
+ * @param {string} [key]  `unavailableWith` of the settings schema.
+ * @returns {string|null}
+ */
+export function takenOverBy(key) {
+    const other = UNAVAILABLE_WITH[key];
+    return other?.isActive() ? other.label : null;
+}
 
 /**
  * The API of Nik's Foundry Tweaks, from its `init` on. Undefined when the module is missing or inactive.
@@ -68,40 +115,7 @@ export function registerWithCore() {
             badge: "5e",
             docsUrl: "https://nschoenwald.github.io/tweaks/go/#"  // the docs site redirects a feature's anchor to its page
         });
-        api.registerUnavailableWith({
-            midi: { label: "midi-qol", isActive: isMidiActive },
-            wm5e: { label: "Automated Masteries 5e", isActive: isWm5eActive },
-            ac5e: { label: "Automated Conditions 5e", isActive: isAc5eActive },
-            restRecovery: { label: "Rest Recovery for 5E", isActive: isRestRecoveryActive },
-            // Retroactive Advantage: Carolingian UI's own buttons (its "dnd5e Compact Cards" package)
-            retroAdvantage: {
-                get label() { return compactCardsRetroAdvantage()?.label ?? "Carolingian UI"; },
-                isActive: () => Boolean(compactCardsRetroAdvantage())
-            },
-            // Condition Advantage & Disadvantage: AC5e, or midi-qol's optional Condition Rules
-            conditionRolls: {
-                get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Condition Rules)"; },
-                isActive: () => isAc5eActive() || midiHandlesConditionRules()
-            },
-            // Blinded & Invisible: also midi-qol's optional "Invisible / can't see" rule
-            conditionVision: {
-                get label() {
-                    if (isAc5eActive()) return "Automated Conditions 5e";
-                    return midiHandlesConditionRules() ? "midi-qol (Condition Rules)" : "midi-qol (Invisible Advantage)";
-                },
-                isActive: () => isAc5eActive() || midiHandlesConditionRules() || midiHandlesCantSee()
-            },
-            // Ranged Attacks in Close Combat: AC5e, or midi-qol's optional "Nearby Foe" rule
-            nearbyFoe: {
-                get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Nearby Foe)"; },
-                isActive: () => isAc5eActive() || midiHandlesNearbyFoe()
-            },
-            // Long Range Disadvantage: AC5e, or midi-qol's "Check range" mechanic
-            longRange: {
-                get label() { return isAc5eActive() ? "Automated Conditions 5e" : "midi-qol (Check Range)"; },
-                isActive: () => isAc5eActive() || midiHandlesRangeCheck()
-            }
-        });
+        api.registerUnavailableWith(UNAVAILABLE_WITH);
         api.registerSettings(MODULE_ID, getSettingsSchema());
 
         // D&D 5e parts of core features

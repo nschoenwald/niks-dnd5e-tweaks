@@ -17,12 +17,13 @@
  * @updated v14.164.4 (darts whose damage roll was closed stay available through Continue)
  * @updated v14.169.0 (Chromatic Orb, 2024 rules: leaps to the next creature when its damage dice show a match)
  * @updated v14.169.1 (Chromatic Orb: a leap's animation starts at the creature just hit, not at the caster)
+ * @updated v14.179.0 (homebrew spells: number and kind of projectiles, set in the Automation section)
  */
 
 /*
  * Overview
  *
- * - `config.js`: the spells (by identifier), projectile count for the cast level, range, the rolling activity.
+ * - `config.js`: the spells (by identifier, or the flag `projectileSpell` for homebrew), projectile count for the cast level, range, the rolling activity.
  * - `session.js`: starts core's `api.tokenPicking`, rolls each ray / the darts, keeps the progress on the usage card.
  * - `landing.js`: Steel Wind Strike's landing spot after the strikes (core's teleport picker with `canPlace`).
  * - `leap.js`: Chromatic Orb's chain: when the orb leaps, the picker per leap, the locked damage type.
