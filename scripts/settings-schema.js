@@ -1584,7 +1584,19 @@ export function getSettingsSchema() {
                             docs: "damage-hooks",
                             keywords: ["Life Drain", "Hit Point maximum", "Wight", "Wraith", "Specter", "Vampire", "Harm", "necrotic", "tempmax"],
                             name: "Hit Point Maximum Reduction",
-                            hint: "Damage from Life Drain, the Vampire's Bite, Harm and the other attacks and spells that lower the target's Hit Point maximum by the damage taken lowers it with an Active Effect named after the source, which ends on a Long Rest (or delete it, e.g. for Greater Restoration).",
+                            hint: "Damage from Life Drain, the Vampire's Bite, Harm and the other attacks and spells that lower the target's Hit Point maximum by the damage taken lowers it with an Active Effect, which ends on a Long Rest (or delete it, e.g. for Greater Restoration). Several drains add up in one effect.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableAbilityDrain",
+                            kind: "rules",
+                            introduced: "14.181.0",
+                            docs: "ability-score-drain",
+                            keywords: ["Shadow", "Strength Drain", "Draining Swipe", "ability score", "Strength", "stack", "combine"],
+                            name: "Ability Score Drain",
+                            hint: "Effects that lower an ability score, such as a Shadow's Strength Drain, add up in one effect when applied from the chat card again. Without this, only the latest one counts.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

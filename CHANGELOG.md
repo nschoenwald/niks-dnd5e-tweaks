@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.181.0] - 2027-01-01
+### Added
+- **Ability Score Drain**: Effects that lower an ability score, such as a Shadow's *Strength Drain* or *Draining Swipe*, now add up in one effect when you apply them from the chat card. Before, only the latest hit counted. On by default.
+
+### Changed
+- **Hit Point Maximum Reduction**: Drains from different creatures and attacks now add up in one effect, e.g. "HP Max. -15 (Life Drain, Bite)", instead of one effect per source.
+
 ## [14.180.0] - 2027-01-01
 ### Added
 - **Condition Advantage & Disadvantage**: Supports the Gloom Stalker's *Umbral Sight*. In complete darkness, they attack with Advantage and attacks against them have Disadvantage, unless the other creature can see them (e.g. with Blindsight, or See Invisibility and Darkvision). Needs Nik's Vision 5e 14.6.1 or newer.

@@ -83,6 +83,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Arcane Recovery & Natural Recovery](https://nschoenwald.github.io/tweaks/combat-flow/#arcane-recovery--natural-recovery)** | Combat Flow | ✅ Enabled | No |
 | **[Resourceful](https://nschoenwald.github.io/tweaks/combat-flow/#resourceful)** | Combat Flow | ✅ Enabled | No |
 | **[Hit Point Maximum Reduction](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |
+| **[Ability Score Drain](https://nschoenwald.github.io/tweaks/combat-flow/#ability-score-drain)** | Combat Flow | ✅ Enabled | No |
 | **[Lifesteal](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |
 | **[Retaliation Damage](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |
 | **[Effects That End on Damage](https://nschoenwald.github.io/tweaks/combat-flow/#damage-hooks)** | Combat Flow | ✅ Enabled | No |

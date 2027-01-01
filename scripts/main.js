@@ -79,6 +79,7 @@ import { initLevelChangeResources } from "./features/utilities/level-change-reso
 import { initDamageAtZeroHP } from "./features/combat-automation/damage-at-zero-hp.js";
 import { initDeathBursts } from "./features/combat-automation/death-bursts.js";
 import { initUndeadFortitude } from "./features/combat-automation/undead-fortitude.js";
+import { initAbilityDrain } from "./features/combat-automation/ability-drain.js";
 import { initDamageHooks } from "./features/combat-automation/damage-hooks/index.js";
 import { initProneRules } from "./features/combat-automation/prone-rules.js";
 import { initConditionImmunityNotice } from "./features/combat-automation/condition-immunity-notice.js";
@@ -254,6 +255,7 @@ Hooks.once("setup", () => {
     initDeathBursts();
     initSelfEffectApplication();
     initSaveGatedEffects();
+    initAbilityDrain();
     initAttackEffectsOnDamage();
     initRepeatSaves();
     // After Repeat Saves: a prompt's save is tagged before its conditions are read

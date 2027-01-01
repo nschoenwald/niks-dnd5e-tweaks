@@ -609,6 +609,8 @@
   "ND5T.RetroCritical.Refused": "Dieser Schadenswurf kann nicht zu einem kritischen oder normalen Treffer geändert werden.",
   "ND5T.DamageHooks.EffectName": "TP-Max. -{n} ({source})",
   "ND5T.DamageHooks.EffectDescription": "Trefferpunktemaximum um {n} verringert. Endet mit einer langen Rast oder wenn der Effekt entfernt wird (z. B. durch Vollständige Genesung).",
+  "ND5T.AbilityDrain.EffectName": "{changes} ({source})",
+  "ND5T.AbilityDrain.EffectDescription": "Summe mehrerer Entzüge: {changes}. Endet wie bei der Quelle beschrieben oder wenn der Effekt entfernt wird.",
   "ND5T.DamageFeats.Hamstring.Name": "Verlangsamt (Slasher)",
   "ND5T.DamageFeats.Hamstring.Description": "Die Bewegungsrate ist bis zum Beginn des nächsten Zugs des Angreifers um 10 Fuß verringert.",
   "ND5T.DamageFeats.Slashed.Name": "Aufgeschlitzt (Slasher)",

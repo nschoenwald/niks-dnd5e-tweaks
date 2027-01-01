@@ -623,6 +623,8 @@
   "ND5T.RetroCritical.Refused": "This damage roll can't be changed to a critical or normal hit.",
   "ND5T.DamageHooks.EffectName": "HP Max. -{n} ({source})",
   "ND5T.DamageHooks.EffectDescription": "Hit Point maximum reduced by {n}. Ends on a Long Rest, or when removed (e.g. by Greater Restoration).",
+  "ND5T.AbilityDrain.EffectName": "{changes} ({source})",
+  "ND5T.AbilityDrain.EffectDescription": "Total of several drains: {changes}. Ends as described by its source, or when removed.",
   "ND5T.DamageFeats.Hamstring.Name": "Hamstrung (Slasher)",
   "ND5T.DamageFeats.Hamstring.Description": "Speed is reduced by 10 feet until the start of the attacker's next turn.",
   "ND5T.DamageFeats.Slashed.Name": "Slashed (Slasher)",

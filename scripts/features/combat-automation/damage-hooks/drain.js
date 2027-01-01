@@ -3,12 +3,12 @@
  *
  * Both are worked out in `dnd5e.preApplyDamage`, where the actor update is still open.
  *
- * The maximum reduction is an Active Effect on the creature (one per source item, flag `maxHpDrain` with the source
- * uuid and the total), subtracting from `system.attributes.hp.tempmax` and ending on a Long Rest (dnd5e's `longRest`
+ * The maximum reduction is an Active Effect on the creature (one for all sources, flag `maxHpDrain` with the
+ * sources' names and the total), subtracting from `system.attributes.hp.tempmax` and ending on a Long Rest (dnd5e's `longRest`
  * expiry). Greater Restoration ends it by deleting the effect. Current Hit Points are lowered to the new maximum in
  * the damage update itself: dnd5e only caps the displayed value, so a stored value above the maximum would come back
  * when the effect ends. The effect is created once the damage is saved (`dnd5e.applyDamage`); applications to the
- * same creature are queued, so two quick drains from one source grow one effect.
+ * same creature are queued, so two quick drains grow one effect.
  *
  * The attacker's healing isn't applied: once the damage is saved a healing roll targeting the attacker is prompted
  * or posted (rolls.js).
@@ -22,7 +22,7 @@ const TEMP = "system.attributes.hp.temp";
 const TEMPMAX = "system.attributes.hp.tempmax";
 const EFFECT_FLAG = "maxHpDrain";
 
-/** Pending effect writes per creature uuid, so drains from the same source grow one effect. */
+/** Pending effect writes per creature uuid, so quick drains grow one effect. */
 const _queues = new Map();
 
 /**
@@ -139,34 +139,57 @@ function _queue(actor, fn) {
 }
 
 /**
+ * Names of the sources of a maximum reduction effect.
+ * @param {ActiveEffect} effect
+ * @returns {string[]}
+ */
+function _sourceNames(effect) {
+    const flag = effect.getFlag(MODULE_ID, EFFECT_FLAG);
+    if (Array.isArray(flag?.names)) return flag.names;
+    // Effects from before 14.181.0 only have the source in their name: "HP Max. -7 (Life Drain)"
+    const name = effect.name.match(/\((.+)\)$/)?.[1];
+    return name ? [name] : [];
+}
+
+/**
  * Data of a maximum reduction effect.
- * @param {Item5e} item
+ * @param {string[]} names  The sources' names.
  * @param {number} total
  * @returns {object}
  */
-function _effectChanges(item, total) {
+function _effectChanges(names, total) {
     return {
-        name: game.i18n.format("ND5T.DamageHooks.EffectName", { source: item.name, n: total }),
+        name: game.i18n.format("ND5T.DamageHooks.EffectName", { source: names.join(", "), n: total }),
         description: `<p>${foundry.utils.escapeHTML(game.i18n.format("ND5T.DamageHooks.EffectDescription", { n: total }))}</p>`,
         system: { changes: [{ key: TEMPMAX, type: "add", value: String(-total), priority: 20 }] },
-        [`flags.${MODULE_ID}.${EFFECT_FLAG}`]: { source: item.uuid, total }
+        [`flags.${MODULE_ID}.${EFFECT_FLAG}`]: { names, total }
     };
 }
 
 /**
- * Add a drain to the creature's maximum reduction effect from this source, or create the effect.
+ * Add a drain to the creature's maximum reduction effect, whatever the source, or create the effect. Several effects
+ * (from before 14.181.0) become one. Effects that were turned off stay as they are.
  * @param {Actor5e} actor
  * @param {Item5e} item
  * @param {number} amount
  */
 async function _addDrainEffect(actor, item, amount) {
-    const existing = actor.effects.find(e => e.getFlag(MODULE_ID, EFFECT_FLAG)?.source === item.uuid);
-    if (existing) {
-        const total = (Number(existing.getFlag(MODULE_ID, EFFECT_FLAG)?.total) || 0) + amount;
-        await existing.update(_effectChanges(item, total));
+    const existing = actor.effects.filter(e => !e.disabled && e.getFlag(MODULE_ID, EFFECT_FLAG));
+    if (existing.length) {
+        const total = existing.reduce((sum, e) => sum + (Number(e.getFlag(MODULE_ID, EFFECT_FLAG).total) || 0), amount);
+        const names = [...new Set([...existing.flatMap(_sourceNames), item.name])];
+        const [kept, ...rest] = existing;
+        const operations = [{
+            action: "update", documentName: "ActiveEffect", parent: actor,
+            updates: [{ _id: kept.id, ..._effectChanges(names, total) }]
+        }];
+        if (rest.length) {
+            operations.push({ action: "delete", documentName: "ActiveEffect", parent: actor, ids: rest.map(e => e.id) });
+        }
+        await foundry.documents.modifyBatch(operations);
         return;
     }
-    const data = foundry.utils.expandObject(_effectChanges(item, amount));
+    const data = foundry.utils.expandObject(_effectChanges([item.name], amount));
     await actor.createEmbeddedDocuments("ActiveEffect", [{
         ...data,
         img: item.img,

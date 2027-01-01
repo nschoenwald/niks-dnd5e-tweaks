@@ -11,6 +11,7 @@
  * @updated v14.151.0 (shorter effect name; applied roll cards render with the apply tray collapsed)
  * @updated v14.155.1 (apply requests sent only to the active GM)
  * @updated v14.179.0 (shown in the Automation section)
+ * @updated v14.181.0 (maximum reductions from different sources combine in one effect)
  *
  * Overview
  *  - `dnd5e.calculateDamage` (source.js): the damage per type after resistances is remembered, for rules that only
