@@ -6,6 +6,7 @@
  *
  * @introduced v14.106.0
  * @updated v14.145.0 (an override lets Combat Marks stop a creature from benefiting from Invisible)
+ * @updated v14.180.0 (Umbral Sight hides a creature in darkness, read from the effect of Nik's Vision 5e)
  */
 import { convertLength } from "./dnd5e-compat.js";
 
@@ -38,13 +39,33 @@ export function setInvisibilityOverride(fn) {
  * @returns {boolean}
  */
 export function benefitsFromInvisible(actor) {
-    if (!hasStatus(actor, "invisible")) return false;
+    return hasStatus(actor, "invisible") && !_isRevealed(actor);
+}
+
+/**
+ * Whether something stops a creature from benefiting from Invisible.
+ * @param {Actor5e} actor
+ * @returns {boolean}
+ */
+function _isRevealed(actor) {
     try {
-        return !_invisibilityOverride?.(actor);
+        return Boolean(_invisibilityOverride?.(actor));
     } catch (err) {
         console.error("niks-dnd5e-tweaks | Creature Sight: invisibility override failed", err);
-        return true;
+        return false;
     }
+}
+
+/**
+ * Whether a creature is Invisible to creatures that rely on Darkvision (Umbral Sight, Gloom Stalker). Nik's Vision 5e
+ * (14.6.0 or newer) puts an effect with a flag on it while it is entirely in darkness, so light needs no check here.
+ * @param {Actor5e|null} actor
+ * @returns {boolean}
+ */
+export function isHiddenByUmbralSight(actor) {
+    if (!game.modules.get("niks-vision-5e")?.active) return false;
+    const hidden = actor?.effects?.some(e => !e.disabled && e.flags?.["niks-vision-5e"]?.umbralSight);
+    return Boolean(hidden) && !actor.system?.traits?.ci?.value?.has("invisible") && !_isRevealed(actor);
 }
 
 /**
@@ -74,7 +95,8 @@ export function senseRange(token, actor, sense, detectionMode) {
 /**
  * Whether a creature can see another as far as conditions and senses go (walls and light are left out).
  * Blindsight sees through Blinded and Invisible; Truesight and See Invisibility see Invisible creatures, each
- * within its range.
+ * within its range. A creature hidden by Umbral Sight is in darkness, so it takes Blindsight, Truesight, Devil's
+ * Sight, or See Invisibility together with Darkvision.
  * @param {Token} viewer
  * @param {Token} subject
  * @param {number} distance  Distance between them in scene units.
@@ -85,9 +107,13 @@ export function canSee(viewer, subject, distance) {
     const reaches = range => range + 1e-6 >= distance;
     if (reaches(senseRange(viewer, viewerActor, "blindsight", "blindsight"))) return true;
     if (hasStatus(viewerActor, "blinded")) return false;
-    if (!benefitsFromInvisible(subject.actor)) return true;
-    return reaches(Math.max(
-        senseRange(viewer, viewerActor, "truesight", "seeAll"),
-        senseRange(viewer, viewerActor, null, "seeInvisibility")
-    ));
+    const invisible = benefitsFromInvisible(subject.actor);
+    const umbral = isHiddenByUmbralSight(subject.actor);
+    if (!invisible && !umbral) return true;
+    if (reaches(senseRange(viewer, viewerActor, "truesight", "seeAll"))) return true;
+    const seesInvisible = reaches(senseRange(viewer, viewerActor, null, "seeInvisibility"));
+    if (invisible && !seesInvisible) return false;
+    if (!umbral) return true;
+    return reaches(senseRange(viewer, viewerActor, null, "devilsSight"))
+        || (seesInvisible && reaches(senseRange(viewer, viewerActor, "darkvision", "basicSight")));
 }

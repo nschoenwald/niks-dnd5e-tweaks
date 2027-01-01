@@ -12,6 +12,7 @@
  * @updated v14.161.0 (Projectile Targeting's No Target rolls aren't warned about)
  * @updated v14.164.3 (usage cards take the targets picked or targeted while the usage dialog is open)
  * @updated v14.165.0 (warns when healing or an effect meant for allies has only enemies targeted; picking untargets them)
+ * @updated v14.180.0 (no target picker for harmful effects such as Hunter's Mark and Hex)
  */
 import { debug, getSetting } from "../../../context.js";
 import { patchMethod } from "../../../utils/patch-helper.js";

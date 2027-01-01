@@ -2546,7 +2546,7 @@ export function getSettingsSchema() {
                             introduced: "14.80.0",
                             unavailableWith: "conditionVision",
                             name: "Blinded & Invisible",
-                            hint: "A creature that can't see its target attacks with Disadvantage, and attacks against a creature that can't see the attacker have Advantage. Blindsight, Truesight and See Invisibility let a creature see through Blinded or Invisible within their range. Walls and light aren't checked. Disabled while midi-qol's Invisible Advantage rule is on, which handles this.",
+                            hint: "A creature that can't see its target attacks with Disadvantage, and attacks against a creature that can't see the attacker have Advantage. Blindsight, Truesight and See Invisibility let a creature see through Blinded or Invisible within their range. Walls and light aren't checked, except for the Gloom Stalker's Umbral Sight with Nik's Vision 5e. Disabled while midi-qol's Invisible Advantage rule is on, which handles this.",
                             type: "Boolean",
                             default: true,
                             scope: "world",

@@ -2,6 +2,7 @@
  * No-Target Warning: shared checks (which rolls and activities are warned about, the scene setting, target lists).
  */
 import { MODULE_ID, getSetting, isFeatureActive } from "../../../context.js";
+import { identifierOf, safeFromUuid } from "../../../utils/item-match.js";
 import { isMidiActive } from "../../../utils/module-compat.js";
 import { isAlwaysTreatedAsSelf } from "../self-effect-application.js";
 
@@ -10,6 +11,34 @@ const USAGE_AFFECTS = new Set(["ally", "enemy", "creature", "creatureOrObject", 
 
 /** Target types aimed at friends: their warning offers the target picker. */
 const PICKER_AFFECTS = new Set(["ally", "creature", "creatureOrObject", "any", "willing"]);
+
+/** Target types that say outright that the activity is meant for friends. */
+const FRIENDLY_AFFECTS = new Set(["ally", "willing"]);
+
+/**
+ * Conditions that mark an effect as harmful. Left out: those that help or are neutral (Invisible, Ethereal, cover,
+ * Transformed, Stable) and Dead (an undead ally can be sacrificed).
+ */
+const HARMFUL_STATUSES = new Set([
+    "bleeding", "blinded", "burning", "charmed", "cursed", "deafened", "diseased", "exhaustion", "frightened", "grappled",
+    "incapacitated", "marked", "paralyzed", "petrified", "poisoned", "prone", "restrained", "silenced", "sleeping",
+    "stunned", "suffocation", "unconscious"
+]);
+
+/** Items meant for enemies whose effects (in at least one official version) carry none of those conditions. */
+const HARMFUL_ITEMS = new Set([
+    // Spells (Hunter's Mark and True Strike: the 2014 versions)
+    "hunters-mark", "hex", "irresistible-dance", "maze", "true-strike",
+    // Class features and feats
+    "brutal-strike", "improved-brutal-strike", "defensive-tactics", "divine-power", "eldritch-strike", "focused-strike",
+    "harper-teamwork", "open-hand-technique", "power-of-the-wilds", "quivering-palm", "relentless-avenger",
+    "spiritual-protectors", "vow-of-enmity",
+    // Monsters and magic items
+    "dimensional-shackles", "read-thoughts", "summon-eyes-of-immolthar", "touch-of-death", "wrath-of-mardum"
+]);
+
+/** Items meant for a friend or the user although their effects carry such a condition. */
+const FRIENDLY_ITEMS = new Set(["feign-death", "philter-of-love", "sequester"]);
 
 /** Target types of activities without rolls that are warned about when only enemies are targeted. */
 const ENEMY_USAGE_AFFECTS = new Set(["ally", "willing"]);
@@ -184,8 +213,29 @@ export function isWarnedUsage(activity) {
 }
 
 /**
+ * Whether an activity is meant for an enemy although its target type is only "creature", which dnd5e uses for Bless
+ * and Hunter's Mark alike: one of its effects carries a harmful condition (works for homebrew and in every language),
+ * or the item is a known one.
+ * @param {Activity} activity
+ * @returns {boolean}
+ */
+export function isHarmful(activity) {
+    if (FRIENDLY_AFFECTS.has(activity?.target?.affects?.type)) return false;
+    const item = activity?.item;
+    const identifier = identifierOf(item);
+    if (FRIENDLY_ITEMS.has(identifier)) return false;
+    if (HARMFUL_ITEMS.has(identifier)) return true;
+    return (activity?.effects ?? []).some(({ _id, uuid }) => {
+        // Not `getEffect()`: it returns a promise for effects linked by uuid. An unloaded compendium effect is only an
+        // index entry without statuses and counts as harmless.
+        const effect = uuid ? safeFromUuid(uuid) : item?.effects?.get(_id);
+        return Array.from(effect?.statuses ?? []).some(status => HARMFUL_STATUSES.has(status));
+    });
+}
+
+/**
  * Whether the warning for this activity offers the target picker (Self and allies): healing rolls and activities
- * aimed at friends, never attacks, damage, saves or checks.
+ * aimed at friends, never attacks, damage, saves, checks or harmful effects (Hunter's Mark, Hex).
  * @param {Activity} activity
  * @param {"attack"|"damage"|"healing"|"usage"} kind
  * @returns {boolean}
@@ -193,7 +243,7 @@ export function isWarnedUsage(activity) {
 export function offersPicker(activity, kind) {
     if (kind === "healing") return true;
     if (kind !== "usage") return false;
-    return (activity?.type === "utility") && PICKER_AFFECTS.has(activity.target?.affects?.type);
+    return (activity?.type === "utility") && PICKER_AFFECTS.has(activity.target?.affects?.type) && !isHarmful(activity);
 }
 
 /**

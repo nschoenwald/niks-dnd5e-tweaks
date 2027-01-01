@@ -20,6 +20,7 @@
  * @updated v14.106.0 (Condition and sight checks moved to utils/creature-sight.js, shared with Ranged Attacks in Close Combat)
  * @updated v14.145.0 (Invisible attackers revealed by Combat Marks, e.g. Faerie Fire, get no Advantage)
  * @updated v14.156.0 (names the reason for Advantage / Disadvantage in the Roll Breakdown)
+ * @updated v14.180.0 (Umbral Sight counts as unseen in darkness, with Nik's Vision 5e)
  */
 import { getSetting, debug, MODULE_ID } from "../../context.js";
 import {
@@ -43,7 +44,8 @@ import { attackerToken, singleAttackTarget, addRollModes } from "../../utils/att
  *    can't carry a different mode for each of them. The attacker's own conditions apply without a target.
  *  - "Can see" only looks at conditions and senses, not at walls or light: Blindsight sees through Blinded and
  *    Invisible, Truesight and See Invisibility see Invisible creatures, each within its range. Ranges come from
- *    the actor's senses and the token's detection modes, whichever is larger.
+ *    the actor's senses and the token's detection modes, whichever is larger. The one exception is Umbral Sight:
+ *    Nik's Vision 5e tests the light and marks the creature with an effect while it is in darkness.
  *  - The grappler is the actor behind the Grappled effect's origin (the item or effect that applied it). A
  *    Grappled status toggled by hand has no origin, so the rule can't tell who the grappler is and skips it.
  *  - Frightened applies whether or not the source of fear is in sight.
